@@ -7,8 +7,8 @@
  * 5) انسخ رابط تطبيق الويب (ينتهي بـ /exec) وضعه في SHEETS_URL داخل index.html.
  * كل نوع بيانات في ورقة مستقلة. الحقول المتعددة (مثل المساجد المشمولة بالعقد) تُحفظ كنص JSON.
  */
-const COLLS = ['components', 'profiles', 'visits', 'requests', 'staff', 'activities', 'contracts'];
-const PRIVATE = ['staff'];   // لا تُقرأ إلا برمز التعديل
+const COLLS = ['components', 'profiles', 'visits', 'requests', 'staff', 'activities', 'contracts', 'initiatives', 'dues', 'programs'];
+const PRIVATE = ['staff', 'dues'];   // لا تُقرأ إلا برمز التعديل
 
 function sheet_(name) {
   const ss = SpreadsheetApp.getActive();
