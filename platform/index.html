@@ -206,7 +206,7 @@ table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-
 <body>
 <header>
  <div class="top"><img src="logo_white.png" alt="مؤسسة متعب بن عبدالعزيز"><div><h1>منصة إدارة المساجد – مصرف المساجد</h1><small>مؤسسة سمو الأمير متعب بن عبدالعزيز الأهلية</small></div><div class="sp"></div><span class="sync" id="sync">جارٍ الاتصال بقاعدة البيانات…</span></div>
- <nav id="nav"><a href="#home" data-v="home">الرئيسية</a><a href="#cards" data-v="mosques">المساجد</a><a href="#grants" data-v="grants">مسار المنح</a><a href="#repairs" data-v="repairs">صيانة واستدامة الأصل</a><a href="#settings" data-v="settings">التقارير والإعدادات</a></nav>
+ <nav id="nav"><a href="#home" data-v="home">الرئيسية</a><a href="#cards" data-v="mosques">المساجد</a><a href="#grants" data-v="grants">مسار المنح</a><a href="#repairs" data-v="repairs">مسار الإصلاحات</a><a href="#settings" data-v="settings">التقارير والإعدادات</a></nav>
 </header>
 <div id="subnav"></div>
 <main id="app"><p class="lead">جارٍ تحميل بيانات المساجد…</p></main>
@@ -345,7 +345,6 @@ const PROGS=[
  {k:'op',n:'برنامج تشغيل المساجد والعناية بها',d:'تشغيل مرافق المسجد وصيانتها.',b:1506942,q:[421944,421944,331527,331527],links:[['opcontracts','عقود التشغيل'],['registry','سجل المكونات'],['opreq','الطلبات التشغيلية']]},
  {k:'act',n:'برنامج تفعيل الأنشطة واستدامة الأثر',d:'تفعيل رسالة المساجد.',b:2600000,q:[1000000,640000,480000,480000],links:[['activities','الأنشطة والأثر']]},
  {k:'dev',n:'برنامج تطوير منظومة المساجد الأمير متعب',d:'مبادرة تعزيز منظومة المساجد في المملكة.',b:1500000,q:[225000,450000,450000,375000],links:[['initiatives','المبادرات']]},
- {k:'asset',n:'برنامج صيانة واستدامة الأصل',d:'ترميم المساجد وتأهيلها وتطوير مرافقها.',b:19235000,q:null,links:[['repairs','خطة 2027 والتكاليف'],['schedule','البرنامج الزمني'],['mcontracts','عقود الصيانة'],['mreq','طلبات الصيانة'],['visits','الزيارات']]},
  {k:'build',n:'برنامج بناء المساجد',d:'مشروع إنشاء وتجهيز مسجد، يُحدد الاسم والموقع لاحقًا.',b:7000000,q:null,links:[['builds','مشاريع البناء']]}];
 const num=v=>v===''||v==null?null:+v;
 function prog(p){const P=R.programs.find(x=>x.id===p.k)||{},locked=mode==='sheets'&&staffLocked;
@@ -365,7 +364,7 @@ function progCard(x,i){return `<div class="prog"><div class="ph"><i>${i+1}</i><d
  <div class="st">${x.lines.map(esc).join(' · ')}${x.com?` · ملتزم به ${fmt(x.com)} ريال`:''}</div>
  <div class="lk">${x.links.map(([h,l])=>`<a href="#${h}">${esc(l)}</a>`).join('')}<button class="icon" data-prog="${x.k}">تعديل الميزانية</button></div></div>`}
 function vGrants(){const P=PROGS.map(prog),B=sum(P,x=>x.budget),S=sum(P,x=>x.spent||0);
- return `<h2>مسار المنح</h2><p class="lead">برامج مسار المنح الستة، لكل برنامج مخصصه السنوي وتوزيعه الربعي والمصروف ونسبة الصرف، مع الصفحات التابعة له.</p>
+ return `<h2>مسار المنح</h2><p class="lead">برامج مسار المنح الخمسة، لكل برنامج مخصصه السنوي وتوزيعه الربعي والمصروف ونسبة الصرف، مع الصفحات التابعة له.</p>
  <div class="cat"><div><b>${fmt(B)}</b><span>إجمالي المخصص السنوي (ريال)</span></div><div><b>${fmt(S)}</b><span>إجمالي المصروف (ريال)</span></div><div><b>${B?Math.round(S/B*100):0}%</b><span>نسبة الصرف</span></div>${[0,1,2,3].map(j=>`<div><b>${fmt(sum(P,x=>x.q?.[j]||0))}</b><span>${QN[j]}</span></div>`).join('')}</div>
  <div class="progs">${P.map(progCard).join('')}</div>
  <p class="note">المخصصات من جدول برامج مسار المنح، ويمكن تعديلها من «تعديل الميزانية». المصروف يُحسب تلقائيًا من السجلات (الرواتب المصروفة، الأنشطة المنفذة، مصروف المبادرات والمشاريع) ما لم يُدخل يدويًا.</p>`}
@@ -377,12 +376,12 @@ function alerts(){const out=[],today=new Date(new Date().toLocaleDateString('en-
  return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 function vHome(){const M=D.mosques,P=PROGS.map(prog),B=sum(P,x=>x.budget),T=D.total,rb=sum(M.filter(isRb),m=>m.cost),rp=T-rb,regs=new Set(M.map(m=>m.region)).size,locked=mode==='sheets'&&staffLocked;
  const al=alerts();
- return `<h2>${M.length} مسجدًا وجامعًا في ${regs} مناطق، ضمن مسار المنح وبرامجه الستة</h2><p class="lead">نظرة موحدة على المساجد وبرامج مسار المنح، مع التنبيهات التي تحتاج متابعة.</p>
+ return `<h2>${M.length} مسجدًا وجامعًا في ${regs} مناطق، تُدار في مسارين: المنح والإصلاحات</h2><p class="lead">نظرة موحدة على المساجد ومساري المنح والإصلاحات، مع التنبيهات التي تحتاج متابعة.</p>
  <div class="cat"><a href="#cards" style="color:inherit;text-decoration:none"><div><b>${M.length}</b><span>مسجدًا وجامعًا</span></div></a>${['A','B','C'].map(c=>`<div><b>${M.filter(m=>m.cls===c).length}</b><span>تصنيف ${c} · ${esc(D.clsDef[c].name)}</span></div>`).join('')}
  <div><b>${locked?'محمي':R.staff.filter(r=>r.status!=='منتهية خدمته').length}</b><span>من الكادر البشري</span></div><div><b>${R.contracts.filter(r=>r.status==='ساري').length}</b><span>عقدًا ساريًا</span></div></div>
  <div class="trk"><div class="panel"><h3><a href="#grants">مسار المنح ←</a></h3><div class="big" style="padding:16px;margin-bottom:12px"><div class="note">إجمالي المخصص السنوي لبرامج مسار المنح</div><div class="v" style="font-size:34px">${fmt(B)} <span>ريال</span></div></div>
   ${P.map(x=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(x.n.replace('برنامج ',''))}</span><span class="note" style="direction:ltr">${fmt(x.budget)}</span></div><div class="pbar"><div style="width:${Math.min(100,(x.pct||0)*100)}%"></div></div><div class="note" style="font-size:12.5px">صُرف ${x.spent==null?'—':fmt(x.spent)} (${x.pct==null?'—':Math.round(x.pct*100)+'%'})</div></div>`).join('')}</div>
- <div class="panel"><h3><a href="#repairs">برنامج صيانة واستدامة الأصل ←</a></h3><div class="big" style="padding:16px;margin-bottom:12px"><div class="note">خطة الإصلاحات لعام 2027م</div><div class="v" style="font-size:34px">${fmt(T)} <span>ريال</span></div>
+ <div class="panel"><h3><a href="#repairs">مسار الإصلاحات ←</a></h3><div class="note" style="margin:-8px 0 10px">برنامج صيانة واستدامة الأصل: ترميم المساجد وتأهيلها وتطوير مرافقها</div><div class="big" style="padding:16px;margin-bottom:12px"><div class="note">خطة الإصلاحات لعام 2027م</div><div class="v" style="font-size:34px">${fmt(T)} <span>ريال</span></div>
   <div class="split"><div style="flex:${rp};background:var(--g)"></div><div style="flex:${rb};background:var(--o)"></div></div><div class="leg"><span><i style="background:var(--g)"></i>إصلاحات وتأهيل ${fmt(rp)}</span><span><i style="background:var(--o)"></i>هدم وإعادة بناء ${fmt(rb)}</span></div></div>
   <div class="cat" style="margin:0"><div><b>${M.filter(m=>m.cost).length}</b><span>مسجدًا عليها أعمال</span></div><div><b>${recOf('mreq').filter(r=>!['منجز','مرفوض'].includes(r.status)).length}</b><span>طلب صيانة مفتوح</span></div><div><b>${recOf('mcontracts').filter(r=>r.status==='ساري').length}</b><span>عقد صيانة ساري</span></div><div><b>${R.visits.length}</b><span>زيارة وتقييم</span></div></div></div></div>
  <div class="panel"><h3>تنبيهات تحتاج متابعة</h3>${al.length?`<ul class="alerts">${al.slice(0,10).map(x=>`<li>${x}</li>`).join('')}</ul>${al.length>10?`<p class="note">و${al.length-10} تنبيهات أخرى.</p>`:''}`:'<p class="note">لا توجد تنبيهات حاليًا: لا عقود تنتهي خلال 60 يومًا، ولا طلبات عاجلة مفتوحة، ولا ملاحظات زيارات مفتوحة.</p>'}</div>
@@ -395,7 +394,7 @@ function vRepairs(){
  const withC=new Set(comps.filter(filled).map(c=>c.m)).size,items=sum(comps,c=>+c.count||0);
  const costed=M.filter(m=>m.cost).length;
  let last='',g='';M.forEach(m=>{if(m.region!==last){last=m.region;g+=`<tr class="rg"><td colspan="5">${esc(last)}</td></tr>`}g+=`<tr><td class="nm"><a href="#mosque-${m.k}">${esc(m.name)}</a></td><td colspan="4">${gbar(m)}</td></tr>`});
- return `<div class="note" style="font-weight:600;color:var(--g)">مسار المنح · برنامج صيانة واستدامة الأصل</div><h2>الإصلاحات تتركز في 3 مساجد تُعاد بناؤها و17 مسجدًا للتأهيل</h2><p class="lead">ملخص خطة 2027م لـ${M.length} مسجدًا في ${regs.length} مناطق، من ملف بيانات الخطة المعتمد.</p>
+ return `<div class="note" style="font-weight:600;color:var(--g)">مسار الإصلاحات · برنامج صيانة واستدامة الأصل: ترميم المساجد وتأهيلها وتطوير مرافقها</div><h2>الإصلاحات تتركز في 3 مساجد تُعاد بناؤها و17 مسجدًا للتأهيل</h2><p class="lead">ملخص خطة 2027م لـ${M.length} مسجدًا في ${regs.length} مناطق، من ملف بيانات الخطة المعتمد.</p>
  <div class="hero"><div class="big"><div><div class="note">إجمالي التكلفة التقديرية</div><div class="v">${fmt(T)} <span>ريال</span></div></div>
  <div class="split" title="الإصلاحات والتأهيل ${fmt(rp)} · الهدم وإعادة البناء ${fmt(rb)}"><div style="flex:${rp};background:var(--g)"></div><div style="flex:${rb};background:var(--o)"></div></div>
  <div class="leg"><span><i style="background:var(--g)"></i>الإصلاحات والتأهيل ${fmt(rp)} (${Math.round(rp/T*100)}%)</span><span><i style="background:var(--o)"></i>الهدم وإعادة البناء ${fmt(rb)} (${Math.round(rb/T*100)}%)</span></div></div>
@@ -421,7 +420,7 @@ function vSettings(){const locked=mode==='sheets'&&staffLocked,ML={sheets:'Googl
 function vCards(){
  const M=D.mosques.filter(m=>(!flt.c||m.cls===flt.c)&&(!flt.r||m.region===flt.r)&&(!flt.g||m.group===flt.g)&&(!flt.q||(m.name+m.code+m.loc).includes(flt.q)));
  const regs=[...new Set(D.mosques.map(m=>m.region))],grs=[...new Set(D.mosques.map(m=>m.group))];
- return `<h2>المساجد</h2><p class="lead">السجل الموحد للمساجد: افتح أي مسجد لترى ملفه التعريفي، ثم برامج مسار المنح الخاصة به في تبويبين.</p>
+ return `<h2>المساجد</h2><p class="lead">السجل الموحد للمساجد: افتح أي مسجد لترى ملفه التعريفي، ثم تبويبي مسار الإصلاحات ومسار المنح الخاصين به.</p>
  <div class="tools"><input id="cq" type="search" placeholder="بحث بالاسم أو الرمز" value="${esc(flt.q)}" aria-label="بحث"><select id="cr" aria-label="المنطقة"><option value="">كل المناطق</option>${regs.map(r=>`<option ${r===flt.r?'selected':''}>${esc(r)}</option>`).join('')}</select>
  <select id="cg" aria-label="المسار"><option value="">كل المسارات</option>${grs.map(r=>`<option ${r===flt.g?'selected':''}>${esc(r)}</option>`).join('')}</select><select id="cc" aria-label="التصنيف"><option value="">كل التصنيفات</option>${['A','B','C'].map(c=>`<option value="${c}" ${c===flt.c?'selected':''}>${c} – ${esc(D.clsDef[c].name)}</option>`).join('')}</select><span class="note">${M.length} مسجدًا</span></div>
  <div class="cards">${M.map(m=>{const n=cnt(m.k).filter(filled).length;return `<a class="mc" href="#mosque-${m.k}"><div class="h"><div class="c">${esc(m.code)}</div><div class="n">${esc(m.name)}</div></div>
@@ -476,7 +475,7 @@ function vMosque(k){
  <div class="tiles t4" style="margin-top:12px"><div class="tile" title="${esc(D.clsDef[m.cls].goal)}"><div class="v">${esc(m.cls)} <span style="font-size:15px">${esc(D.clsDef[m.cls].name)}</span></div><div class="l">تصنيف المسجد</div></div><div class="tile"><div class="v">${m.area?fmt(m.area):'—'}</div><div class="l">المساحة م²</div></div><div class="tile"><div class="v">${esc(m.idx)}</div><div class="l">مؤشر الحالة</div></div><div class="tile"><div class="v">${list.length}</div><div class="l">مكوّن مسجّل</div></div><div class="tile"><div class="v">${fmt(sum(list,c=>+c.count||0))}</div><div class="l">إجمالي القطع</div></div></div>
  <div class="sec">الملف التعريفي</div>
  <form id="pf" class="panel"><div class="kv">${PROFILE.map(([id,l,t])=>`<label>${l}<input id="p_${id}" type="${t}" value="${esc(pf[id]??'')}"></label>`).join('')}</div><div class="acts"><button class="btn">حفظ الملف التعريفي</button>${pf.at?`<span class="note" style="align-self:center">آخر تحديث ${esc(new Date(pf.at).toLocaleDateString('ar-SA-u-ca-gregory'))}</span>`:''}</div></form>
- <div class="mtabs" role="tablist"><button role="tab" data-mtab="repairs" class="${mtab==='repairs'?'on':''}">صيانة واستدامة الأصل</button><button role="tab" data-mtab="grants" class="${mtab==='grants'?'on':''}">المورد البشري والتشغيل والأنشطة</button></div>
+ <div class="mtabs" role="tablist"><button role="tab" data-mtab="repairs" class="${mtab==='repairs'?'on':''}">مسار الإصلاحات</button><button role="tab" data-mtab="grants" class="${mtab==='grants'?'on':''}">مسار المنح</button></div>
  ${mtab==='repairs'?mRepairs(m,k):mGrants(m,k,extra)}
  <div class="acts" style="justify-content:space-between">${i>0?`<a class="back" href="#mosque-${D.mosques[i-1].k}">→ ${esc(D.mosques[i-1].name)}</a>`:'<span></span>'}${i<D.mosques.length-1?`<a class="back" href="#mosque-${D.mosques[i+1].k}">${esc(D.mosques[i+1].name)} ←</a>`:''}</div>`}
 
