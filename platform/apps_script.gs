@@ -1,52 +1,56 @@
 /**
  * منصة إدارة المساجد — خادم الحفظ في Google Sheets
- * 1) أنشئ ملف Google Sheets جديدًا، ثم: الإضافات (Extensions) ← Apps Script.
+ * 1) أنشئ ملف Google Sheets جديدًا، ثم: Extensions ← Apps Script.
  * 2) احذف المحتوى والصق هذا الملف كاملًا، ثم احفظ.
- * 3) (اختياري، موصى به) إعدادات المشروع ← خصائص النص البرمجي ← أضف PIN بقيمة رمز التعديل.
- * 4) نشر (Deploy) ← نشر جديد ← النوع: تطبيق ويب ← التنفيذ باسم: أنا ← من يمكنه الوصول: أي شخص ← نشر.
- * 5) انسخ رابط تطبيق الويب (ينتهي بـ /exec) وأرسله.
+ * 3) Project Settings ← Script Properties ← أضف خاصية PIN بقيمة رمز التعديل (يحمي الحفظ وبيانات الكادر).
+ * 4) Deploy ← New deployment ← Web app ← Execute as: Me ← Who has access: Anyone ← Deploy.
+ * 5) انسخ رابط تطبيق الويب (ينتهي بـ /exec) وضعه في SHEETS_URL داخل index.html.
+ * كل نوع بيانات في ورقة مستقلة. الحقول المتعددة (مثل المساجد المشمولة بالعقد) تُحفظ كنص JSON.
  */
-const CF = ['id','m','el','cat','item','place','count','type','brand','spec','ident','cond','note','at'];
-const PF = ['k','built','capM','capW','floors','land','super','visit','deed','at'];
+const COLLS = ['components', 'profiles', 'visits', 'requests', 'staff', 'activities', 'contracts'];
+const PRIVATE = ['staff'];   // لا تُقرأ إلا برمز التعديل
 
-function sheet_(name, head) {
+function sheet_(name) {
   const ss = SpreadsheetApp.getActive();
   let s = ss.getSheetByName(name);
   if (!s) {
     s = ss.insertSheet(name);
-    s.getRange(1, 1, 1000, head.length).setNumberFormat('@');
-    s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+    s.getRange('A:AZ').setNumberFormat('@');
+    s.getRange(1, 1).setValue('id').setFontWeight('bold');
     s.setFrozenRows(1);
     s.setRightToLeft(true);
   }
   return s;
 }
+function head_(s) { return s.getRange(1, 1, 1, Math.max(s.getLastColumn(), 1)).getDisplayValues()[0]; }
 function rows_(s) {
-  const v = s.getDataRange().getDisplayValues();
-  const h = v.shift();
-  return v.filter(r => r[0] !== '').map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+  const v = s.getDataRange().getDisplayValues(), h = v.shift();
+  return v.filter(r => r[0] !== '').map(r => {
+    const o = {};
+    h.forEach((k, i) => { if (!k) return; let x = r[i]; if (/^\[.*\]$|^\{.*\}$/.test(x)) { try { x = JSON.parse(x); } catch (e) {} } o[k] = x; });
+    return o;
+  });
 }
-function out_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function upsert_(s, obj) {
+  let h = head_(s);
+  Object.keys(obj).forEach(k => { if (h.indexOf(k) < 0) { h.push(k); s.getRange(1, h.length).setValue(k).setFontWeight('bold'); } });
+  const row = h.map(k => obj[k] == null ? '' : (typeof obj[k] === 'object' ? JSON.stringify(obj[k]) : String(obj[k])));
+  const ids = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getDisplayValues().map(r => r[0]);
+  let i = ids.indexOf(String(obj.id));
+  if (i < 1) i = s.getLastRow();
+  s.getRange(i + 1, 1, 1, h.length).setNumberFormat('@').setValues([row]);
 }
-function upsert_(s, head, key, obj) {
-  const col = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getDisplayValues().map(r => r[0]);
-  const row = head.map(k => obj[k] == null ? '' : String(obj[k]));
-  let i = col.indexOf(String(key));
-  if (i < 1) { i = s.getLastRow(); }
-  s.getRange(i + 1, 1, 1, head.length).setNumberFormat('@').setValues([row]);
-}
-function remove_(s, key) {
-  const col = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getDisplayValues().map(r => r[0]);
-  const i = col.indexOf(String(key));
+function remove_(s, id) {
+  const ids = s.getRange(1, 1, Math.max(s.getLastRow(), 1), 1).getDisplayValues().map(r => r[0]);
+  const i = ids.indexOf(String(id));
   if (i > 0) s.deleteRow(i + 1);
 }
 
 function doGet() {
-  const comps = rows_(sheet_('components', CF));
-  const profiles = {};
-  rows_(sheet_('profiles', PF)).forEach(r => { const k = r.k; delete r.k; profiles[k] = r; });
-  return out_({ ok: true, components: comps, profiles: profiles });
+  const data = {};
+  COLLS.filter(c => PRIVATE.indexOf(c) < 0).forEach(c => data[c] = rows_(sheet_(c)));
+  return out_({ ok: true, data: data });
 }
 
 function doPost(e) {
@@ -54,18 +58,15 @@ function doPost(e) {
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad' }); }
   const pin = PropertiesService.getScriptProperties().getProperty('PIN');
   if (pin && String(b.pin || '') !== String(pin)) return out_({ ok: false, error: 'pin' });
-  if (b.op === 'ping') return out_({ ok: true });
+  if (b.coll && COLLS.indexOf(b.coll) < 0) return out_({ ok: false, error: 'coll' });
+  if (b.op === 'list') return out_({ ok: true, rows: rows_(sheet_(b.coll)) });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const cs = sheet_('components', CF), ps = sheet_('profiles', PF);
-    if (b.op === 'set') upsert_(cs, CF, b.data.id, b.data);
-    else if (b.op === 'del') remove_(cs, b.id);
-    else if (b.op === 'bulk') (b.items || []).forEach(d => upsert_(cs, CF, d.id, d));
-    else if (b.op === 'profile') upsert_(ps, PF, b.k, Object.assign({}, b.data, { k: b.k }));
+    const s = sheet_(b.coll);
+    if (b.op === 'set' && b.data && b.data.id) upsert_(s, b.data);
+    else if (b.op === 'del') remove_(s, b.id);
     else return out_({ ok: false, error: 'op' });
     return out_({ ok: true });
-  } finally {
-    lock.releaseLock();
-  }
+  } finally { lock.releaseLock(); }
 }
