@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("mosque-platform-theme")||"dark"}catch{}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,7 +18,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--g)}
 .scroll{overflow-x:auto}
-header{background:var(--g);color:#fff}
+header{background:light-dark(var(--g),#16231e);color:#fff;border-bottom:1px solid light-dark(transparent,#2d3d37)}
+.thm{background:#ffffff22;border:0;color:#fff;border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px}
 .top{max-width:1240px;margin:auto;padding:14px 20px 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .top img{height:46px}
 .top h1{font-size:22px;margin:0;line-height:1.2;font-weight:700}
@@ -221,7 +223,7 @@ table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-
 </head>
 <body>
 <header>
- <div class="top"><img src="logo_white.png" alt="مؤسسة متعب بن عبدالعزيز"><div><h1>منصة إدارة المساجد – مصرف المساجد</h1><small>مؤسسة سمو الأمير متعب بن عبدالعزيز الأهلية</small></div><div class="sp"></div><span class="sync" id="sync">جارٍ الاتصال بقاعدة البيانات…</span></div>
+ <div class="top"><img src="logo_white.png" alt="مؤسسة متعب بن عبدالعزيز"><div><h1>منصة إدارة المساجد – مصرف المساجد</h1><small>مؤسسة سمو الأمير متعب بن عبدالعزيز الأهلية</small></div><div class="sp"></div><button class="thm" id="thm" type="button"></button><span class="sync" id="sync">جارٍ الاتصال بقاعدة البيانات…</span></div>
  <nav id="nav"><a href="#home" data-v="home">الرئيسية</a><a href="#cards" data-v="mosques">المساجد</a><a href="#grants" data-v="grants">برنامج المنح</a><a href="#repairs" data-v="repairs">برنامج الإصلاحات</a><a href="#settings" data-v="settings">التقارير والإعدادات</a></nav>
 </header>
 <div id="subnav"></div>
@@ -689,6 +691,8 @@ function render(fromData){
  if(h!==lastH){scrollTo(0,0);lastH=h}
 }
 addEventListener('hashchange',()=>render());
+function thmLbl(){$('#thm').textContent=document.documentElement.dataset.theme==='dark'?'☀ الوضع الفاتح':'☾ الوضع الداكن'}thmLbl();
+$('#thm').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('mosque-platform-theme',t)}catch{};thmLbl()});
 
 // ---------- events ----------
 $('#app').addEventListener('input',e=>{const t=e.target;
