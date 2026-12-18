@@ -7,8 +7,9 @@
  * 5) انسخ رابط تطبيق الويب (ينتهي بـ /exec) وضعه في SHEETS_URL داخل index.html.
  * كل نوع بيانات في ورقة مستقلة. الحقول المتعددة (مثل المساجد المشمولة بالعقد) تُحفظ كنص JSON.
  */
-const COLLS = ['components', 'profiles', 'visits', 'requests', 'staff', 'activities', 'contracts', 'initiatives', 'dues', 'programs'];
+const COLLS = ['components', 'profiles', 'visits', 'requests', 'staff', 'activities', 'contracts', 'initiatives', 'dues', 'programs', 'partners'];
 const PRIVATE = ['staff', 'dues'];   // لا تُقرأ إلا برمز التعديل
+const okColl_ = c => /^[a-z]{2,24}$/.test(String(c || ''));   // يقبل أي مجموعة جديدة دون نشر نسخة أخرى
 
 function sheet_(name) {
   const ss = SpreadsheetApp.getActive();
@@ -48,8 +49,9 @@ function remove_(s, id) {
 }
 
 function doGet() {
-  const data = {};
-  COLLS.filter(c => PRIVATE.indexOf(c) < 0).forEach(c => data[c] = rows_(sheet_(c)));
+  const data = {}, names = COLLS.slice();
+  SpreadsheetApp.getActive().getSheets().forEach(s => { const n = s.getName(); if (okColl_(n) && names.indexOf(n) < 0) names.push(n); });
+  names.filter(c => PRIVATE.indexOf(c) < 0).forEach(c => data[c] = rows_(sheet_(c)));
   return out_({ ok: true, data: data });
 }
 
@@ -58,7 +60,7 @@ function doPost(e) {
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad' }); }
   const pin = PropertiesService.getScriptProperties().getProperty('PIN');
   if (pin && String(b.pin || '') !== String(pin)) return out_({ ok: false, error: 'pin' });
-  if (b.coll && COLLS.indexOf(b.coll) < 0) return out_({ ok: false, error: 'coll' });
+  if (b.coll && !okColl_(b.coll)) return out_({ ok: false, error: 'coll' });
   if (b.op === 'list') return out_({ ok: true, rows: rows_(sheet_(b.coll)) });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
