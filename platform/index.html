@@ -145,6 +145,7 @@ table.t td.num{font-variant-numeric:tabular-nums}
 .empty .btn{margin-inline-start:10px}
 .rlab{display:flex;flex-direction:column;gap:6px;font-weight:600}.rg{max-width:520px}.rg td,.rg th{padding:4px 6px;text-align:center}.rg td:first-child{text-align:start;white-space:nowrap}.rg select{min-width:64px}
 a.icon{text-decoration:none;display:inline-block}
+.plist{margin:0 0 8px;padding-inline-start:28px}.plist li{padding:9px 4px;border-bottom:1px solid var(--line,#eee);font-size:16px}.plist li a{font-weight:700;color:var(--ink);text-decoration:none}.plist li a:hover{color:var(--g);text-decoration:underline}.plist .chip{margin:0 4px}
 .empty{text-align:center;color:var(--mut);padding:28px;background:var(--soft);border-radius:12px}
 .note{font-size:13.5px;color:var(--mut)}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:16px}
@@ -371,7 +372,7 @@ function gbar(m){
 // ---------- navigation ----------
 const NAV={grants:[['grants','البرامج'],['-','المورد البشري'],['staff','الكادر'],['payroll','الرواتب والمستحقات'],['-','التشغيل والعناية'],['opcontracts','عقود التشغيل'],['registry','سجل المكونات'],['opreq','الطلبات التشغيلية'],['-','الأنشطة'],['activities','الأنشطة والأثر'],['-','التطوير والبناء'],['initiatives','تطوير المنظومة'],['builds','بناء المساجد']],
  repairs:[['repairs','الخطة والتكاليف'],['schedule','البرنامج الزمني'],['mcontracts','عقود الصيانة'],['mreq','طلبات الصيانة'],['visits','الزيارات وتقييم الجاهزية']]};
-const SEC=h=>NAV.grants.some(x=>x[0]===h)?'grants':NAV.repairs.some(x=>x[0]===h)?'repairs':(h==='cards'||h.startsWith('mosque-'))?'mosques':h==='settings'?'settings':h==='partners'?'partners':'home';
+const SEC=h=>NAV.grants.some(x=>x[0]===h)?'grants':NAV.repairs.some(x=>x[0]===h)?'repairs':(h==='cards'||h.startsWith('mosque-'))?'mosques':h==='settings'?'settings':(h==='partners'||h.startsWith('partner-'))?'partners':'home';
 let mtab='repairs';
 const PROGS=[
  {k:'hr',n:'برنامج استدامة المورد البشري',d:'رواتب العاملين في المساجد ومستحقاتهم.',b:2976413,q:[833396,833396,654811,654811],links:[['staff','الكادر'],['payroll','الرواتب والمستحقات']]},
@@ -721,7 +722,19 @@ function vPartners(){const v='partners',S=SV(v),f=rflt[v]||(rflt[v]={m:'',s:'',q
  <div class="tools"><button class="btn" data-radd="${v}|">+ إضافة شريك</button><select data-rf="${v}|c" aria-label="الفئة"><option value="">كل الفئات</option>${cats.map(o=>`<option ${o===f.c?'selected':''}>${esc(o)}</option>`).join('')}</select>
  <select data-rf="${v}|s" aria-label="الحالة"><option value="">كل الحالات</option>${stF[4].map(o=>`<option ${o===f.s?'selected':''}>${esc(o)}</option>`).join('')}</select><select data-rf="${v}|m" aria-label="المسجد"><option value="">كل المساجد</option>${D.mosques.map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
  <input type="search" data-rf="${v}|q" id="rfq_${v}" placeholder="بحث" value="${esc(f.q)}" aria-label="بحث"><button class="btn gh" data-rcsv="${v}">تصدير CSV</button><span class="note">${L.length} شريكًا</span></div>
- ${cats.map(c=>{const a=L.filter(r=>(r.cat||'')===c);return a.length?`<div class="sec">${esc(c)} <span class="note">(${a.length})</span></div><div class="scroll"><table class="t stack"><thead><tr><th>الجهة</th><th>رقم العقد</th><th>نهاية العقد</th><th>القيمة (ريال)</th><th>المساجد</th><th>التواصل</th><th>آخر تقييم</th><th>الحالة</th><th></th></tr></thead><tbody>${a.map(row).join('')}</tbody></table></div>`:''}).join('')||'<div class="empty">لا توجد نتائج.</div>'}`}
+ ${cats.map(c=>{const a=L.filter(r=>(r.cat||'')===c);return a.length?`<div class="sec">${esc(c)} <span class="note">(${a.length})</span></div><ol class="plist">${a.map(r=>`<li><a href="#partner-${esc(r.id)}">${esc(r.name)}</a>${r.spec?` <span class="note">· ${esc(r.spec)}</span>`:''} ${cellV(v,r,'status')}${r.end&&dl(r)!=null&&dl(r)<=60&&r.status==='متعاقد'?` <span class="chip ${dl(r)<0?'st-مفتوحة':'st-عالٍ'}">${dl(r)<0?'العقد منتهٍ':'ينتهي خلال '+dl(r)+' يومًا'}</span>`:''}</li>`).join('')}</ol>`:''}).join('')||'<div class="empty">لا توجد نتائج.</div>'}`}
+function vPartner(id){const v='partners',S=SV(v),r=R.partners.find(x=>x.id===id);if(!r)return `<p><a href="#partners">← الشركاء</a></p><div class="empty">لم يُعثر على الشريك.</div>`;
+ const lr=lastRate(r.rate),val=(k,t)=>{const x=r[k];if(x===''||x==null||(Array.isArray(x)&&!x.length))return '<span class="note">—</span>';
+  if(k==='ms')return (x.length===25?'كل المساجد':x.map(m=>`<a href="#mosque-${esc(m)}">${esc(BY[m]?.name||m)}</a>`).join('، '));
+  if(t==='url')return /^https?:\/\//.test(x)?`<a href="${esc(x)}" target="_blank" rel="noopener">فتح نسخة العقد</a>`:esc(x);
+  if(t==='tel')return `<a href="tel:${esc(x)}" dir="ltr">${esc(x)}</a>`;if(t==='email')return `<a href="mailto:${esc(x)}" dir="ltr">${esc(x)}</a>`;
+  if(k==='end'||k==='status')return cellV(v,r,k);if(t==='number')return fmt(x);return esc(x).replace(/\n/g,'<br>')};
+ const grp=(h,ks)=>`<div class="panel"><h3>${h}</h3><table class="t"><tbody>${ks.map(k=>{const F=FL(v,k);return `<tr><th style="width:34%;text-align:start">${esc(F[1])}</th><td>${val(k,F[2])}</td></tr>`}).join('')}</tbody></table></div>`;
+ return `<p><a href="#partners">← الشركاء</a></p><h2>${esc(r.name)}</h2><p class="lead">${esc(r.cat||'')}${r.spec?' · '+esc(r.spec):''}</p>
+ <div class="tools"><button class="btn" data-red="${v}|${esc(r.id)}">تعديل بيانات الشريك</button>${r._seed?'':`<button class="btn gh del" data-rdel="${v}|${esc(r.id)}">حذف</button>`}</div>
+ <div class="grid2">${grp('بيانات العقد',['status','no','start','end','value','pay','resp','pdf'])}${grp('التواصل',['cname','cphone','cemail','cemerg'])}</div>
+ ${grp('النطاق والمساجد',['scope','ms','note'])}
+ <div class="panel"><h3>التقييم الربعي${r.ry?' – '+esc(r.ry):''}${lr?` <span class="chip ${lr.avg>=4?'st-منفذ':lr.avg>=3?'st-مخطط':'st-مفتوحة'}">آخر تقييم ${lr.avg.toFixed(1)} / 5</span>`:''}</h3><table class="t"><thead><tr><th style="text-align:start">الربع</th>${RQ.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${QN.map((q,i)=>`<tr><td>${q}</td>${RQ.map(([k])=>`<td class="num">${r.rate?.['q'+(i+1)]?.[k]??'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 
 // ---------- router & render ----------
 const ALIAS={dashboard:'home',contracts:'opcontracts',requests:'opreq',dues:'payroll'};
@@ -734,7 +747,7 @@ function render(fromData){
  const sec=SEC(h);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===sec));
  $('#subnav').innerHTML=NAV[sec]?`<div class="in">${NAV[sec].map(([k,l])=>k==='-'?`<span class="gl">${l}</span>`:`<a href="#${k}" class="${k===h?'on':''}">${l}</a>`).join('')}</div>`:'';
  const VV={home:vHome,cards:vCards,registry:vReg,grants:vGrants,repairs:vRepairs,schedule:vSched,settings:vSettings,partners:vPartners};
- $('#app').innerHTML=VV[h]?VV[h]():VW[h]?vRec(h):h.startsWith('mosque-')?vMosque(h.slice(7)):vHome();
+ $('#app').innerHTML=VV[h]?VV[h]():VW[h]?vRec(h):h.startsWith('partner-')?vPartner(h.slice(8)):h.startsWith('mosque-')?vMosque(h.slice(7)):vHome();
  if(h==='home')initMap();
  if(h!==lastH){scrollTo(0,0);lastH=h}
 }
@@ -769,7 +782,7 @@ $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.id==='csv')exportCsv();
  if(b.dataset.radd){const[c,m]=b.dataset.radd.split('|');openRec(c,null,m||(route().startsWith('mosque-')?route().slice(7):''))}
  if(b.dataset.red){const[c,id]=b.dataset.red.split('|');openRec(c,R[cOf(c)].find(x=>x.id===id))}
- if(b.dataset.rdel){const[c,id]=b.dataset.rdel.split('|');if(b.dataset.sure){try{await delRec(cOf(c),id);toast('حُذف السجل')}catch(x){fail(x)}}else{b.dataset.sure=1;b.textContent='تأكيد الحذف؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3000)}}
+ if(b.dataset.rdel){const[c,id]=b.dataset.rdel.split('|');if(b.dataset.sure){try{await delRec(cOf(c),id);toast('حُذف السجل');if(route().startsWith('partner-'))location.hash='partners'}catch(x){fail(x)}}else{b.dataset.sure=1;b.textContent='تأكيد الحذف؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3000)}}
  if(b.dataset.rcsv)exportRecCsv(b.dataset.rcsv);
  if(b.dataset.unlock)unlockStaff();
  if(b.dataset.backup)exportBackup();
