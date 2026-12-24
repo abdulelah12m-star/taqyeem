@@ -282,13 +282,18 @@ const COLLS=['components','profiles','visits','requests','staff','activities','c
 const R={};COLLS.forEach(c=>R[c]=[]);
 let staffLocked=false;
 const PINK='mosque-platform-pin';
-const getPin=()=>{try{return localStorage.getItem(PINK)||''}catch{return ''}};
+let PINV='';try{PINV=localStorage.getItem(PINK)||''}catch{}   // يُتذكَّر الرمز في هذا الجهاز بعد أول إدخال صحيح
+const getPin=()=>PINV;
+let pinP=null;
+function needPin(msg){if(mode!=='sheets'||PINV)return Promise.resolve(true);if(pinP)return pinP;
+ return pinP=(async()=>{const v=await askPin(msg||'أدخل رمز التعديل. أي إضافة أو تعديل أو حذف يحتاج الرمز.');if(!v)return false;
+  try{await loadPriv(1);sync();render(true);return true}catch(x){if(x?.code==='pin'){PINV='';try{localStorage.removeItem(PINK)}catch{}}toast(x?.code==='pin'?'رمز التعديل غير صحيح':'تعذّر التحقق من الرمز، حاول مرة أخرى');return false}})().finally(()=>{pinP=null})}
 function askPin(msg){return new Promise(res=>{const d=$('#pinDlg');$('#pinMsg').textContent=msg||'أدخل رمز التعديل للمتابعة.';$('#pinIn').value='';d.showModal();
- d.onclose=()=>{const v=d.returnValue==='ok'?$('#pinIn').value.trim():'';if(v)try{localStorage.setItem(PINK,v)}catch{};res(v)}})}
+ d.onclose=()=>{const v=d.returnValue==='ok'?$('#pinIn').value.trim():'';if(v){PINV=v;try{localStorage.setItem(PINK,v)}catch{}}res(v)}})}
 async function sPost(b,retry){const pin=getPin();
  const r=await fetch(SHEETS_URL,{method:'POST',body:JSON.stringify({...b,pin})});const j=await r.json();
  if(j.ok)return j;
- if(j.error==='pin'&&!retry){try{localStorage.removeItem(PINK)}catch{};const v=await askPin(pin?'رمز التعديل غير صحيح، أعد إدخاله.':'');if(v)return sPost(b,1)}
+ if(j.error==='pin'){PINV='';try{localStorage.removeItem(PINK)}catch{}}if(j.error==='pin'&&!retry){const v=await askPin(pin?'رمز التعديل غير صحيح، أعد إدخاله.':'');if(v)return sPost(b,1)}
  throw{code:j.error==='pin'?'pin':j.error==='coll'?'script':'unavailable'}}
 async function sLoad(){const r=await fetch(SHEETS_URL+'?t='+Date.now());const j=await r.json();if(!j.ok)throw 0;
  for(const c of COLLS)if(!PRIV.has(c))R[c]=j.data?.[c]||[];
@@ -330,12 +335,14 @@ const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function saveRec(coll,o){
  const id=o.id||newId(coll[0]);o={...o,id,at:new Date().toISOString()};
  const run=async()=>{
+  if(!await needPin())throw{code:'pin'};
   if(mode==='sheets')await sPost(coll==='partners'?{op:'set',coll:'programs',data:{...o,kind:'partner'}}:{op:'set',coll,data:o});
   else if(mode==='db'){const{id:_,...b}=o;await db.doc(coll+'/'+id).set(b)}
   if(mode!=='db'){const L=R[coll];const i=L.findIndex(x=>x.id===id);if(i<0)L.push(o);else L[i]=o;if(mode==='local')lset(LK(coll),L);sync();render(true)}};
  return Q[coll+id]=(Q[coll+id]||Promise.resolve()).catch(()=>{}).then(run);
 }
 async function delRec(coll,id){
+ if(!await needPin())throw{code:'pin'};
  if(mode==='sheets')await sPost({op:'del',coll:coll==='partners'?'programs':coll,id});else if(mode==='db')await db.doc(coll+'/'+id).delete();
  if(mode!=='db'){R[coll]=R[coll].filter(x=>x.id!==id);if(mode==='local')lset(LK(coll),R[coll]);sync();render(true)}}
 const saveComp=o=>saveRec('components',o),delComp=id=>delRec('components',id),saveProfile=(k,p)=>saveRec('profiles',{...p,id:k});
@@ -503,7 +510,7 @@ function vSettings(){const locked=mode==='sheets'&&staffLocked,ML={sheets:'Googl
  const rep=[['visits'],['staff'],['payroll'],['opcontracts'],['opreq'],['activities'],['initiatives'],['builds'],['mcontracts'],['mreq'],['partners']];
  return `<h2>التقارير والإعدادات</h2><p class="lead">تصدير التقارير، والنسخ الاحتياطي، ورمز التعديل، ومصدر البيانات.</p>
  <div class="grid2"><div class="panel"><h3>مصدر البيانات</h3><p>${esc(ML[mode]||'جارٍ الاتصال')}</p><div class="scroll"><table class="t"><tbody>${COLLS.map(c=>`<tr><td>${CN[c]}</td><td class="num">${PRIV.has(c)&&locked?'محمي':fmt(R[c].length)}</td></tr>`).join('')}</tbody></table></div></div>
- <div class="panel"><h3>رمز التعديل</h3><p class="note">الحفظ وبيانات الكادر والرواتب تحتاج رمز التعديل. يُحفظ الرمز في هذا الجهاز بعد أول إدخال.</p><p>${mode!=='sheets'?'لا يلزم رمز في هذا الوضع.':locked?'بيانات الكادر والرواتب مقفلة على هذا الجهاز.':'بيانات الكادر والرواتب مفتوحة على هذا الجهاز.'}</p><div class="acts">${locked?'<button class="btn" data-unlock="1">إدخال الرمز</button>':''}<button class="btn gh" data-forget="1">إزالة الرمز من هذا الجهاز</button></div></div></div>
+ <div class="panel"><h3>رمز التعديل</h3><p class="note">الحفظ وبيانات الكادر والرواتب تحتاج رمز التعديل. أي إضافة أو تعديل أو حذف أو استيراد يطلب الرمز أولًا. يُحفظ الرمز في هذا الجهاز بعد أول إدخال صحيح.</p><p>${mode!=='sheets'?'لا يلزم رمز في هذا الوضع.':locked?'بيانات الكادر والرواتب مقفلة على هذا الجهاز.':'بيانات الكادر والرواتب مفتوحة على هذا الجهاز.'}</p><div class="acts">${locked?'<button class="btn" data-unlock="1">إدخال الرمز</button>':''}<button class="btn gh" data-forget="1">إزالة الرمز من هذا الجهاز</button></div></div></div>
  <div class="panel"><h3>التقارير (CSV تفتح في Excel)</h3><div class="tools" style="margin:0"><button class="btn gh" id="csv">سجل المكونات</button>${rep.map(([v])=>`<button class="btn gh" data-rcsv="${v}">${esc(SV(v).t)}</button>`).join('')}</div></div>
  <div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p class="note">صدّر كل بيانات المنصة في ملف واحد، أو استورد ملفًا سابقًا أو ملف تطبيق تقييم الجاهزية.</p><div class="acts"><button class="btn gh" data-backup="1">تصدير نسخة احتياطية</button><label class="btn gh" style="display:inline-flex;align-items:center">استيراد ملف<input type="file" accept=".json,application/json" id="impAll" hidden></label></div></div>`}
 function vCards(){
@@ -726,7 +733,7 @@ function vPartners(){const v='partners',S=SV(v),f=rflt[v]||(rflt[v]={m:'',s:'',q
  ${cats.map(c=>{const a=L.filter(r=>(r.cat||'')===c);return a.length?`<div class="sec">${esc(c)} <span class="note">(${a.length})</span></div><ol class="plist">${a.map(r=>`<li><a href="#partner-${esc(r.id)}">${esc(r.name)}</a>${r.spec?` <span class="note">· ${esc(r.spec)}</span>`:''} ${cellV(v,r,'status')}${r.end&&dl(r)!=null&&dl(r)<=60&&r.status==='متعاقد'?` <span class="chip ${dl(r)<0?'st-مفتوحة':'st-عالٍ'}">${dl(r)<0?'العقد منتهٍ':'ينتهي خلال '+dl(r)+' يومًا'}</span>`:''}</li>`).join('')}</ol>`:''}).join('')||'<div class="empty">لا توجد نتائج.</div>'}`}
 function vPartner(id){const v='partners',S=SV(v),r=R.partners.find(x=>x.id===id);if(!r)return `<p><a href="#partners">← الشركاء</a></p><div class="empty">لم يُعثر على الشريك.</div>`;
  const lr=lastRate(r.rate),val=(k,t)=>{const x=r[k];if(x===''||x==null||(Array.isArray(x)&&!x.length))return '<span class="note">—</span>';
-  if(k==='ms')return (x.length===25?'كل المساجد':x.map(m=>`<a href="#mosque-${esc(m)}">${esc(BY[m]?.name||m)}</a>`).join('، '));
+  if(k==='ms'){x=Array.isArray(x)?x:[];if(!x.length)return '<span class="note">—</span>'}if(k==='ms')return (x.length===25?'كل المساجد':x.map(m=>`<a href="#mosque-${esc(m)}">${esc(BY[m]?.name||m)}</a>`).join('، '));
   if(t==='url')return /^https?:\/\//.test(x)?`<a href="${esc(x)}" target="_blank" rel="noopener">فتح نسخة العقد</a>`:esc(x);
   if(t==='tel')return `<a href="tel:${esc(x)}" dir="ltr">${esc(x)}</a>`;if(t==='email')return `<a href="mailto:${esc(x)}" dir="ltr">${esc(x)}</a>`;
   if(k==='end'||k==='status')return cellV(v,r,k);if(t==='number')return fmt(x);return esc(x).replace(/\n/g,'<br>')};
@@ -768,6 +775,7 @@ $('#app').addEventListener('change',async e=>{const t=e.target;
   if((cur?.[t.dataset.f]??'')===v)return;
   const o={...(cur||{m:k,el:el.k,cat:el.main,item:el.name,place:el.title+(el.sub&&el.sub!==el.title?' – '+el.sub:'')}),[t.dataset.f]:v,id};
   try{if(!filled(o)&&cur)await delComp(id);else if(filled(o))await saveComp(o);patchMosque(k);setSync(mode==='local'?'حُفظ محليًا':'متصل · حُفظ')}catch(x){fail(x)}return}
+ if((t.id==='imp'||t.id==='impAll')&&t.files[0]&&!await needPin()){t.value='';return}
  if(t.id==='imp'&&t.files[0]){importEval(t.files[0]);t.value='';return}
  if(t.id==='impAll'&&t.files[0]){importBackup(t.files[0]);t.value='';return}
  if(t.dataset.rf&&t.tagName==='SELECT'){const[c,k]=t.dataset.rf.split('|');rflt[c][k]=t.value;render();return}
@@ -776,6 +784,7 @@ $('#app').addEventListener('input',e=>{const t=e.target;if(!t.id?.startsWith('p_
 $('#app').addEventListener('submit',async e=>{if(e.target.id!=='pf')return;e.preventDefault();const k=route().slice(7),p={};PROFILE.forEach(([id])=>p[id]=$('#p_'+id).value);p.at=new Date().toISOString();
  try{await saveProfile(k,p);toast('حُفظ الملف التعريفي')}catch(x){fail(x)}});
 $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ const G=b.dataset.add!==undefined||b.dataset.ed||b.dataset.del||b.dataset.radd||b.dataset.red||b.dataset.rdel||b.dataset.prog||b.dataset.genpay;if(G&&!await needPin())return;
  if(b.dataset.add!==undefined)openDlg(null,b.dataset.add);
  if(b.dataset.ed)openDlg(comps.find(c=>c.id===b.dataset.ed));
  if(b.dataset.del){if(b.dataset.sure){try{await delComp(b.dataset.del);toast('حُذف المكوّن')}catch(x){fail(x)}}else{b.dataset.sure=1;b.textContent='تأكيد الحذف؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3000)}}
@@ -791,7 +800,7 @@ $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.dataset.mapv){setView([...MAPV[b.dataset.mapv]]);b.classList.add('on')}
  if(b.dataset.mapz){const sv=$('#msvg'),V=sv.viewBox.baseVal,f=+b.dataset.mapz;setView([V.x+V.width*(1-f)/2,V.y+V.height*(1-f)/2,V.width*f,V.height*f])}
  if(b.dataset.prog){const k=b.dataset.prog;{const p=progDef(k),d={id:k,year:2027,budget:p.b??D.total,...(p.q?{q1:p.q[0],q2:p.q[1],q3:p.q[2],q4:p.q[3]}:{})},cur=R.programs.find(x=>x.id===k)||{};const o={...d};for(const[f,v]of Object.entries(cur))if(v!==''&&v!=null)o[f]=v;openRec('programs',o)}}
- if(b.dataset.forget){try{localStorage.removeItem(PINK)}catch{};if(mode==='sheets'){staffLocked=true;R.staff=[];R.dues=[];sync()}render();toast('أُزيل رمز التعديل من هذا الجهاز')}
+ if(b.dataset.forget){PINV='';try{localStorage.removeItem(PINK)}catch{};if(mode==='sheets'){staffLocked=true;R.staff=[];R.dues=[];sync()}render();toast('أُزيل رمز التعديل من هذا الجهاز')}
  if(b.dataset.genpay){const mo=$('#pmon').value;if(!mo){toast('اختر الشهر');return}
   const have=new Set(R.dues.filter(d=>d.month===mo&&d.type==='راتب شهري').map(d=>d.sid)),todo=R.staff.filter(r=>r.status!=='منتهية خدمته'&&+r.salary>0&&!have.has(r.id));
   if(!todo.length){toast('لا يوجد رواتب جديدة لهذا الشهر');return}
