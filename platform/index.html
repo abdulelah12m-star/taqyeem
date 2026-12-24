@@ -604,10 +604,10 @@ const SCH={
    ['due','الموعد المستهدف','date'],['cost','التكلفة التقديرية (ريال)','number'],['done','تاريخ الإنجاز','date'],['details','التفاصيل','area']],
   cols:['no','date','m','title','type','priority','status','assignee'],st:'status',sort:'date'},
  staff:{t:'الكادر البشري',one:'موظف',lead:'الخطباء والأئمة والمؤذنون والمعلمون والمشرفون والحراس والعمال في كل مسجد، بمؤهلاتهم ورواتبهم وعقودهم.',
-  f:[['m','المسجد','mosque',1],['role','الوظيفة','sel',1,ROLES],['name','الاسم','text',1],['phone','الجوال','tel'],['nat','الجنسية','text'],
+  f:[['m','المسجد','mosque',0],['role','الوظيفة','sel',1,ROLES],['name','الاسم','text',1],['phone','الجوال','tel'],['nat','الجنسية','text'],
    ['qual','المؤهل العلمي','sel',0,['ابتدائي','متوسط','ثانوي','دبلوم','بكالوريوس','ماجستير','دكتوراه']],['quran','حفظ القرآن','sel',0,['كامل','أكثر من 20 جزءًا','10 – 20 جزءًا','أقل من 10 أجزاء','لا يوجد']],['certs','المؤهلات والدورات','area'],
    ['salary','الراتب الشهري (ريال)','number'],['start','تاريخ المباشرة','date'],['contract','نوع التعاقد','sel',0,['عقد','مكافأة','متعاون','وزارة الشؤون الإسلامية']],['status','الحالة','sel',0,['على رأس العمل','إجازة','منتهية خدمته']],['note','ملاحظات','area']],
-  cols:['m','role','name','qual','salary','contract','status'],st:'role',sort:'m'},
+  cols:['name','role','m','qual','salary','contract','status'],st:'role',sort:'m'},
  activities:{t:'الأنشطة والأثر',one:'نشاط',lead:'الدروس والحلقات والبرامج في المساجد، بمواعيدها ومقدميها وأعداد المستفيدين.',
   f:[['m','المسجد','mosque',1],['date','التاريخ','date',1],['title','عنوان النشاط','text',1],['type','النوع','sel',0,['درس علمي','حلقة تحفيظ','محاضرة','دورة','مسابقة','برنامج رمضاني','إفطار صائم','أخرى']],
    ['presenter','المقدم','text'],['period','التكرار','sel',0,['مرة واحدة','يومي','أسبوعي','شهري','موسمي']],['benef','عدد المستفيدين','number'],['cost','التكلفة (ريال)','number'],['impact','مؤشر الأثر','text'],['status','الحالة','sel',0,['مخطط','منفذ','ملغى']],['note','ملاحظات','area']],
@@ -641,12 +641,16 @@ const VW={partners:{c:'partners'},visits:{c:'visits',t:'الزيارات وتق�
 const cOf=v=>VW[v]?.c||v;
 const trkOf=(c,r)=>r.trk||(c==='contracts'?(/صيانة|إصلاح|تأهيل/.test(r.type||'')?'mt':'op'):c==='requests'?(['صيانة','إصلاح','تأهيل'].includes(r.type)?'mt':'op'):c==='initiatives'?'dev':'');
 const SV=v=>{const c=cOf(v),S=SCH[c],o=VW[v]||{};return{...S,t:o.t||S.t,lead:o.lead||S.lead,f:o.types?S.f.map(x=>x[0]==='type'?[x[0],x[1],x[2],x[3],o.types]:x):S.f}};
+// تحديد مسجد الموظف مباشرة من الجدول؛ QM يحفظ الاختيارات الجاري حفظها حتى لا تختفي عند إعادة الرسم
+const QM={},NOM='-';
+const quickM=r=>`<select data-qm="${esc(r.id)}" aria-label="مسجد ${esc(r.name)}" ${QM[r.id]?'disabled':''}><option value="">اختر المسجد</option>${D.mosques.map(x=>`<option value="${x.k}" ${x.k===QM[r.id]?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
 const FL=(c,k)=>SCH[c].f.find(x=>x[0]===k);
 const inM=(r,k)=>r.m===k||(Array.isArray(r.ms)&&r.ms.includes(k));
 const recOf=(v,k)=>{const c=cOf(v),tk=VW[v]?.trk;return R[c].filter(r=>(!tk||trkOf(c,r)===tk)&&(!k||inM(r,k))).sort((a,b)=>SCH[c].sort==='m'?(a.m||'').localeCompare(b.m||'')||(a.role||'').localeCompare(b.role||'','ar'):String(b[SCH[c].sort]||'').localeCompare(String(a[SCH[c].sort]||'')))};
 const reqNo=r=>r.no||'';
-function cellV(c,r,k){const v=r[k];if(k==='ms'){const a=Array.isArray(v)?v:[];return a.length===25?'كل المساجد':a.length>2?`${a.length} مساجد`:a.map(x=>esc(BY[x]?.name||x)).join('، ')}
- if((c==='contracts'||c==='partners')&&k==='end'&&v){const d=Math.round((new Date(v)-new Date(new Date().toLocaleDateString('en-CA')))/864e5);return esc(v)+(['ساري','متعاقد'].includes(r.status)||!r.status?(d<0?' <span class="chip st-مفتوحة">منتهٍ</span>':d<=60?` <span class="chip st-عالٍ">${d} يومًا</span>`:''):'')}if(k==='sid'){const st=R.staff.find(x=>x.id===v);return esc(st?st.name+' – '+(st.role||''):v)}if(k==='progress'&&v!==''&&v!=null)return fmt(v)+'%';if(k==='m')return `<a href="#mosque-${esc(v)}">${esc(BY[v]?.name||v)}</a>`;if(k==='no')return `<span class="code">${esc(v)}</span>`;
+function cellV(c,r,k){const v=r[k];if(c==='staff'&&!r.m){if(k==='m')return quickM(r);if(k==='name')return `<b>${esc(v)}</b>${r.note?`<div class="note">${esc(r.note)}</div>`:''}`}
+ if(k==='ms'){const a=Array.isArray(v)?v:[];return a.length===25?'كل المساجد':a.length>2?`${a.length} مساجد`:a.map(x=>esc(BY[x]?.name||x)).join('، ')}
+ if((c==='contracts'||c==='partners')&&k==='end'&&v){const d=Math.round((new Date(v)-new Date(new Date().toLocaleDateString('en-CA')))/864e5);return esc(v)+(['ساري','متعاقد'].includes(r.status)||!r.status?(d<0?' <span class="chip st-مفتوحة">منتهٍ</span>':d<=60?` <span class="chip st-عالٍ">${d} يومًا</span>`:''):'')}if(k==='sid'){const st=R.staff.find(x=>x.id===v);return esc(st?st.name+' – '+(st.role||''):v)}if(k==='progress'&&v!==''&&v!=null)return fmt(v)+'%';if(k==='m')return !v?'<span class="note">غير محدد</span>':`<a href="#mosque-${esc(v)}">${esc(BY[v]?.name||v)}</a>`;if(k==='no')return `<span class="code">${esc(v)}</span>`;
  const t=FL(c,k)?.[2];if(t==='number')return v===''||v==null?'':fmt(v);if(k==='status'||k==='priority'||k==='result')return v?`<span class="chip st-${esc(String(v).replace(/\s/g,''))}">${esc(v)}</span>`:'';return esc(v)}
 function recTable(v,list,showM){const c=cOf(v);
  if(PRIV.has(c)&&mode==='sheets'&&staffLocked)return `<div class="empty">بيانات الكادر والرواتب محمية برمز التعديل. <button class="btn" data-unlock="1">عرض البيانات</button></div>`;
@@ -656,18 +660,20 @@ function recTable(v,list,showM){const c=cOf(v);
 let rflt={};
 function vRec(v){
  const c=cOf(v),S=SV(v),f=rflt[v]||(rflt[v]={m:'',s:'',q:''});
- const all=recOf(v),L=all.filter(r=>(!f.m||inM(r,f.m))&&(!f.s||r[S.st]===f.s)&&(!f.q||Object.values(r).join(' ').includes(f.q)));
+ const all=recOf(v),L=all.filter(r=>(!f.m||(f.m===NOM?!r.m:inM(r,f.m)))&&(!f.s||r[S.st]===f.s)&&(!f.q||Object.values(r).join(' ').includes(f.q)));
+ const noM=c==='staff'?all.filter(r=>!r.m).length:0;
  const stF=S.f.find(x=>x[0]===S.st),stO=optsWith(stF[4],all.map(r=>r[S.st])),cnts=stO.map(o=>[o,all.filter(r=>r[S.st]===o).length]).filter(x=>x[1]);
  let extra='';
  if(c==='dues'&&!(mode==='sheets'&&staffLocked)){const mo=new Date().toLocaleDateString('en-CA').slice(0,7);extra=`<div><b>${fmt(sum(all.filter(r=>r.status!=='مصروف'&&r.type!=='خصم'),r=>+r.amount||0))}</b><span>مستحقات غير مصروفة (ريال)</span></div><div><b>${fmt(sum(all.filter(r=>r.status==='مصروف'&&r.type!=='خصم'),r=>+r.amount||0))}</b><span>إجمالي المصروف (ريال)</span></div>`}
- if(c==='staff'&&!(mode==='sheets'&&staffLocked)){const act=all.filter(r=>r.status!=='منتهية خدمته');extra=`<div><b>${fmt(sum(act,r=>+r.salary||0))}</b><span>إجمالي الرواتب الشهرية (ريال)</span></div><div><b>${new Set(act.map(r=>r.m)).size} / 25</b><span>مساجد لها كادر مسجّل</span></div>`}
+ if(c==='staff'&&!(mode==='sheets'&&staffLocked)){const act=all.filter(r=>r.status!=='منتهية خدمته');extra=`<div><b>${fmt(sum(act,r=>+r.salary||0))}</b><span>إجمالي الرواتب الشهرية (ريال)</span></div><div><b>${new Set(act.map(r=>r.m).filter(Boolean)).size} / 25</b><span>مساجد لها كادر مسجّل</span></div>`}
  if(c==='requests'){const op=all.filter(r=>!['منجز','مرفوض'].includes(r.status));extra=`<div><b>${op.length}</b><span>طلبات مفتوحة</span></div><div><b>${fmt(sum(op,r=>+r.cost||0))}</b><span>تكلفة الطلبات المفتوحة (ريال)</span></div>`}
  if(c==='contracts'){const act=all.filter(r=>r.status==='ساري');const soon=act.filter(r=>r.end&&(new Date(r.end)-new Date())/864e5<=60);extra=`<div><b>${fmt(sum(act,r=>+r.value||0))}</b><span>قيمة العقود السارية (ريال)</span></div><div><b>${new Set(act.flatMap(r=>r.ms||[])).size} / 25</b><span>مساجد مغطاة بعقود سارية</span></div><div><b>${soon.length}</b><span>عقود تنتهي خلال 60 يومًا</span></div>`}
  if(c==='initiatives')extra=`<div><b>${fmt(sum(all,r=>+r.budget||0))}</b><span>الميزانية (ريال)</span></div><div><b>${fmt(sum(all,r=>+r.spent||0))}</b><span>المصروف (ريال)</span></div>`;
  if(c==='activities')extra=`<div><b>${fmt(sum(all.filter(r=>r.status!=='ملغى'),r=>+r.benef||0))}</b><span>إجمالي المستفيدين</span></div><div><b>${fmt(sum(all.filter(r=>r.status==='منفذ'),r=>+r.cost||0))}</b><span>تكلفة الأنشطة المنفذة (ريال)</span></div>`;
  return `<h2>${S.t}</h2><p class="lead">${S.lead}</p>
  <div class="cat"><div><b>${all.length}</b><span>إجمالي السجلات</span></div>${extra}${cnts.map(([o,n])=>`<div><b>${n}</b><span>${esc(o)}</span></div>`).join('')}</div>
- <div class="tools"><button class="btn" data-radd="${v}|${esc(f.m)}">+ إضافة ${S.one}</button><select data-rf="${v}|m" aria-label="المسجد"><option value="">كل المساجد</option>${D.mosques.map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+ ${noM?`<div class="panel"><h3>غير محدد المسجد: ${noM}</h3><p class="note">اختر المسجد من القائمة أمام الاسم ويُحفظ فورًا. ومن لا تريد بقاءه في المنصة احذف سجله.</p>${f.m===NOM?'':'<button class="btn" data-nom="1">عرض غير المحددين فقط</button>'}</div>`:''}
+ <div class="tools"><button class="btn" data-radd="${v}|${f.m===NOM?'':esc(f.m)}">+ إضافة ${S.one}</button><select data-rf="${v}|m" aria-label="المسجد"><option value="">كل المساجد</option>${c==='staff'?`<option value="${NOM}" ${f.m===NOM?'selected':''}>غير محدد المسجد</option>`:''}${D.mosques.map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
  <select data-rf="${v}|s" aria-label="${esc(stF[1])}"><option value="">كل ${esc(stF[1]==='الوظيفة'?'الوظائف':stF[1]==='السنة'?'السنوات':'الحالات')}</option>${stO.map(o=>`<option ${o===f.s?'selected':''}>${esc(o)}</option>`).join('')}</select>
  <input type="search" data-rf="${v}|q" id="rfq_${v}" placeholder="بحث" value="${esc(f.q)}" aria-label="بحث"><button class="btn gh" data-rcsv="${v}">تصدير CSV</button><span class="note">${L.length} سجلًا</span></div>
  ${c==='dues'?payPanel():''}${recTable(v,L,true)}`}
@@ -682,7 +688,7 @@ function openRec(v,r,m){const c=cOf(v);
  $('#rfields').innerHTML=S.f.map(([k,l,t,req,opts])=>{const v=r?.[k]??(k==='m'?(m||''):k==='date'||(k==='start'&&c!=='partners')?new Date().toLocaleDateString('en-CA'):k==='month'?new Date().toLocaleDateString('en-CA').slice(0,7):'');const id='rf_'+k;
   const inp=t==='mosques'?`<div class="msel" id="${id}">${D.mosques.map(x=>`<label><input type="checkbox" value="${x.k}" ${(Array.isArray(v)?v:[]).includes(x.k)||(!r&&x.k===m)?'checked':''}>${esc(x.name)}</label>`).join('')}<button type="button" class="icon" data-allm="1">تحديد الكل</button></div>`
    :t==='staff'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${[...R.staff].filter(x=>!m||x.m===m||x.id===v).sort((a,b)=>(a.m||'').localeCompare(b.m||'')).map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.name)} – ${esc(x.role||'')} – ${esc(BY[x.m]?.name||'')}</option>`).join('')}</select>`
-   :t==='mosque'?`<select id="${id}" ${req?'required':''}>${D.mosques.map(x=>`<option value="${x.k}" ${x.k===v?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`
+   :t==='mosque'?`<select id="${id}" ${req?'required':''}>${req?'':'<option value="">غير محدد</option>'}${D.mosques.map(x=>`<option value="${x.k}" ${x.k===v?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`
    :t==='sel'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${optsWith(opts,[v]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`
    :t==='area'?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`
    :t==='rate'?rateGrid(v)
@@ -709,7 +715,11 @@ async function saveFile(name,txt,type){let dl=null;try{dl=await window.claude?.u
 async function exportBackup(){const o={app:'mosque-platform',v:1,at:new Date().toISOString(),data:{}};for(const c of COLLS)o.data[c]=R[c];await saveFile('نسخة_احتياطية_منصة_المساجد.json',JSON.stringify(o),'application/json')}
 async function importBackup(f){let j;try{j=JSON.parse(await f.text())}catch{toast('الملف غير صالح');return}
  if(j?.app!=='mosque-platform'){if(j?.meta&&j?.items)return importEval(f);toast('الملف غير صالح');return}
- let n=0;const all=COLLS.flatMap(c=>(j.data?.[c]||[]).filter(r=>r.id).map(r=>[c,r]));try{for(const[c,r]of all){setSync(`جارٍ الاستيراد ${n+1} من ${all.length}، لا تغلق الصفحة`);await saveRec(c,r);n++}toast(`استُورد ${n} سجلًا`)}catch(x){fail(x)}
+ let n=0;try{
+  // ملف إضافة (add): يتجاوز السجلات الموجودة، فيصلح لإكمال استيراد انقطع دون الكتابة فوق ما عُدّل
+  if(j.add&&mode==='sheets')await loadPriv(1);
+  const all=COLLS.flatMap(c=>(j.data?.[c]||[]).filter(r=>r.id&&!(j.add&&R[c].some(x=>x.id===r.id))).map(r=>[c,r]));
+  for(const[c,r]of all){setSync(`جارٍ الاستيراد ${n+1} من ${all.length}، لا تغلق الصفحة`);await saveRec(c,r);n++}toast(`استُورد ${n} سجلًا`)}catch(x){fail(x)}
  setSync(mode==='local'?'حفظ محلي في هذا المتصفح':'متصل · حُفظ الاستيراد');render()}
 
 // ---------- partners ----------
@@ -778,6 +788,9 @@ $('#app').addEventListener('change',async e=>{const t=e.target;
   if((cur?.[t.dataset.f]??'')===v)return;
   const o={...(cur||{m:k,el:el.k,cat:el.main,item:el.name,place:el.title+(el.sub&&el.sub!==el.title?' – '+el.sub:'')}),[t.dataset.f]:v,id};
   try{if(!filled(o)&&cur)await delComp(id);else if(filled(o))await saveComp(o);patchMosque(k);setSync(mode==='local'?'حُفظ محليًا':'متصل · حُفظ')}catch(x){fail(x)}return}
+ if(t.dataset.qm){const id=t.dataset.qm,v=t.value;if(!v||QM[id])return;QM[id]=v;t.disabled=true;t.blur();let ok=false;
+  try{const cur=R.staff.find(x=>x.id===id);if(!cur)throw 0;await saveRec('staff',{...cur,m:v});ok=true;toast(`${cur.name} ← ${BY[v].name}`)}catch(x){fail(x)}
+  delete QM[id];if(!ok&&t.isConnected){t.disabled=false;t.value=''}render(true);return}
  if((t.id==='imp'||t.id==='impAll')&&t.files[0]&&!await needPin()){t.value='';return}
  if(t.id==='imp'&&t.files[0]){importEval(t.files[0]);t.value='';return}
  if(t.id==='impAll'&&t.files[0]){importBackup(t.files[0]);t.value='';return}
@@ -798,6 +811,7 @@ $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.dataset.rdel){const[c,id]=b.dataset.rdel.split('|');if(b.dataset.sure){try{await delRec(cOf(c),id);toast('حُذف السجل');if(route().startsWith('partner-'))location.hash='partners'}catch(x){fail(x)}}else{b.dataset.sure=1;b.textContent='تأكيد الحذف؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3000)}}
  if(b.dataset.rcsv)exportRecCsv(b.dataset.rcsv);
  if(b.dataset.unlock)unlockStaff();
+ if(b.dataset.nom){rflt.staff.m=NOM;render()}
  if(b.dataset.backup)exportBackup();
  if(b.dataset.mtab){mtab=b.dataset.mtab;render()}
  if(b.dataset.mapv){setView([...MAPV[b.dataset.mapv]]);b.classList.add('on')}
