@@ -308,7 +308,8 @@ const PSEED=[['التشغيل والصيانة','متعاقد',[['وقف الم�
  ['الجهات الإشرافية','جهة إشرافية',[['وزارة الشؤون الإسلامية والدعوة والإرشاد','إشراف على المساجد'],['الشركة السعودية للطاقة','الكهرباء'],['شركة المياه الوطنية','المياه'],['الهيئة الملكية لمدينة مكة المكرمة والمشاعر المقدسة','تنظيم وتطوير'],['أمانة منطقة الطائف','البلدية']]],
  ['الإصلاحات وبناء المساجد','بانتظار تحديد الجهة',[['شركات المقاولات','مقاولات'],['المكاتب الهندسية للتصميم والإشراف','تصميم وإشراف هندسي']]]]
  .flatMap(([cat,status,a])=>a.map(([name,spec])=>({cat,status,name,spec}))).map((o,i)=>({...o,id:'p'+String(i+1).padStart(2,'0'),_seed:1,ord:i}));
-function mergePartners(){const have=new Set(R.partners.filter(x=>!x._seed).map(x=>x.id));R.partners=[...PSEED.filter(x=>!have.has(x.id)),...R.partners.filter(x=>!x._seed)]}
+function mergePartners(){const pp=R.programs.filter(x=>x.kind==='partner');if(pp.length){R.programs=R.programs.filter(x=>x.kind!=='partner');const ids=new Set(pp.map(x=>x.id));R.partners=[...R.partners.filter(x=>!ids.has(x.id)),...pp]}
+ const have=new Set(R.partners.filter(x=>!x._seed).map(x=>x.id));R.partners=[...PSEED.filter(x=>!have.has(x.id)),...R.partners.filter(x=>!x._seed)]}
 function sync(){mergePartners();comps=R.components.map(c=>({...c,count:c.count===''||c.count==null?'':+c.count}));idx();profiles={};R.profiles.forEach(p=>profiles[p.id]=p)}
 function useLocal(){if(mode!=='wait')return;mode='local';
  for(const c of COLLS)R[c]=lget(LK(c),[]);
@@ -329,13 +330,13 @@ const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function saveRec(coll,o){
  const id=o.id||newId(coll[0]);o={...o,id,at:new Date().toISOString()};
  const run=async()=>{
-  if(mode==='sheets')await sPost({op:'set',coll,data:o});
+  if(mode==='sheets')await sPost(coll==='partners'?{op:'set',coll:'programs',data:{...o,kind:'partner'}}:{op:'set',coll,data:o});
   else if(mode==='db'){const{id:_,...b}=o;await db.doc(coll+'/'+id).set(b)}
   if(mode!=='db'){const L=R[coll];const i=L.findIndex(x=>x.id===id);if(i<0)L.push(o);else L[i]=o;if(mode==='local')lset(LK(coll),L);sync();render(true)}};
  return Q[coll+id]=(Q[coll+id]||Promise.resolve()).catch(()=>{}).then(run);
 }
 async function delRec(coll,id){
- if(mode==='sheets')await sPost({op:'del',coll,id});else if(mode==='db')await db.doc(coll+'/'+id).delete();
+ if(mode==='sheets')await sPost({op:'del',coll:coll==='partners'?'programs':coll,id});else if(mode==='db')await db.doc(coll+'/'+id).delete();
  if(mode!=='db'){R[coll]=R[coll].filter(x=>x.id!==id);if(mode==='local')lset(LK(coll),R[coll]);sync();render(true)}}
 const saveComp=o=>saveRec('components',o),delComp=id=>delRec('components',id),saveProfile=(k,p)=>saveRec('profiles',{...p,id:k});
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
