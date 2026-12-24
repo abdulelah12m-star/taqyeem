@@ -148,6 +148,7 @@ a.icon{text-decoration:none;display:inline-block}
 .plist{margin:0 0 8px;padding-inline-start:28px}.plist li{padding:9px 4px;border-bottom:1px solid var(--line,#eee);font-size:16px}.plist li a{font-weight:700;color:var(--ink);text-decoration:none}.plist li a:hover{color:var(--g);text-decoration:underline}.plist .chip{margin:0 4px}
 .empty{text-align:center;color:var(--mut);padding:28px;background:var(--soft);border-radius:12px}
 .note{font-size:13.5px;color:var(--mut)}
+.sgr td{background:var(--soft);padding:10px 12px}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:16px}
 .cat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .cat b{font-size:22px;display:block;line-height:1.2}
@@ -220,7 +221,7 @@ dialog h3{margin-bottom:14px}
 footer{max-width:1240px;margin:auto;padding:0 20px 30px;color:var(--mut);font-size:13.5px}
 .back{display:inline-block;margin-bottom:12px;text-decoration:none;font-weight:600;min-height:44px;line-height:44px}
 @media(max-width:600px){.cat{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding:10px 12px}.top img{height:36px}h2{font-size:25px}.big .v{font-size:38px}.ch .n{font-size:23px}.bars .r{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.5em}
-table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}table.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}table.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}table.stack td:empty{display:none}}
+table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}table.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}table.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}table.stack td:empty{display:none}table.stack .sgr td{padding:8px 10px}table.stack .sgr td::before{content:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -593,7 +594,7 @@ function vMosque(k){
 function mStaff(k){const h='<div class="sec">كوادر المسجد</div>';
  if(mode==='sheets'&&staffLocked)return h+'<div class="empty">أسماء الكوادر وبياناتهم محمية بالرمز السري.<br><button class="btn" data-unlock="1" style="margin-top:10px">أدخل الرمز لعرض الكوادر</button></div>';
  const L=recOf('staff',k),act=L.filter(r=>r.status!=='منتهية خدمته');
- return `${h}<div class="tools"><button class="btn" data-radd="staff|${k}">+ إضافة موظف</button>${act.length?`<span class="note">${act.length} على رأس العمل · إجمالي الرواتب الشهرية ${fmt(sum(act,r=>+r.salary||0))} ريال</span>`:''}</div>${recTable('staff',L,false)}`}
+ return `${h}<div class="tools"><button class="btn" data-radd="staff|${k}">+ إضافة موظف</button>${act.length?`<span class="note">${act.length} على رأس العمل · إجمالي الرواتب الشهرية ${fmt(sum(act,r=>+r.salary||0))} ريال</span>`:''}</div>${recTable('staff',L,false,bySG(L).map(([g,a])=>{const d=a.filter(onDuty);return[`<b>${g}</b> <span class="note">${d.length} على رأس العمل · ${fmt(sum(d,r=>+r.salary||0))} ريال شهريًا</span>`,a]}))}`}
 function mRepairs(m,k){const recs=`${recSec('mcontracts',k)}${recSec('mreq',k)}${recSec('visits',k)}`;
  if(m.out)return `<div class="box" style="border-color:var(--g)">هذا المسجد خارج خطة الإصلاحات لعام 2027م، فلا تقييم فني له ولا تكلفة ضمنها. ويمكن تسجيل طلبات الصيانة وعقودها وزياراته هنا.</div>${recs}`;
  return ` <div class="sec">الجانب الفني</div><h3 style="font-size:16px">${esc(m.tech)}</h3>
@@ -611,6 +612,11 @@ function mGrants(m,k,extra){return `${recSec('opcontracts',k)} <div class="sec">
  ${recSec('opreq',k)}${recSec('activities',k)}${recSec('initiatives',k)}`}
 // ---------- records: visits, requests, staff, activities ----------
 const ROLES=['إمام وخطيب','خطيب','إمام','إمام ومؤذن','مؤذن','مساعد مؤذن','معلم','مشرف','حارس','عامل','مستخدم','مساعد إداري','مدخل بيانات','قائم بأعمال المسجد'];
+// تصنيف الكادر يُستنتج من الوظيفة: أول قاعدة تطابق بداية اسم الوظيفة. لتغيير الأسماء أو نقل وظيفة عدّل هنا فقط
+const SGROUPS=[['كادر تشغيلي',/^(إمام|خطيب|مؤذن|مساعد مؤذن|حارس|عامل|مستخدم)/],['كادر تعليمي',/^معلم/],['كادر إداري وإشرافي',/^(مشرف|مساعد إداري|مدخل بيانات|قائم بأعمال)/]],SGNONE='غير مصنف';
+const sgOf=r=>(SGROUPS.find(g=>g[1].test((r.role||'').trim()))||[SGNONE])[0];
+const onDuty=r=>r.status!=='منتهية خدمته';
+const bySG=L=>[...SGROUPS.map(g=>g[0]),SGNONE].map(g=>[g,L.filter(r=>sgOf(r)===g)]).filter(x=>x[1].length);
 // خيارات القائمة مع أي قيمة محفوظة خارجها، حتى لا تضيع عند التعديل أو التصفية
 const optsWith=(opts,vals)=>[...new Set([...opts,...vals.filter(Boolean)])];
 const SCH={
@@ -673,15 +679,15 @@ function cellV(c,r,k){const v=r[k];if(c==='staff'&&k==='phone')return v?`<a href
  if(k==='ms'){const a=Array.isArray(v)?v:[];return allMs(a)?'كل المساجد':a.length>2?`${a.length} مساجد`:a.map(x=>esc(BY[x]?.name||x)).join('، ')}
  if((c==='contracts'||c==='partners')&&k==='end'&&v){const d=Math.round((new Date(v)-new Date(new Date().toLocaleDateString('en-CA')))/864e5);return esc(v)+(['ساري','متعاقد'].includes(r.status)||!r.status?(d<0?' <span class="chip st-مفتوحة">منتهٍ</span>':d<=60?` <span class="chip st-عالٍ">${d} يومًا</span>`:''):'')}if(k==='sid'){const st=R.staff.find(x=>x.id===v);return esc(st?st.name+' – '+(st.role||''):v)}if(k==='progress'&&v!==''&&v!=null)return fmt(v)+'%';if(k==='m')return !v?'<span class="note">غير محدد</span>':`<a href="#mosque-${esc(v)}">${esc(BY[v]?.name||v)}</a>`;if(k==='no')return `<span class="code">${esc(v)}</span>`;
  const t=FL(c,k)?.[2];if(t==='number')return v===''||v==null?'':fmt(v);if(k==='status'||k==='priority'||k==='result')return v?`<span class="chip st-${esc(String(v).replace(/\s/g,''))}">${esc(v)}</span>`:'';return esc(v)}
-function recTable(v,list,showM){const c=cOf(v);
+function recTable(v,list,showM,groups){const c=cOf(v);
  if(PRIV.has(c)&&mode==='sheets'&&staffLocked)return `<div class="empty">بيانات الكادر والرواتب محمية برمز التعديل. <button class="btn" data-unlock="1">عرض البيانات</button></div>`;
  if(!list.length)return `<div class="empty">لا توجد سجلات بعد.</div>`;
  const cols=showM?SCH[c].cols:(SCH[c].mcols||SCH[c].cols).filter(k=>k!=='m');
- return `<div class="scroll"><table class="t stack"><thead><tr>${cols.map(k=>`<th>${k==='no'?'الرقم':k==='m'?'المسجد':esc(FL(c,k)?.[1]||k)}</th>`).join('')}<th></th></tr></thead><tbody>${list.map(r=>`<tr>${cols.map(k=>`<td>${cellV(c,r,k)}</td>`).join('')}<td style="white-space:nowrap"><button class="icon" data-red="${v}|${esc(r.id)}">فتح</button><button class="icon del" data-rdel="${v}|${esc(r.id)}">حذف</button></td></tr>`).join('')}</tbody></table></div>`}
+ return `<div class="scroll"><table class="t stack"><thead><tr>${cols.map(k=>`<th>${k==='no'?'الرقم':k==='m'?'المسجد':esc(FL(c,k)?.[1]||k)}</th>`).join('')}<th></th></tr></thead><tbody>${(groups||[['',list]]).map(([g,rows])=>(g?`<tr class="sgr"><td colspan="${cols.length+1}">${g}</td></tr>`:'')+rows.map(r=>`<tr>${cols.map(k=>`<td>${cellV(c,r,k)}</td>`).join('')}<td style="white-space:nowrap"><button class="icon" data-red="${v}|${esc(r.id)}">فتح</button><button class="icon del" data-rdel="${v}|${esc(r.id)}">حذف</button></td></tr>`).join('')).join('')}</tbody></table></div>`}
 let rflt={};
 function vRec(v){
  const c=cOf(v),S=SV(v),f=rflt[v]||(rflt[v]={m:'',s:'',q:''});
- const all=recOf(v),L=all.filter(r=>(!f.m||(f.m===NOM?!r.m:inM(r,f.m)))&&(!f.s||r[S.st]===f.s)&&(!f.q||Object.values(r).join(' ').includes(f.q)));
+ const all=recOf(v),L=all.filter(r=>(!f.m||(f.m===NOM?!r.m:inM(r,f.m)))&&(!f.s||r[S.st]===f.s)&&(!f.g||sgOf(r)===f.g)&&(!f.q||Object.values(r).join(' ').includes(f.q)));
  const noM=c==='staff'?all.filter(r=>!r.m).length:0;
  const stF=S.f.find(x=>x[0]===S.st),stO=optsWith(stF[4],all.map(r=>r[S.st])),cnts=stO.map(o=>[o,all.filter(r=>r[S.st]===o).length]).filter(x=>x[1]);
  let extra='';
@@ -692,12 +698,17 @@ function vRec(v){
  if(c==='initiatives')extra=`<div><b>${fmt(sum(all,r=>+r.budget||0))}</b><span>الميزانية (ريال)</span></div><div><b>${fmt(sum(all,r=>+r.spent||0))}</b><span>المصروف (ريال)</span></div>`;
  if(c==='activities')extra=`<div><b>${fmt(sum(all.filter(r=>r.status!=='ملغى'),r=>+r.benef||0))}</b><span>إجمالي المستفيدين</span></div><div><b>${fmt(sum(all.filter(r=>r.status==='منفذ'),r=>+r.cost||0))}</b><span>تكلفة الأنشطة المنفذة (ريال)</span></div>`;
  return `<h2>${S.t}</h2><p class="lead">${S.lead}</p>
- <div class="cat"><div><b>${all.length}</b><span>إجمالي السجلات</span></div>${extra}${cnts.map(([o,n])=>`<div><b>${n}</b><span>${esc(o)}</span></div>`).join('')}</div>
+ <div class="cat"><div><b>${all.length}</b><span>إجمالي السجلات</span></div>${extra}${(c==='staff'?[]:cnts).map(([o,n])=>`<div><b>${n}</b><span>${esc(o)}</span></div>`).join('')}</div>
+ ${c==='staff'&&all.length?sgPanel(all,f.g):''}
  ${noM?`<div class="panel"><h3>غير محدد المسجد: ${noM}</h3><p class="note">اختر المسجد من القائمة أمام الاسم ويُحفظ فورًا. ومن لا تريد بقاءه في المنصة احذف سجله.</p>${f.m===NOM?'':'<button class="btn" data-nom="1">عرض غير المحددين فقط</button>'}</div>`:''}
  <div class="tools"><button class="btn" data-radd="${v}|${f.m===NOM?'':esc(f.m)}">+ إضافة ${S.one}</button><select data-rf="${v}|m" aria-label="المسجد"><option value="">كل المساجد</option>${c==='staff'?`<option value="${NOM}" ${f.m===NOM?'selected':''}>غير محدد المسجد</option>`:''}${listM(c).map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+ ${c==='staff'?`<select data-rf="staff|g" aria-label="التصنيف"><option value="">كل التصنيفات</option>${bySG(all).map(([g])=>`<option ${g===f.g?'selected':''}>${g}</option>`).join('')}</select>`:''}
  <select data-rf="${v}|s" aria-label="${esc(stF[1])}"><option value="">كل ${esc(stF[1]==='الوظيفة'?'الوظائف':stF[1]==='السنة'?'السنوات':'الحالات')}</option>${stO.map(o=>`<option ${o===f.s?'selected':''}>${esc(o)}</option>`).join('')}</select>
  <input type="search" data-rf="${v}|q" id="rfq_${v}" placeholder="بحث" value="${esc(f.q)}" aria-label="بحث"><button class="btn gh" data-rcsv="${v}">تصدير CSV</button><span class="note">${L.length} سجلًا</span></div>
  ${c==='dues'?payPanel():''}${recTable(v,L,true)}`}
+// بطاقات التصنيف في صفحة الكادر: العدد والرواتب لمن هم على رأس العمل، وتفصيل الوظائف
+function sgPanel(all,cur){return `<div class="panel"><h3>تصنيف الكوادر</h3><div class="clsg">${bySG(all).map(([g,a])=>{const d=a.filter(onDuty),n={};d.forEach(r=>{const o=r.role||'بلا وظيفة';n[o]=(n[o]||0)+1});
+ return `<div><h3 style="margin:0">${g}</h3><p><b style="font-size:22px">${d.length}</b> على رأس العمل · <b>${fmt(sum(d,r=>+r.salary||0))}</b> ريال شهريًا</p><p class="note">${Object.entries(n).sort((x,y)=>y[1]-x[1]).map(([o,k])=>`${esc(o)} ${k}`).join(' · ')}</p><button class="btn" data-sg="${g===cur?'':g}">${g===cur?'عرض الكل':'عرض الأسماء'}</button></div>`}).join('')}</div></div>`}
 function payPanel(){if(mode==='sheets'&&staffLocked)return '';
  const act=R.staff.filter(r=>r.status!=='منتهية خدمته'),roles=optsWith(ROLES,act.map(r=>r.role)).map(o=>[o,act.filter(r=>r.role===o)]).filter(x=>x[1].length);
  return `<div class="panel"><h3>الرواتب الشهرية من بيانات الكادر</h3>${act.length?`<div class="cat">${roles.map(([o,a])=>`<div><b>${fmt(sum(a,r=>+r.salary||0))}</b><span>${esc(o)} · ${a.length}</span></div>`).join('')}<div><b>${fmt(sum(act,r=>+r.salary||0))}</b><span>الإجمالي الشهري · ${act.length}</span></div><div><b>${fmt(sum(act,r=>+r.salary||0)*12)}</b><span>الالتزام السنوي (ريال)</span></div></div>`:'<p class="note">أضف الكادر البشري ورواتبهم أولًا من صفحة الكادر.</p>'}
@@ -832,6 +843,7 @@ $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.dataset.rdel){const[c,id]=b.dataset.rdel.split('|');if(b.dataset.sure){try{await delRec(cOf(c),id);toast('حُذف السجل');if(route().startsWith('partner-'))location.hash='partners'}catch(x){fail(x)}}else{b.dataset.sure=1;b.textContent='تأكيد الحذف؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='حذف'}},3000)}}
  if(b.dataset.rcsv)exportRecCsv(b.dataset.rcsv);
  if(b.dataset.unlock)unlockStaff();
+ if(b.dataset.sg!==undefined){rflt.staff.g=b.dataset.sg;render()}
  if(b.dataset.nom){rflt.staff.m=NOM;render()}
  if(b.dataset.backup)exportBackup();
  if(b.dataset.mtab){mtab=b.dataset.mtab;render()}
