@@ -589,6 +589,9 @@ function mGrants(m,k,extra){return `${recSec('staff',k)}${recSec('opcontracts',k
  ${extra.length?`<h3 style="margin-top:16px">مكونات إضافية</h3>${compTable(extra,false)}`:''}
  ${recSec('opreq',k)}${recSec('activities',k)}${recSec('initiatives',k)}`}
 // ---------- records: visits, requests, staff, activities ----------
+const ROLES=['إمام وخطيب','خطيب','إمام','إمام ومؤذن','مؤذن','مساعد مؤذن','معلم','مشرف','حارس','عامل','مستخدم','مساعد إداري','مدخل بيانات','قائم بأعمال المسجد'];
+// خيارات القائمة مع أي قيمة محفوظة خارجها، حتى لا تضيع عند التعديل أو التصفية
+const optsWith=(opts,vals)=>[...new Set([...opts,...vals.filter(Boolean)])];
 const SCH={
  visits:{t:'سجل الزيارات',one:'زيارة',icon:'الزيارات',lead:'كل زيارة ميدانية أو تقييم لمسجد مع ملاحظاتها والإجراءات وحالة إغلاقها.',
   f:[['m','المسجد','mosque',1],['date','تاريخ الزيارة','date',1],['type','نوع الزيارة','sel',0,['زيارة ميدانية','تقييم جاهزية','متابعة ملاحظات','استلام أعمال','زيارة إشرافية']],['visitor','الزائر','text'],
@@ -600,8 +603,8 @@ const SCH={
    ['priority','الأولوية','sel',0,['عاجل','عالٍ','متوسط','منخفض']],['status','الحالة','sel',0,['جديد','قيد الدراسة','معتمد','قيد التنفيذ','منجز','مرفوض']],['requester','مقدم الطلب','text'],['assignee','المسؤول عن التنفيذ','text'],
    ['due','الموعد المستهدف','date'],['cost','التكلفة التقديرية (ريال)','number'],['done','تاريخ الإنجاز','date'],['details','التفاصيل','area']],
   cols:['no','date','m','title','type','priority','status','assignee'],st:'status',sort:'date'},
- staff:{t:'الكادر البشري',one:'موظف',lead:'الخطباء والأئمة والمؤذنون والحراس والمشرفون في كل مسجد، بمؤهلاتهم ورواتبهم وعقودهم.',
-  f:[['m','المسجد','mosque',1],['role','الوظيفة','sel',1,['خطيب','إمام','مؤذن','حارس','مشرف']],['name','الاسم','text',1],['phone','الجوال','tel'],['nat','الجنسية','text'],
+ staff:{t:'الكادر البشري',one:'موظف',lead:'الخطباء والأئمة والمؤذنون والمعلمون والمشرفون والحراس والعمال في كل مسجد، بمؤهلاتهم ورواتبهم وعقودهم.',
+  f:[['m','المسجد','mosque',1],['role','الوظيفة','sel',1,ROLES],['name','الاسم','text',1],['phone','الجوال','tel'],['nat','الجنسية','text'],
    ['qual','المؤهل العلمي','sel',0,['ابتدائي','متوسط','ثانوي','دبلوم','بكالوريوس','ماجستير','دكتوراه']],['quran','حفظ القرآن','sel',0,['كامل','أكثر من 20 جزءًا','10 – 20 جزءًا','أقل من 10 أجزاء','لا يوجد']],['certs','المؤهلات والدورات','area'],
    ['salary','الراتب الشهري (ريال)','number'],['start','تاريخ المباشرة','date'],['contract','نوع التعاقد','sel',0,['عقد','مكافأة','متعاون','وزارة الشؤون الإسلامية']],['status','الحالة','sel',0,['على رأس العمل','إجازة','منتهية خدمته']],['note','ملاحظات','area']],
   cols:['m','role','name','qual','salary','contract','status'],st:'role',sort:'m'},
@@ -654,7 +657,7 @@ let rflt={};
 function vRec(v){
  const c=cOf(v),S=SV(v),f=rflt[v]||(rflt[v]={m:'',s:'',q:''});
  const all=recOf(v),L=all.filter(r=>(!f.m||inM(r,f.m))&&(!f.s||r[S.st]===f.s)&&(!f.q||Object.values(r).join(' ').includes(f.q)));
- const stF=S.f.find(x=>x[0]===S.st),cnts=stF[4].map(o=>[o,all.filter(r=>r[S.st]===o).length]).filter(x=>x[1]);
+ const stF=S.f.find(x=>x[0]===S.st),stO=optsWith(stF[4],all.map(r=>r[S.st])),cnts=stO.map(o=>[o,all.filter(r=>r[S.st]===o).length]).filter(x=>x[1]);
  let extra='';
  if(c==='dues'&&!(mode==='sheets'&&staffLocked)){const mo=new Date().toLocaleDateString('en-CA').slice(0,7);extra=`<div><b>${fmt(sum(all.filter(r=>r.status!=='مصروف'&&r.type!=='خصم'),r=>+r.amount||0))}</b><span>مستحقات غير مصروفة (ريال)</span></div><div><b>${fmt(sum(all.filter(r=>r.status==='مصروف'&&r.type!=='خصم'),r=>+r.amount||0))}</b><span>إجمالي المصروف (ريال)</span></div>`}
  if(c==='staff'&&!(mode==='sheets'&&staffLocked)){const act=all.filter(r=>r.status!=='منتهية خدمته');extra=`<div><b>${fmt(sum(act,r=>+r.salary||0))}</b><span>إجمالي الرواتب الشهرية (ريال)</span></div><div><b>${new Set(act.map(r=>r.m)).size} / 25</b><span>مساجد لها كادر مسجّل</span></div>`}
@@ -665,11 +668,11 @@ function vRec(v){
  return `<h2>${S.t}</h2><p class="lead">${S.lead}</p>
  <div class="cat"><div><b>${all.length}</b><span>إجمالي السجلات</span></div>${extra}${cnts.map(([o,n])=>`<div><b>${n}</b><span>${esc(o)}</span></div>`).join('')}</div>
  <div class="tools"><button class="btn" data-radd="${v}|${esc(f.m)}">+ إضافة ${S.one}</button><select data-rf="${v}|m" aria-label="المسجد"><option value="">كل المساجد</option>${D.mosques.map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
- <select data-rf="${v}|s" aria-label="${esc(stF[1])}"><option value="">كل ${esc(stF[1]==='الوظيفة'?'الوظائف':stF[1]==='السنة'?'السنوات':'الحالات')}</option>${stF[4].map(o=>`<option ${o===f.s?'selected':''}>${esc(o)}</option>`).join('')}</select>
+ <select data-rf="${v}|s" aria-label="${esc(stF[1])}"><option value="">كل ${esc(stF[1]==='الوظيفة'?'الوظائف':stF[1]==='السنة'?'السنوات':'الحالات')}</option>${stO.map(o=>`<option ${o===f.s?'selected':''}>${esc(o)}</option>`).join('')}</select>
  <input type="search" data-rf="${v}|q" id="rfq_${v}" placeholder="بحث" value="${esc(f.q)}" aria-label="بحث"><button class="btn gh" data-rcsv="${v}">تصدير CSV</button><span class="note">${L.length} سجلًا</span></div>
  ${c==='dues'?payPanel():''}${recTable(v,L,true)}`}
 function payPanel(){if(mode==='sheets'&&staffLocked)return '';
- const act=R.staff.filter(r=>r.status!=='منتهية خدمته'),roles=['خطيب','إمام','مؤذن','حارس','مشرف'].map(o=>[o,act.filter(r=>r.role===o)]).filter(x=>x[1].length);
+ const act=R.staff.filter(r=>r.status!=='منتهية خدمته'),roles=optsWith(ROLES,act.map(r=>r.role)).map(o=>[o,act.filter(r=>r.role===o)]).filter(x=>x[1].length);
  return `<div class="panel"><h3>الرواتب الشهرية من بيانات الكادر</h3>${act.length?`<div class="cat">${roles.map(([o,a])=>`<div><b>${fmt(sum(a,r=>+r.salary||0))}</b><span>${esc(o)} · ${a.length}</span></div>`).join('')}<div><b>${fmt(sum(act,r=>+r.salary||0))}</b><span>الإجمالي الشهري · ${act.length}</span></div><div><b>${fmt(sum(act,r=>+r.salary||0)*12)}</b><span>الالتزام السنوي (ريال)</span></div></div>`:'<p class="note">أضف الكادر البشري ورواتبهم أولًا من صفحة الكادر.</p>'}
  <div class="tools" style="margin:0"><label>شهر المسير <input type="month" id="pmon" value="${new Date().toLocaleDateString('en-CA').slice(0,7)}"></label><button class="btn" data-genpay="1">إنشاء مسير الشهر</button><span class="note">يُنشئ سجل «راتب شهري» بحالة «مستحق» لكل موظف على رأس العمل لم يُسجَّل له راتب في هذا الشهر.</span></div></div>`}
 function recSec(v,k){const S=SV(v);return `<div class="sec">${S.t}</div><div class="tools"><button class="btn" data-radd="${v}|${k}">+ إضافة ${S.one}</button></div>${recTable(v,recOf(v,k),false)}`}
@@ -680,7 +683,7 @@ function openRec(v,r,m){const c=cOf(v);
   const inp=t==='mosques'?`<div class="msel" id="${id}">${D.mosques.map(x=>`<label><input type="checkbox" value="${x.k}" ${(Array.isArray(v)?v:[]).includes(x.k)||(!r&&x.k===m)?'checked':''}>${esc(x.name)}</label>`).join('')}<button type="button" class="icon" data-allm="1">تحديد الكل</button></div>`
    :t==='staff'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${[...R.staff].filter(x=>!m||x.m===m||x.id===v).sort((a,b)=>(a.m||'').localeCompare(b.m||'')).map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.name)} – ${esc(x.role||'')} – ${esc(BY[x.m]?.name||'')}</option>`).join('')}</select>`
    :t==='mosque'?`<select id="${id}" ${req?'required':''}>${D.mosques.map(x=>`<option value="${x.k}" ${x.k===v?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`
-   :t==='sel'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`
+   :t==='sel'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${optsWith(opts,[v]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`
    :t==='area'?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`
    :t==='rate'?rateGrid(v)
    :`<input id="${id}" type="${t==='number'?'number':t==='tel'?'tel':t==='date'?'date':t==='month'?'month':t==='url'?'url':t==='email'?'email':'text'}" ${t==='url'?'placeholder="https://" dir="ltr"':t==='email'?'dir="ltr"':''} ${t==='number'?'min="0" inputmode="numeric"':''} value="${esc(v)}" ${req?'required':''}>`;
@@ -706,7 +709,7 @@ async function saveFile(name,txt,type){let dl=null;try{dl=await window.claude?.u
 async function exportBackup(){const o={app:'mosque-platform',v:1,at:new Date().toISOString(),data:{}};for(const c of COLLS)o.data[c]=R[c];await saveFile('نسخة_احتياطية_منصة_المساجد.json',JSON.stringify(o),'application/json')}
 async function importBackup(f){let j;try{j=JSON.parse(await f.text())}catch{toast('الملف غير صالح');return}
  if(j?.app!=='mosque-platform'){if(j?.meta&&j?.items)return importEval(f);toast('الملف غير صالح');return}
- let n=0;setSync('جارٍ الاستيراد…');try{for(const c of COLLS)for(const r of j.data?.[c]||[]){if(!r.id)continue;await saveRec(c,r);n++}toast(`استُورد ${n} سجلًا`)}catch(x){fail(x)}
+ let n=0;const all=COLLS.flatMap(c=>(j.data?.[c]||[]).filter(r=>r.id).map(r=>[c,r]));try{for(const[c,r]of all){setSync(`جارٍ الاستيراد ${n+1} من ${all.length}، لا تغلق الصفحة`);await saveRec(c,r);n++}toast(`استُورد ${n} سجلًا`)}catch(x){fail(x)}
  setSync(mode==='local'?'حفظ محلي في هذا المتصفح':'متصل · حُفظ الاستيراد');render()}
 
 // ---------- partners ----------
