@@ -220,7 +220,7 @@ dialog h3{margin-bottom:14px}
 footer{max-width:1240px;margin:auto;padding:0 20px 30px;color:var(--mut);font-size:13.5px}
 .back{display:inline-block;margin-bottom:12px;text-decoration:none;font-weight:600;min-height:44px;line-height:44px}
 @media(max-width:600px){.cat{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding:10px 12px}.top img{height:36px}h2{font-size:25px}.big .v{font-size:38px}.ch .n{font-size:23px}.bars .r{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.5em}
-table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}table.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}table.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}table.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -582,12 +582,18 @@ function vMosque(k){
  <div class="ch"><div><div class="c">بطاقة مسجد ${i+1} من ${D.mosques.length} · ${esc(m.code)||'بلا رمز معتمد'} · ${payOnly(m)?clsT(m.cls,' – '):esc(m.group)}</div><div class="n">${esc(m.name)}</div><div class="l">${esc(m.loc)}</div></div>
  <div class="rs">${payOnly(m)?'':`<div class="bud"><div class="v">${m.cost?fmt(m.cost):m.out?'—':'0'}</div><div class="l">${m.out?NOPLAN:'التكلفة التقديرية (ريال)'}</div></div>`}${url?`<a class="qr" href="${esc(url)}" target="_blank" rel="noopener"><img src="qr/${esc(k)}.png" alt="رمز موقع المسجد">الموقع على الخريطة</a>`:''}</div></div>
  <div class="tiles t4" style="margin-top:12px"><div class="tile" title="${esc(D.clsDef[m.cls].goal||'')}"><div class="v">${esc(m.cls)} <span style="font-size:15px">${esc(D.clsDef[m.cls].name||'')}</span></div><div class="l">تصنيف المسجد</div></div><div class="tile"><div class="v">${mArea(m)?fmt(mArea(m)):'—'}</div><div class="l">مساحة المسجد م²</div></div>${payOnly(m)?'':`<div class="tile"><div class="v">${esc(m.idx)}</div><div class="l">مؤشر الحالة</div></div><div class="tile"><div class="v">${list.length}</div><div class="l">مكوّن مسجّل</div></div><div class="tile"><div class="v">${fmt(sum(list,c=>+c.count||0))}</div><div class="l">إجمالي القطع</div></div>`}</div>
+ ${mStaff(k)}
  <div class="sec">الملف التعريفي</div>
  <form id="pf" class="panel"><div class="kv">${PROFILE.filter(x=>!AREAK.has(x[0])).map(([id,l,t,o])=>`<label>${l}${t==='sum'?`<input id="p_${id}" type="number" readonly tabindex="-1" data-sum="${o.join(',')}" value="${esc(psum(pf,o,id==='area'?m.area:''))}" title="يُحسب تلقائيًا من الحقلين التاليين" style="background:var(--soft);font-weight:700">`:t==='sel'?`<select id="p_${id}"><option value="">—</option>${o.map(x=>`<option ${x===pf[id]?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="p_${id}" type="${t}" value="${esc(pf[id]??'')}">`}</label>`).join('')}</div><h3 style="margin:16px 0 8px">المساحات</h3><div class="kv">${PROFILE.filter(x=>AREAK.has(x[0])).map(([id,l,t,o])=>`<label>${l}${t==='sum'?`<input id="p_${id}" type="number" readonly tabindex="-1" data-sum="${o.join(',')}" value="${esc(psum(pf,o,id==='area'?m.area:''))}" title="يُحسب تلقائيًا من الحقلين التاليين" style="background:var(--soft);font-weight:700">`:t==='sel'?`<select id="p_${id}"><option value="">—</option>${o.map(x=>`<option ${x===pf[id]?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="p_${id}" type="${t}" value="${esc(pf[id]??'')}">`}</label>`).join('')}</div><div class="acts"><button class="btn">حفظ الملف التعريفي</button>${pf.at?`<span class="note" style="align-self:center">آخر تحديث ${esc(new Date(pf.at).toLocaleDateString('ar-SA-u-ca-gregory'))}</span>`:''}</div></form>
- ${payOnly(m)?`<div class="box" style="border-color:var(--g)">${esc(D.clsDef[m.cls].goal)}</div>${recSec('staff',k)}`:`<div class="mtabs" role="tablist"><button role="tab" data-mtab="repairs" class="${mtab==='repairs'?'on':''}">برنامج الإصلاحات</button><button role="tab" data-mtab="grants" class="${mtab==='grants'?'on':''}">برنامج المنح</button></div>
+ ${payOnly(m)?`<div class="box" style="border-color:var(--g)">${esc(D.clsDef[m.cls].goal)}</div>`:`<div class="mtabs" role="tablist"><button role="tab" data-mtab="repairs" class="${mtab==='repairs'?'on':''}">برنامج الإصلاحات</button><button role="tab" data-mtab="grants" class="${mtab==='grants'?'on':''}">برنامج المنح</button></div>
  ${mtab==='repairs'?mRepairs(m,k):mGrants(m,k,extra)}`}
  <div class="acts" style="justify-content:space-between">${i>0?`<a class="back" href="#mosque-${D.mosques[i-1].k}">→ ${esc(D.mosques[i-1].name)}</a>`:'<span></span>'}${i<D.mosques.length-1?`<a class="back" href="#mosque-${D.mosques[i+1].k}">${esc(D.mosques[i+1].name)} ←</a>`:''}</div>`}
 
+// كوادر المسجد في أول البطاقة، قبل الملف التعريفي
+function mStaff(k){const h='<div class="sec">كوادر المسجد</div>';
+ if(mode==='sheets'&&staffLocked)return h+'<div class="empty">أسماء الكوادر وبياناتهم محمية بالرمز السري.<br><button class="btn" data-unlock="1" style="margin-top:10px">أدخل الرمز لعرض الكوادر</button></div>';
+ const L=recOf('staff',k),act=L.filter(r=>r.status!=='منتهية خدمته');
+ return `${h}<div class="tools"><button class="btn" data-radd="staff|${k}">+ إضافة موظف</button>${act.length?`<span class="note">${act.length} على رأس العمل · إجمالي الرواتب الشهرية ${fmt(sum(act,r=>+r.salary||0))} ريال</span>`:''}</div>${recTable('staff',L,false)}`}
 function mRepairs(m,k){const recs=`${recSec('mcontracts',k)}${recSec('mreq',k)}${recSec('visits',k)}`;
  if(m.out)return `<div class="box" style="border-color:var(--g)">هذا المسجد خارج خطة الإصلاحات لعام 2027م، فلا تقييم فني له ولا تكلفة ضمنها. ويمكن تسجيل طلبات الصيانة وعقودها وزياراته هنا.</div>${recs}`;
  return ` <div class="sec">الجانب الفني</div><h3 style="font-size:16px">${esc(m.tech)}</h3>
@@ -597,7 +603,7 @@ function mRepairs(m,k){const recs=`${recSec('mcontracts',k)}${recSec('mreq',k)}$
  <div class="sec">الأعمال المطلوبة</div><div class="wl">${m.works.map(w=>`<div><i></i>${esc(w)}</div>`).join('')}</div>
  ${m.notes.length?`<div class="box" style="border-color:var(--g)"><b>ملاحظات:</b> ${m.notes.map(esc).join(' · ')}</div>`:''}
  ${recs}`}
-function mGrants(m,k,extra){return `${recSec('staff',k)}${recSec('opcontracts',k)} <div class="sec">سجل المكونات (العدد والنوع والمواصفة والهوية)</div>
+function mGrants(m,k,extra){return `${recSec('opcontracts',k)} <div class="sec">سجل المكونات (العدد والنوع والمواصفة والهوية)</div>
  <p class="note">العناصر وأكوادها من دليل تقييم الجاهزية. اكتب العدد والنوع وغيرها مباشرة، ويُحفظ كل حقل عند الخروج منه، ويُرقَّم الرمز تلقائيًا بعد إدخال العدد.</p>
  <div class="tools"><button class="btn gh" data-openall="1">فتح كل الأقسام</button><label class="btn gh" style="display:inline-flex;align-items:center">استيراد ملف تقييم (JSON)<input type="file" accept=".json,application/json" id="imp" hidden></label><button class="btn" data-add="${k}">+ مكوّن غير موجود في الدليل</button></div>
  ${catalogHTML(k)}
@@ -622,7 +628,7 @@ const SCH={
   f:[['m','المسجد','mosque',0],['role','الوظيفة','sel',1,ROLES],['name','الاسم','text',1],['phone','الجوال','tel'],['nat','الجنسية','text'],
    ['qual','المؤهل العلمي','sel',0,['ابتدائي','متوسط','ثانوي','دبلوم','بكالوريوس','ماجستير','دكتوراه']],['quran','حفظ القرآن','sel',0,['كامل','أكثر من 20 جزءًا','10 – 20 جزءًا','أقل من 10 أجزاء','لا يوجد']],['certs','المؤهلات والدورات','area'],
    ['salary','الراتب الشهري (ريال)','number'],['start','تاريخ المباشرة','date'],['contract','نوع التعاقد','sel',0,['عقد','مكافأة','متعاون','وزارة الشؤون الإسلامية']],['status','الحالة','sel',0,['على رأس العمل','إجازة','منتهية خدمته']],['note','ملاحظات','area']],
-  cols:['name','role','m','qual','salary','contract','status'],st:'role',sort:'m'},
+  cols:['name','role','m','qual','salary','contract','status'],mcols:['name','role','phone','qual','salary','status'],st:'role',sort:'m'},
  activities:{t:'الأنشطة والأثر',one:'نشاط',lead:'الدروس والحلقات والبرامج في المساجد، بمواعيدها ومقدميها وأعداد المستفيدين.',
   f:[['m','المسجد','mosque',1],['date','التاريخ','date',1],['title','عنوان النشاط','text',1],['type','النوع','sel',0,['درس علمي','حلقة تحفيظ','محاضرة','دورة','مسابقة','برنامج رمضاني','إفطار صائم','أخرى']],
    ['presenter','المقدم','text'],['period','التكرار','sel',0,['مرة واحدة','يومي','أسبوعي','شهري','موسمي']],['benef','عدد المستفيدين','number'],['cost','التكلفة (ريال)','number'],['impact','مؤشر الأثر','text'],['status','الحالة','sel',0,['مخطط','منفذ','ملغى']],['note','ملاحظات','area']],
@@ -663,14 +669,14 @@ const FL=(c,k)=>SCH[c].f.find(x=>x[0]===k);
 const inM=(r,k)=>r.m===k||(Array.isArray(r.ms)&&r.ms.includes(k));
 const recOf=(v,k)=>{const c=cOf(v),tk=VW[v]?.trk;return R[c].filter(r=>(!tk||trkOf(c,r)===tk)&&(!k||inM(r,k))).sort((a,b)=>SCH[c].sort==='m'?(a.m||'').localeCompare(b.m||'')||(a.role||'').localeCompare(b.role||'','ar'):String(b[SCH[c].sort]||'').localeCompare(String(a[SCH[c].sort]||'')))};
 const reqNo=r=>r.no||'';
-function cellV(c,r,k){const v=r[k];if(c==='staff'&&!r.m){if(k==='m')return quickM(r);if(k==='name')return `<b>${esc(v)}</b>${r.note?`<div class="note">${esc(r.note)}</div>`:''}`}
+function cellV(c,r,k){const v=r[k];if(c==='staff'&&k==='phone')return v?`<a href="tel:${esc(v)}" dir="ltr">${esc(v)}</a>`:'';if(c==='staff'&&!r.m){if(k==='m')return quickM(r);if(k==='name')return `<b>${esc(v)}</b>${r.note?`<div class="note">${esc(r.note)}</div>`:''}`}
  if(k==='ms'){const a=Array.isArray(v)?v:[];return allMs(a)?'كل المساجد':a.length>2?`${a.length} مساجد`:a.map(x=>esc(BY[x]?.name||x)).join('، ')}
  if((c==='contracts'||c==='partners')&&k==='end'&&v){const d=Math.round((new Date(v)-new Date(new Date().toLocaleDateString('en-CA')))/864e5);return esc(v)+(['ساري','متعاقد'].includes(r.status)||!r.status?(d<0?' <span class="chip st-مفتوحة">منتهٍ</span>':d<=60?` <span class="chip st-عالٍ">${d} يومًا</span>`:''):'')}if(k==='sid'){const st=R.staff.find(x=>x.id===v);return esc(st?st.name+' – '+(st.role||''):v)}if(k==='progress'&&v!==''&&v!=null)return fmt(v)+'%';if(k==='m')return !v?'<span class="note">غير محدد</span>':`<a href="#mosque-${esc(v)}">${esc(BY[v]?.name||v)}</a>`;if(k==='no')return `<span class="code">${esc(v)}</span>`;
  const t=FL(c,k)?.[2];if(t==='number')return v===''||v==null?'':fmt(v);if(k==='status'||k==='priority'||k==='result')return v?`<span class="chip st-${esc(String(v).replace(/\s/g,''))}">${esc(v)}</span>`:'';return esc(v)}
 function recTable(v,list,showM){const c=cOf(v);
  if(PRIV.has(c)&&mode==='sheets'&&staffLocked)return `<div class="empty">بيانات الكادر والرواتب محمية برمز التعديل. <button class="btn" data-unlock="1">عرض البيانات</button></div>`;
  if(!list.length)return `<div class="empty">لا توجد سجلات بعد.</div>`;
- const cols=SCH[c].cols.filter(k=>showM||k!=='m');
+ const cols=showM?SCH[c].cols:(SCH[c].mcols||SCH[c].cols).filter(k=>k!=='m');
  return `<div class="scroll"><table class="t stack"><thead><tr>${cols.map(k=>`<th>${k==='no'?'الرقم':k==='m'?'المسجد':esc(FL(c,k)?.[1]||k)}</th>`).join('')}<th></th></tr></thead><tbody>${list.map(r=>`<tr>${cols.map(k=>`<td>${cellV(c,r,k)}</td>`).join('')}<td style="white-space:nowrap"><button class="icon" data-red="${v}|${esc(r.id)}">فتح</button><button class="icon del" data-rdel="${v}|${esc(r.id)}">حذف</button></td></tr>`).join('')}</tbody></table></div>`}
 let rflt={};
 function vRec(v){
