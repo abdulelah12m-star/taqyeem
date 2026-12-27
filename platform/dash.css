@@ -82,3 +82,5 @@ nav a .s{display:none}@media(max-width:1099px){nav a .l{display:none}nav a .s{di
 @media(max-width:1099px){html{scroll-padding-bottom:110px}}
 .btn{text-decoration:none}.siteb.mq .axd{min-height:56px}.ch3 a{white-space:nowrap}
 .cc strong{position:relative;z-index:1}@media(max-width:600px){.cc img{top:58px;width:100px;left:-10px}}
+.ms{direction:ltr;unicode-bidi:isolate;letter-spacing:.06em;white-space:nowrap;cursor:pointer}
+#amt{color:var(--g);font-weight:600}
