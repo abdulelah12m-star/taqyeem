@@ -407,8 +407,16 @@ const isRb=m=>m.track==='إعادة بناء';
 const cnt=k=>comps.filter(c=>c.m===k);
 function sum(a,f){return a.reduce((s,x)=>s+f(x),0)}
 function bars(rows,max,lk){return '<div class="bars">'+rows.map(([l,v,href,sub])=>`<div class="r" title="${esc(l)}: ${fm(v)} ريال">${href?`<a href="${href}">${esc(l)}</a>`:esc(l)}<div class="t"><div class="b" style="width:${max?v/max*100:0}%${sub?';background:var(--o)':''}"></div></div><span class="n">${ms(v)}</span></div>`).join('')+'</div>'}
+// مواعيد مخططة بتواريخ محددة بدل أنصاف الأرباع: plan = [[المرحلة، البداية، اليوم التالي للنهاية]]
+const planSeg=m=>m.plan.map(([t,a,b])=>({t,a:pD(a),b:pD(b)}));
+const planTxt=s=>`${s.t}: ${fD(s.a)} – ${fD(new Date(s.b-DAY))}`;
+function planBar(m){const Y0=hB(0),Y1=hB(8),S=planSeg(m).map(s=>({...s,a0:s.a<Y0?Y0:s.a,b0:s.b>Y1?Y1:s.b})).filter(s=>s.b0>s.a0),C=[];let at=Y0;
+ const rest=to=>{for(let i=1;i<=8&&at<to;i++){const e=hB(i);if(e<=at)continue;const b=e<to?e:to;C.push(`<div class="x" style="flex:${dd(b,at)}"></div>`);at=b}};
+ for(const s of S){rest(s.a0);C.push(`<div class="${s.t==='تنفيذ'?'e':'p'}" style="flex:${dd(s.b0,s.a0)}" title="${esc(planTxt(s))}">${esc(s.t)}</div>`);at=s.b0}rest(Y1);
+ return `<div class="gbar">${C.join('')}</div>`}
 function gbar(m){
  if(!m.h8.some(x=>x==='تحضير'||x==='تنفيذ'))return `<div class="none">${esc(m.gnote)}</div>`;
+ if(m.plan)return planBar(m);
  return '<div class="gbar">'+m.h8.map((x,i)=>`<div class="${x==='تنفيذ'?'e':x==='تحضير'?'p':'x'}" title="${QN[i>>1]} – ${i%2?'النصف الثاني':'النصف الأول'}: ${esc(x)}">${(x!=='—'&&(i===0||m.h8[i-1]!==x))?esc(x):''}</div>`).join('')+'</div>'}
 
 // ---------- views ----------
@@ -624,7 +632,7 @@ function mRepairs(m,k){const recs=`${recSec('mcontracts',k)}${recSec('mreq',k)}$
  return ` <div class="sec">الجانب الفني</div><h3 style="font-size:15px">${esc(m.tech)}</h3>
  <div class="panel siteb mq">${siteHTML(k,1)}</div><div class="ax">${D.axes.map((a,j)=>{const s=m.scores[j],c=SC[s];return `<div><span>${esc(a)}</span><b class="${c?c[1]:'sna'}">${esc(c?c[0]:(s||'—'))}</b></div>`}).join('')}</div>
  ${m.needs?`<div class="box"><b>أبرز الاحتياجات (حرجة/ضعيفة):</b> ${esc(m.needs)}</div>`:''}
- <h3 style="font-size:15px;margin-top:16px">البرنامج الزمني 2027م</h3><div class="qs">${m.q.map((s,j)=>`<div class="${/تنفيذ/.test(s)?'qe':/تحضير/.test(s)?'qp':''}">${QN[j]}<br>${esc(s)}</div>`).join('')}</div>
+ <h3 style="font-size:15px;margin-top:16px">البرنامج الزمني 2027م</h3><div class="qs">${m.q.map((s,j)=>`<div class="${/تنفيذ/.test(s)?'qe':/تحضير/.test(s)?'qp':''}">${QN[j]}<br>${esc(s)}</div>`).join('')}</div>${m.plan?`<p class="note">${planSeg(m).map(s=>esc(planTxt(s))).join(' · ')}</p>`:''}
  <div class="sec">الأعمال المطلوبة</div><div class="wl">${m.works.map(w=>`<div><i></i>${esc(w)}</div>`).join('')}</div>
  ${m.notes.length?`<div class="box" style="border-color:var(--g)"><b>ملاحظات:</b> ${m.notes.map(esc).join(' · ')}</div>`:''}
  ${recs}`}
@@ -1320,7 +1328,7 @@ const PS1={late:'متأخر',run:'جارٍ',due:'حان موعده',next:'قاد
 const pjReady=()=>mode!=='wait'&&(mode!=='sheets'||PJL);
 function pjList(){const T=pNow(),L=[];
  for(const m of planM()){const un=m.track==='تحت التنفيذ',seg=[];if(!m.w&&!un)continue;const h=m.h8||[];
-  h.forEach((x,i)=>{if(x!=='تحضير'&&x!=='تنفيذ')return;const l=seg[seg.length-1];if(l&&l.t===x&&l.i===i-1){l.i=i;l.b=hB(i+1)}else seg.push({t:x,i,a:hB(i),b:hB(i+1)})});
+  if(m.plan)seg.push(...planSeg(m));else h.forEach((x,i)=>{if(x!=='تحضير'&&x!=='تنفيذ')return;const l=seg[seg.length-1];if(l&&l.t===x&&l.i===i-1){l.i=i;l.b=hB(i+1)}else seg.push({t:x,i,a:hB(i),b:hB(i+1)})});
   const r=R.projects.find(x=>x.id==='prj-'+m.k)||{},ct=recOf('mcontracts',m.k).filter(c=>c.status!=='ملغى');
   if(!seg.length&&pD(r.ps)&&pD(r.pe))seg.push({t:'تنفيذ',a:pD(r.ps),b:nx1(pD(r.pe))});
   L.push({id:'prj-'+m.k,m,name:m.name,g:un?'un':isRb(m)?'rb':'rp',seg,r,st0:r.status,prog:num(r.prog),as:pD(r.as),ae:pD(r.ae),fe:pD(r.fe),con:r.con||ct.map(c=>c.contractor).filter(Boolean).join('، '),cost:m.w?m.cost:null})}
