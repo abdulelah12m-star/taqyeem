@@ -248,7 +248,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
   <label>العنصر<input id="f_item" required placeholder="مثال: مكيف سبليت" list="itemsList"></label>
   <label>الموقع داخل المسجد<input id="f_place" list="placeList" placeholder="مثال: مصلى الرجال"></label>
   <label>العدد<input id="f_count" type="number" min="0" step="1" inputmode="numeric"></label>
-  <label>الحالة<select id="f_cond"><option value="">—</option><option>جيدة</option><option>متوسطة</option><option>ضعيفة</option><option>حرجة</option></select></label>
+  <label>الحالة<select id="f_cond"><option value="">—</option><option>جيدة</option><option>متوسطة</option><option>ضعيفة</option><option>حرجة</option><option>قيد المعالجة</option></select></label>
   <label>النوع / الطراز<input id="f_type" placeholder="مثال: سبليت جداري 24,000 وحدة"></label>
   <label>الماركة<input id="f_brand"></label>
   <label>الهوية (اللون / الخامة / الشعار)<input id="f_ident" placeholder="مثال: أبيض، شعار المؤسسة"></label>
@@ -571,7 +571,7 @@ const MAINS=()=>[...new Set(D.cat.map(e=>e.main))];
 const catOrder=c=>{const i=MAINS().indexOf(c);return i<0?99+Object.keys(CATS).indexOf(c):i};
 const elOrder=c=>c.el&&CATM[c.el]?CATM[c.el].i:9999;
 const sortC=a=>[...a].sort((x,y)=>(x.m||'').localeCompare(y.m||'')||catOrder(x.cat)-catOrder(y.cat)||elOrder(x)-elOrder(y)||(x.item||'').localeCompare(y.item||'','ar'));
-const CONDS=['','جيدة','متوسطة','ضعيفة','حرجة','غير موجود'];
+const CONDS=['','جيدة','متوسطة','ضعيفة','حرجة','قيد المعالجة','غير موجود'];   // «قيد المعالجة»: ملاحظة يجري إصلاحها، وتبقى حتى تؤكد زيارة إغلاقها
 function compTable(list,showM){
  if(!list.length)return '<div class="empty">لا توجد مكونات مُدخلة بعد.</div>';
  const CC={};
@@ -595,7 +595,7 @@ function patchM(k){const cds=codesFor(k);
  document.querySelectorAll('[data-row]').forEach(r=>r.classList.toggle('has',!!filled(ccode(k,r.dataset.row))))}
 
 function vReg(){
- const L=sortC(comps.filter(filled).filter(c=>(!rf.m||c.m===rf.m)&&(!rf.c||c.cat===rf.c)&&(!rf.q||hit([c.item,c.type,c.brand,c.spec,c.ident,c.place,c.note].join(' '),rf.q))));
+ const L=sortC(comps.filter(filled).filter(c=>(!rf.m||c.m===rf.m)&&(!rf.c||c.cat===rf.c)&&(!rf.q||hit([c.item,c.type,c.brand,c.spec,c.ident,c.place,c.cond,c.note].join(' '),rf.q))));
  const cats=[...new Set([...MAINS(),...comps.map(c=>c.cat)])];
  const byCat=cats.map(c=>{const r=comps.filter(x=>x.cat===c&&filled(x));return[c,sum(r,x=>parseInt(x.count,10)||0),r.length]}).filter(x=>x[2]);
  return `<h2>سجل مكونات المساجد</h2><p class="lead">المكونات وأكوادها مأخوذة من دليل عناصر تقييم جاهزية المساجد (${D.cat.length} عنصرًا في ${MAINS().length} أقسام). يُعبّأ العدد والنوع والمواصفة والهوية من بطاقة كل مسجد، ويظهر هنا كل ما أُدخل.</p>
@@ -656,7 +656,7 @@ const SCH={
   f:[['m','المسجد','mosque',1],['date','تاريخ الزيارة','date',1],['type','نوع الزيارة','sel',0,['زيارة ميدانية','تقييم جاهزية','متابعة ملاحظات','استلام أعمال','زيارة إشرافية']],['visitor','الزائر','text'],
    ['result','النتيجة','sel',0,['جاهز','جاهز بملاحظات','غير جاهز','لا ينطبق']],['score','نسبة الجاهزية %','number'],['findings','الملاحظات','area'],['actions','الإجراءات المطلوبة','area'],
    ['status','حالة الملاحظات','sel',0,['مفتوحة','قيد المعالجة','مغلقة']],['next','موعد الزيارة القادمة','date']],
-  cols:['date','m','type','visitor','result','status'],st:'status',sort:'date'},
+  cols:['date','m','type','visitor','result','status','next'],st:'status',sort:'date'},
  requests:{t:'سجل الطلبات',one:'طلب',lead:'طلبات الأعمال في المساجد من الرصد حتى الإنجاز، بأولويتها والمسؤول عنها وتكلفتها.',
   f:[['m','المسجد','mosque',1],['date','تاريخ الطلب','date',1],['title','عنوان الطلب','text',1],['type','نوع الطلب','sel',0,['صيانة','إصلاح','توريد','تأهيل','نظافة','تشغيل','أخرى']],
    ['priority','الأولوية','sel',0,['عاجل','عالٍ','متوسط','منخفض']],['status','الحالة','sel',0,['جديد','قيد الدراسة','معتمد','قيد التنفيذ','منجز','مرفوض']],['requester','مقدم الطلب','text'],['assignee','المسؤول عن التنفيذ','text'],
