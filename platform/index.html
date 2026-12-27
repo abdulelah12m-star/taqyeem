@@ -226,7 +226,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=12">
+<link rel="stylesheet" href="dash.css?v=13">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -515,7 +515,7 @@ function alerts(){const out=[],today=new Date(new Date().toLocaleDateString('en-
  // زيارة سُجّل موعدها مسبقًا وحان يومها ولم تُكتب نتيجتها
  for(const r of R.visits)if(!r.result&&!r.status&&r.date&&day(r.date)>=0)out.push([2,`<span class="chip st-عالٍ">زيارة</span><a href="#mosque-${esc(r.m)}">حان موعد زيارة ${esc(BY[r.m]?.name||'')}</a> (${esc(r.date)})`]);
  return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-pjgo]');if(a){pj.st=a.dataset.pjgo;pj.g=pj.q=''}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pjgo]');if(a){pj.it='fix';pj.st=a.dataset.pjgo;pj.g=pj.q=''}},true);
 function vRepairs(){
  const M=planM(),T=D.total,rb=sum(M.filter(isRb),m=>m.cost),rp=T-rb;
  const regs=[...new Set(M.map(m=>m.region))].map(r=>[r,sum(M.filter(m=>m.region===r),m=>m.cost),'#cards']).sort((a,b)=>b[1]-a[1]);
@@ -674,7 +674,7 @@ const SCH={
   cols:['name','role','m','qual','salary','contract','status'],mcols:['name','role','phone','qual','salary','status'],st:'role',sort:'m'},
  activities:{t:'الأنشطة والأثر',one:'نشاط',lead:'الدروس والحلقات والبرامج في المساجد، بمواعيدها ومقدميها وأعداد المستفيدين.',
   f:[['m','المسجد','mosque',1],['date','التاريخ','date',1],['title','عنوان النشاط','text',1],['type','النوع','sel',0,['درس علمي','حلقة تحفيظ','محاضرة','دورة','مسابقة','برنامج رمضاني','إفطار صائم','أخرى']],
-   ['presenter','المقدم','text'],['period','التكرار','sel',0,['مرة واحدة','يومي','أسبوعي','شهري','موسمي']],['benef','عدد المستفيدين','number'],['cost','التكلفة (ريال)','number'],['impact','مؤشر الأثر','text'],['status','الحالة','sel',0,['مخطط','منفذ','ملغى']],['note','ملاحظات','area']],
+   ['presenter','المقدم','text'],['period','التكرار','sel',0,['مرة واحدة','يومي','أسبوعي','شهري','موسمي']],['end','ينتهي في (للنشاط المتكرر)','date'],['benef','عدد المستفيدين','number'],['cost','التكلفة (ريال)','number'],['impact','مؤشر الأثر','text'],['status','الحالة','sel',0,['مخطط','منفذ','ملغى']],['note','ملاحظات','area']],
   cols:['date','m','title','type','presenter','benef','status'],st:'status',sort:'date'},
  contracts:{t:'عقود التشغيل والصيانة',one:'عقد',lead:'عقود التشغيل والنظافة والصيانة والحراسة، بالمساجد المشمولة وقيمتها ومدتها وتنبيه قرب الانتهاء.',
   f:[['title','موضوع العقد','text',1],['no','رقم العقد','text'],['type','نوع العقد','sel',0,['تشغيل ونظافة','صيانة شاملة','صيانة وقائية','صيانة تكييف','صيانة كهرباء وسباكة','حراسة','مكافحة حشرات','أخرى']],
@@ -1359,7 +1359,7 @@ const evBar=m=>{const p=mIdx(m);if(payOnly(m))return '';if(p==null)return `<div 
 
 // ---------- المشاريع ----------
 // التواريخ المخططة من خطة 2027م (أنصاف الأرباع)، والفعلي من سجلات projects المحفوظة في ورقة programs بنوع proj
-const pj={sel:null,st:'',g:'',q:'',z:'y',now:null};
+const pj={sel:null,it:'',st:'',g:'',r:'',q:'',z:'y',op:new Set(['001']),now:null};   // it: البند المعروض، op: المساجد المفتوحة
 const PMN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],DAY=864e5;
 const pD=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const pNow=()=>{const n=pj.now||new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
@@ -1390,15 +1390,15 @@ function pjTxt(p){const T=pNow();if(p.st==='done')return p.late?`اكتمل مت
 const pjFit=(p,st=1)=>(!st||!pj.st||p.st===pj.st)&&(!pj.g||p.g===pj.g)&&(!pj.q||p.m?.k===pj.q||(p.r.ms||[]).includes?.(pj.q));
 function pjAxis(L){const T=pNow(),Y0=new Date(2027,0,1),Y1=new Date(2028,0,1);let a=Y0,b=Y1;const see=d=>{if(!d)return;if(d<a&&d>new Date(2026,5,1))a=new Date(d.getFullYear(),d.getMonth(),1);if(d>=b&&d<new Date(2029,0,1))b=new Date(d.getFullYear(),d.getMonth()+1,1)};see(T);L.forEach(p=>[p.as,p.ps,p.pe&&p.last,p.le].forEach(see));
  const M=[];for(let d=a;d<b;d=new Date(d.getFullYear(),d.getMonth()+1,1))M.push(d);const x=d=>Math.max(0,Math.min(100,(d-a)/(b-a)*100));return{a,b,M,x,T}}
-function pjRow(p,X){const w=(a,b)=>`right:${X.x(a).toFixed(2)}%;width:${Math.max(.4,X.x(b)-X.x(a)).toFixed(2)}%`,pr=p.st==='done'?100:p.prog;
+function pjRow(p,X,sub){const w=(a,b)=>`right:${X.x(a).toFixed(2)}%;width:${Math.max(.4,X.x(b)-X.x(a)).toFixed(2)}%`,pr=p.st==='done'?100:p.prog;
  const bar=p.seg.length?`<span class="pjb" style="${w(p.ps,p.pe)}">${p.seg.map(s=>`<i class="${s.t==='تحضير'?'pp':'pe'}" style="flex:${dd(s.b,s.a)}"><u>${s.t}</u></i>`).join('')}${pr?`<b style="width:${Math.min(100,pr)}%"></b>`:''}</span>${p.late?`<span class="pjl" style="${w(p.pe,new Date(+p.le+DAY))}"><em>+${nDay(p.late)}</em></span>`:''}`:`<span class="pjn">${p.ini?'لم تُحدد تواريخها':esc(p.m.gnote||'لم تُدخل تواريخه')}</span>`;
- return `<button type="button" class="pjr ${pj.sel===p.id?'on':''} s-${p.st}" data-pj="${esc(p.id)}" aria-expanded="${pj.sel===p.id}"><span class="pjt"><strong>${esc(p.name).replace(/^(جامع|مسجد) الأمير متعب – /,'<span>$&</span>')}</strong><small>${pjTxt(p)}</small></span><span class="pjk">${bar}</span></button>`}
+ return `<button type="button" class="pjr ${sub?'sb':''} ${pj.sel===p.id?'on':''} s-${p.st}" data-pj="${esc(p.id)}" aria-expanded="${pj.sel===p.id}"><span class="pjt"><strong>${sub||pNm(p.name)}</strong><small>${pjTxt(p)}</small></span><span class="pjk">${bar}</span></button>`}
 function pjBody(){const all=pjList(),L=all.filter(p=>pjFit(p)),X=pjAxis(all),ln=X.T>=X.a&&X.T<X.b,n=X.M.length;
- const G=Object.keys(PG).filter(g=>(!pj.g||pj.g===g)).map(g=>{const l=L.filter(p=>p.g===g).sort((a,b)=>(a.ps||9e15)-(b.ps||9e15)||(a.pe||0)-(b.pe||0));if(!l.length){if(pj.st||pj.q||(g!=='dev'&&g!=='build'))return '';return `<div class="pjg"><b>${PG[g]}</b></div><div class="pjy" ${g==='dev'?'data-rec':''}>${g==='dev'?'لا توجد مبادرات مسجلة بعد.':'يُحدد المشروع وموقعه لاحقًا.'} <button type="button" class="icon" data-radd="${g==='dev'?'initiatives':'builds'}|">إضافة ${g==='dev'?'مبادرة':'مشروع'}</button></div>`}
+ const it=pj.it,own=['dev','build'],G=(it&&it!=='fix'?pjLn(X):it?'':pjMs(X))+Object.keys(PG).filter(g=>it==='fix'?!pj.g||pj.g===g:!it&&!pj.st&&!pj.r&&!pj.q&&own.includes(g)).map(g=>{const l=L.filter(p=>p.g===g).sort((a,b)=>(a.ps||9e15)-(b.ps||9e15)||(a.pe||0)-(b.pe||0));if(!l.length){if(pj.st||pj.q||(g!=='dev'&&g!=='build'))return '';return `<div class="pjg"><b>${PG[g]}</b></div><div class="pjy" ${g==='dev'?'data-rec':''}>${g==='dev'?'لا توجد مبادرات مسجلة بعد.':'يُحدد المشروع وموقعه لاحقًا.'} <button type="button" class="icon" data-radd="${g==='dev'?'initiatives':'builds'}|">إضافة ${g==='dev'?'مبادرة':'مشروع'}</button></div>`}
   return `<div class="pjg"><b>${PG[g]} <span>${l.length}</span></b></div>${l.map(p=>pjRow(p,X)).join('')}`}).join('');
- return `<div class="pjc" style="--n:${n}"><div class="pjh"><span class="pjt"></span><span class="pjk">${X.M.map((d,i)=>`<i>${PMN[d.getMonth()]}${!i||!d.getMonth()?`<small>${d.getFullYear()}</small>`:''}</i>`).join('')}${ln?`<span class="pjd" style="right:${X.x(X.T).toFixed(2)}%">اليوم</span>`:''}</span></div><div class="pjm">${G||'<div class="empty">لا توجد مشاريع بهذه التصفية.</div>'}<div class="pjv" aria-hidden="true"><span class="pjt"></span><span class="pjk">${X.M.map(()=>'<i></i>').join('')}${ln?`<u style="right:${X.x(X.T).toFixed(2)}%"></u>`:''}</span></div></div></div>`}
+ return `<div class="pjc" style="--n:${n}"><div class="pjh"><span class="pjt"></span><span class="pjk">${X.M.map((d,i)=>`<i>${PMN[d.getMonth()]}${!i||!d.getMonth()?`<small>${d.getFullYear()}</small>`:''}</i>`).join('')}${ln?`<span class="pjd" style="right:${X.x(X.T).toFixed(2)}%">اليوم</span>`:''}</span></div><div class="pjm">${G||'<div class="empty">لا نتائج بهذه التصفية.</div>'}<div class="pjv" aria-hidden="true"><span class="pjt"></span><span class="pjk">${X.M.map(()=>'<i></i>').join('')}${ln?`<u style="right:${X.x(X.T).toFixed(2)}%"></u>`:''}</span></div></div></div>`}
 const nil=t=>pjReady()?`<em>${t||'لم يُدخل بعد'}</em>`:'<s class="skl"></s>';
-function pjPanel(){const p=pj.sel&&pjList().find(x=>x.id===pj.sel);if(!p)return '';const T=pNow(),r=p.r,nx=pD(r.next),row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
+function pjPanel(){if(/^(op|mt|act)-/.test(pj.sel||''))return lnPanel(pj.sel);const p=pj.sel&&pjList().find(x=>x.id===pj.sel);if(!p)return '';const T=pNow(),r=p.r,nx=pD(r.next),row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
  const auto=p.st==='done'?null:[[p.ps,p.seg[0]?.t==='تحضير'?'بداية التحضير':'بداية التنفيذ'],[p.seg[1]?.a,'بداية التنفيذ'],[p.last,'الانتهاء المخطط']].find(x=>x[0]&&x[0]>=T);
  const next=nx?`${fD(nx)}${r.nextt?`<small>${esc(r.nextt)}</small>`:''}`:auto?`${fD(auto[0])}<small>${auto[1]} حسب الخطة</small>`:nil();
  const dn=p.st==='done',now=p.seg.find(s=>T>=s.a&&T<s.b);
@@ -1412,12 +1412,79 @@ function pjPanel(){const p=pj.sel&&pjList().find(x=>x.id===pj.sel);if(!p)return 
  ${r.note||r.desc?`<p class="note">${esc(r.note||r.desc)}</p>`:''}
  ${p.m?.works?.length?`<details><summary>الأعمال المطلوبة <span>${p.m.works.length}</span></summary><ul>${p.m.works.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:''}
  <div class="pja"><button type="button" class="btn" ${p.ini?`data-red="${p.g==='build'?'builds':'initiatives'}|${esc(p.id)}"`:`data-pjed="${p.m.k}"`}>تحديث التقدم</button>${p.m?`<button type="button" class="btn gh" data-radd="mreq|${p.m.k}">إضافة طلب صيانة</button><a href="#mosque-${p.m.k}">بطاقة المسجد</a>`:''}</div></aside>`}
-function vProjects(){const A=pjList(),c=s=>A.filter(p=>pjFit(p,0)&&p.st===s).length,F=['run','late','due','next','done','stop','none'].filter(s=>c(s)||['run','late','next','done'].includes(s)||pj.st===s);
- return `<h2>المشاريع</h2><p class="lead">إصلاحات المساجد وتطوير المنظومة وبناء المساجد في برنامج زمني واحد. المواعيد المخططة من خطة 2027م.</p>
- <div class="pjf" role="group" aria-label="تصفية حسب الحالة"><button type="button" data-pjs="" class="${pj.st?'':'on'}"><b>${A.filter(p=>pjFit(p,0)).length}</b><span>كل المشاريع</span></button>${F.map(s=>`<button type="button" data-pjs="${s}" class="s-${s} ${pj.st===s?'on':''}" aria-pressed="${pj.st===s}"><b>${pjReady()||s==='next'?c(s):'<s class="skl"></s>'}</b><span>${PS[s]}</span></button>`).join('')}</div>
- <div class="tools"><select id="pjg" aria-label="البرنامج"><option value="">كل البرامج</option>${Object.entries(PG).map(([k,v])=>`<option value="${k}" ${pj.g===k?'selected':''}>${v}</option>`).join('')}</select><select id="pjq" aria-label="المسجد"><option value="">كل المساجد</option>${A.filter(p=>p.m).map(p=>`<option value="${p.m.k}" ${pj.q===p.m.k?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
- <div class="pills" id="pjz"><button type="button" data-pjz="y" class="${pj.z==='y'?'on':''}">السنة كاملة</button><button type="button" data-pjz="q" class="${pj.z==='q'?'on':''}">تكبير</button></div></div>
- <div class="pjw ${pj.sel?'o':''}"><div class="panel pjtl ${pj.z==='q'?'zq':''}"><div class="leg"><span><i class="pp"></i>تحضير</span><span><i class="pe"></i>تنفيذ</span><span><i class="pg"></i>المنجز</span><span><i class="pl"></i>التأخير</span></div><div class="pjscr" tabindex="0" role="region" aria-label="البرنامج الزمني">${pjBody()}</div></div><div id="pjp">${pjPanel()}</div></div>`}
+// ---------- بنود كل مسجد في المخطط: الإصلاحات والتشغيل والصيانة والأنشطة ----------
+// لا يُحفظ شيء هنا: التشغيل والصيانة من العقود والشركاء والطلبات، والأنشطة من سجل الأنشطة، والإصلاحات من pjList
+const LN={fix:'الإصلاحات والبناء',op:'التشغيل',mt:'الصيانة',act:'الأنشطة والبرامج'},LK=['op','mt','act'];
+const LS={bad:'تحتاج متابعة',run:'سارية',soon:'تنتهي قريبًا',exp:'منتهية',next:'قادمة',und:'بلا تواريخ',none:'لم تُسجل'};
+const LV1={op:'opcontracts',mt:'mcontracts',act:'activities'},LRQ={op:'opreq',mt:'mreq'};
+const PSP={op:/تشغيل|نظاف|حراس|عناية/,mt:/صيان|إصلاح|تكييف|مصاعد|مصعد|كهرب|سباك/};
+const lnPart=(t,k)=>R.partners.filter(p=>(p.ms||[]).includes?.(k)&&!['منتهٍ','جهة إشرافية','بانتظار تحديد الجهة'].includes(p.status)&&(t==='act'?p.cat==='تفعيل الأنشطة':p.cat==='التشغيل والصيانة'&&(PSP[t].test(p.spec||'')||!PSP.op.test(p.spec||'')&&!PSP.mt.test(p.spec||''))));
+const nCt=n=>n===1?'عقد واحد':n===2?'عقدان':n<=10?n+' عقود':n+' عقدًا',nAc=n=>n===1?'نشاط واحد':n===2?'نشاطان':n<=10?n+' أنشطة':n+' نشاطًا',nRq=n=>n===1?'طلب متأخر':n===2?'طلبان متأخران':n<=10?n+' طلبات متأخرة':n+' طلبًا متأخرًا',nMs=n=>n===1?'مسجد واحد':n===2?'مسجدان':n<=10?n+' مساجد':n+' مسجدًا';
+function lnOf(t,m){const T=pNow(),k=m.k,L={id:t+'-'+k,t,m,name:m.name,seg:[],pt:[],recs:[],rq:[],late:0};
+ const seg=(r,l,h,who)=>{const a=pD(r.start),b=pD(r.end),x={a,b:b&&nx1(b),l,h,who,r,wip:['قيد الطرح','قيد الترسية','قيد التعاقد'].includes(r.status)};L.recs.push(x);if(a||b)L.seg.push({...x,a:a||(b<T?new Date(b.getFullYear(),0,1):T),b:x.b||new Date(2028,0,1),open:!b})};
+ if(t!=='act'){for(const c of recOf(LV1[t],k))if(!['ملغى','منتهٍ'].includes(c.status)||c.status==='منتهٍ'&&pD(c.end))seg(c,c.title||c.type,LV1[t],c.contractor);
+  L.rq=recOf(LRQ[t],k).filter(rqO);for(const q of L.rq){const d=pD(q.due);if(d){const late=d<T;if(late)L.late++;L.pt.push({d,l:q.title,late})}}}
+ for(const p of lnPart(t,k))seg(p,p.spec||p.name,'partner-'+p.id,p.name);
+ if(t==='act')for(const a of recOf('activities',k)){if(a.status==='ملغى')continue;const d=pD(a.date),e=pD(a.end),rep=a.period&&a.period!=='مرة واحدة';L.recs.push({act:1,a:d,b:e&&nx1(e),l:a.title,who:a.presenter,r:a});
+  if(!d)continue;if(rep||e)L.seg.push({a:d,b:e?nx1(e):a.status==='منفذ'?nx1(d):new Date(2028,0,1),l:a.title,r:a,open:!e&&a.status!=='منفذ',act:1});else{const late=d<T&&a.status!=='منفذ';if(late)L.late++;L.pt.push({d,l:a.title,late,done:a.status==='منفذ'})}}
+ L.seg.sort((a,b)=>a.a-b.a);
+ const on=L.seg.filter(s=>!s.wip&&s.r.status!=='منتهٍ'&&s.a<=T&&s.b>T),fut=L.seg.filter(s=>!s.wip&&s.a>T),last=on.reduce((x,s)=>s.b>x?s.b:x,0),n=t==='act'?nAc:nCt,left=last?dd(new Date(last-DAY),T):null,open=on.some(s=>s.open);
+ const futP=L.pt.filter(p=>p.d>=T&&!p.done),lastE=L.seg.filter(s=>!s.wip).reduce((x,s)=>s.b>x?s.b:x,0);
+ if(on.length){L.st=t!=='act'&&!open&&left<=60&&!fut.some(s=>+s.a<=+last+DAY)?'soon':'run';L.tx=L.st==='soon'?(left?'ينتهي العقد بعد '+nDay(left):'ينتهي العقد اليوم'):t==='act'?nAc(on.length)+(on.length===1?' جارٍ':' جارية'):open?nCt(on.length)+' بلا تاريخ نهاية':`${on.length===1?'ساري':nCt(on.length)} حتى ${fD(new Date(last-DAY))}`}
+ else if(t==='act'&&(futP.length||fut.length)){L.st='next';const d=[...futP.map(p=>p.d),...fut.map(s=>s.a)].sort((a,b)=>a-b)[0];L.tx='أقرب نشاط '+fD(d)}
+ else if(fut.length){L.st='next';L.tx='يبدأ '+fD(fut[0].a)}
+ else if(t!=='act'&&lastE){L.st='exp';L.tx='انتهى العقد منذ '+nDay(Math.max(1,dd(T,new Date(lastE-DAY))))}
+ else if(L.recs.some(x=>x.wip)){L.st='next';L.tx='العقد قيد الترسية'}
+ else if(t==='act'&&L.pt.length+L.seg.length){L.st=L.late?'run':'exp';L.tx=nAc(L.pt.length+L.seg.length)+' سابقة'}
+ else if(L.recs.length){L.st='und';L.tx=(L.recs[0].who||L.recs[0].l)+'، بلا تواريخ'}
+ else{L.st='none';L.tx=t==='act'?'لم يُسجل نشاط':L.rq.length?'طلبات بلا عقد':'لم يُسجل عقد'}
+ if(L.late)L.tx=(t==='act'?nAc(L.late)+' فات موعدها ولم تُنفذ':nRq(L.late))+(['none','und'].includes(L.st)?'':' · '+L.tx);
+ L.bad=L.late>0||L.st==='soon'||L.st==='exp'&&t!=='act';return L}
+// كل مسجد وبنوده. مساجد الرواتب فقط (الفئة D) لا بنود لها
+function pjRows(){const F=Object.fromEntries(pjList().filter(p=>p.m).map(p=>[p.m.k,p]));return planM().filter(m=>!payOnly(m)).map(m=>{const f=F[m.k]||null,l=LK.map(t=>lnOf(t,m)),miss=l.filter(x=>x.st==='none');return{m,k:m.k,f,l,miss,bad:l.some(x=>x.bad)||!!f&&['late','due','stop'].includes(f.st)}})}
+const rowIn=x=>(!pj.r||x.m.region===pj.r)&&(!pj.q||x.k===pj.q);
+const lnIn=(l,s)=>!s||(s==='bad'?l.bad:l.st===s);
+const rowSt=(x,s)=>!s||(s==='bad'?x.bad:s==='miss'?x.miss.length>0:x.miss.length===0);
+const lnFixN=x=>!x.f?'الإصلاحات':x.f.g==='rb'?'الهدم وإعادة البناء':x.f.g==='un'?'تحت التنفيذ':'الإصلاحات';
+const pW=(X,a,b)=>`right:${X.x(a).toFixed(2)}%;width:${Math.max(.6,X.x(b)-X.x(a)).toFixed(2)}%`;
+const pNm=n=>esc(n).replace(/^(جامع|مسجد) الأمير متعب – /,'<span>$&</span>');
+const inX=(X,s)=>s.b>X.a&&s.a<X.b;
+// الشريط المختصر: خط رفيع لكل بند بترتيب ثابت
+function pjStrip(x,X){const f=x.f,one=(c,h)=>`<span class="ls l-${c}">${h}</span>`;
+ return `<span class="lss" aria-hidden="true">${f?.seg.length?one('fix',f.seg.map(s=>`<i class="${s.t==='تحضير'?'pre':''}" style="${pW(X,s.a,s.b)}"></i>`).join('')+(f.late?`<i class="lt" style="${pW(X,f.pe,new Date(+f.le+DAY))}"></i>`:'')):one('fix no','')}${x.l.map(l=>{const s=l.seg.filter(s=>inX(X,s));return one(l.t+(s.length||l.pt.length?'':l.st==='none'?' no':' ud'),s.map(s=>`<i class="${s.wip?'pre':''}" style="${pW(X,s.a,s.b)}"></i>`).join('')+l.pt.filter(p=>p.d>=X.a&&p.d<X.b).map(p=>`<b class="${p.late?'lt':''}" style="right:${X.x(p.d).toFixed(2)}%"></b>`).join(''))}).join('')}</span>`}
+function rowTx(x){const b=x.l.find(l=>l.bad),f=x.f&&['late','due','stop'].includes(x.f.st)?x.f:null;if(!pjReady())return '';
+ if(f)return `<small class="wn">${f.g==='rb'?'إعادة البناء':'الإصلاحات'}: ${pjTxt(f)}</small>`;if(b)return `<small class="wn">${LN[b.t]}: ${esc(b.tx)}</small>`;
+ return `<small>${!x.miss.length?'كل البنود مسجلة':x.miss.length===3?'التشغيل والصيانة والأنشطة لم تُسجل':'لم يُسجل: '+x.miss.map(l=>LN[l.t]).join('، ')}</small>`}
+function lnRow(l,X,sub){const segs=l.seg.filter(s=>inX(X,s)),pts=l.pt.filter(p=>p.d>=X.a&&p.d<X.b);
+ const bar=segs.map((s,i)=>{const n=segs[i+1],e=n&&n.a<s.b?i%2:0;return `<span class="lb ${s.wip?'pre':''} ${s.open?'op':''}" style="${pW(X,s.a,s.b)}"><u>${esc(s.who||s.l||'')}</u></span>`}).join('')+pts.map(p=>`<b class="lp ${p.late?'lt':p.done?'dn':''}" style="right:${X.x(p.d).toFixed(2)}%" title="${esc(p.l||'')}"></b>`).join('');
+ return `<button type="button" class="pjr ln l-${l.t} ${sub?'sb':''} ${pj.sel===l.id?'on':''} ${l.bad?'s-late':''}" data-pj="${l.id}" aria-expanded="${pj.sel===l.id}"><span class="pjt"><strong>${sub?LN[l.t]:pNm(l.name)}</strong><small>${pjReady()?esc(l.tx):''}</small></span><span class="pjk">${bar||`<span class="pjn ${l.st==='none'?'no':''}">${pjReady()?esc(l.st==='und'?l.tx:l.st==='none'?(l.t==='act'?'إضافة نشاط':'إضافة عقد'):l.tx):''}</span>`}</span></button>`}
+function pjMs(X){const A=pjRows().filter(x=>rowIn(x)&&rowSt(x,pj.st)),rg=[...new Set(A.map(x=>x.m.region))];
+ return rg.map(g=>{const L=A.filter(x=>x.m.region===g);return `<div class="pjg"><b>${esc(g)} <span>${L.length}</span></b></div>${L.map(x=>{const o=pj.op.has(x.k);return `<button type="button" class="pjr ms4 ${o?'o':''}" data-pjo="${x.k}" aria-expanded="${o}"><span class="pjt"><strong>${di('chevron-left')}${pNm(x.m.name)}</strong>${rowTx(x)}</span><span class="pjk">${o?'':pjStrip(x,X)}</span></button>${o?`<div class="pjs4">${x.f?pjRow(x.f,X,lnFixN(x)):`<div class="pjr sb nf"><span class="pjt"><strong>الإصلاحات</strong><small>لا أعمال في خطة 2027م</small></span><span class="pjk"></span></div>`}${x.l.map(l=>lnRow(l,X,1)).join('')}</div>`:''}`}).join('')}`}).join('')}
+function pjLn(X){const A=pjRows().filter(rowIn).map(x=>x.l[LK.indexOf(pj.it)]).filter(l=>lnIn(l,pj.st));return[...new Set(A.map(l=>l.m.region))].map(g=>{const L=A.filter(l=>l.m.region===g);return `<div class="pjg"><b>${esc(g)} <span>${L.length}</span></b></div>${L.map(l=>lnRow(l,X)).join('')}`}).join('')}
+// لوحة تفاصيل بند في مسجد
+function lnPanel(id){const[t,k]=id.split('-'),m=BY[k];if(!LK.includes(t)||!m)return '';const l=lnOf(t,m),T=pNow(),V=LV1[t],row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
+ const rng=x=>x.a||x.b?`${x.a?fD(x.a):'—'}${x.b?' – '+fD(new Date(x.b-DAY)):''}`:'<em>لم تُدخل التواريخ</em>';
+ const pr=x=>x.a&&x.b&&T>=x.a&&T<x.b?`<div class="pjz"><i style="width:${Math.round((T-x.a)/(x.b-x.a)*100)}%"></i></div><small>متبقٍ ${nDay(dd(new Date(x.b-DAY),T))}</small>`:'';
+ const card=x=>`<div class="lnc"><b>${esc(x.l||'')}</b>${x.who&&x.who!==x.l?`<span>${esc(x.who)}</span>`:''}<small>${x.act?`${x.a?fD(x.a):''}${x.b?' – '+fD(new Date(x.b-DAY)):''}${x.r.period?' · '+esc(x.r.period):''}${x.r.benef?` · ${fmt(x.r.benef)} مستفيد`:''}`:rng(x)}</small>${pr(x)}<div class="lna"><span class="chip st-${esc((x.r.status||'').replace(/\s/g,''))}">${esc(x.r.status||'بلا حالة')}</span>${x.h?.startsWith('partner-')?`<a href="#${x.h}">صفحة الشريك</a>`:`<button type="button" class="icon" data-red="${V}|${esc(x.r.id)}">تعديل</button>`}</div></div>`;
+ const recs=[...l.recs].sort((a,b)=>(b.b||b.a||0)-(a.b||a.a||0));
+ return `<aside class="pjx card l-${t}" aria-label="تفاصيل ${LN[t]}"><header><div><h3>${LN[t]}</h3><small>${esc(m.name)}</small></div><button type="button" class="pjq" data-pjx="1" aria-label="إغلاق"><svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></header>
+ <span class="pjs ${l.bad?'s-late':['run','next'].includes(l.st)?'s-run':l.st==='und'?'s-due':''}">${pjReady()?esc(l.tx):'…'}</span>
+ ${recs.length?`<h4>${t==='act'?'الأنشطة':'العقود والشركاء'}</h4>${recs.map(card).join('')}`:`<p class="note">${t==='act'?'سجّل أول نشاط أو برنامج لهذا المسجد وسيظهر في المخطط بموعده.':'سجّل العقد مرة واحدة وحدد المساجد التي يشملها، فيظهر في المخطط عند كل مسجد منها.'}</p>`}
+ ${t!=='act'?`<h4>الطلبات المفتوحة</h4>${l.rq.length?`<dl>${l.rq.map(q=>row(esc(q.title),q.due?`<span class="${pD(q.due)<T?'wn':''}">${fD(pD(q.due))}</span>`:esc(q.status||'')) ).join('')}</dl>`:'<p class="note">لا توجد طلبات مفتوحة.</p>'}`:''}
+ <div class="pja"><button type="button" class="btn" data-radd="${V}|${k}">إضافة ${t==='act'?'نشاط':'عقد'}</button>${t!=='act'?`<button type="button" class="btn gh" data-radd="${LRQ[t]}|${k}">إضافة طلب</button>`:''}<a href="#mosque-${k}">بطاقة المسجد</a></div></aside>`}
+function vProjects(){const it=pj.it,A=pjList(),RW=pjRows(),W=RW.filter(rowIn),rdy=pjReady(),N=n=>rdy?n:'<s class="skl"></s>',has=t=>RW.filter(x=>x.l[LK.indexOf(t)].st!=='none').length;
+ const tile=(k,b,l,s)=>`<button type="button" data-pji="${k}" class="l-${k||'all'} ${it===k?'on':''}" aria-pressed="${it===k}"><span class="tl"><i></i>${l}</span><b>${b}</b><small>${s}</small></button>`;
+ const S=it==='fix'?['run','late','due','next','done','stop','none'].map(s=>[s,PS[s],A.filter(p=>pjFit(p,0)&&p.st===s).length]).filter(x=>x[2]||['run','late','next','done'].includes(x[0])||pj.st===x[0])
+  :it?[['bad'],['run'],['soon'],['exp'],['next'],['und'],['none']].filter(([s])=>it!=='act'||s!=='soon').map(([s])=>[s,it==='act'&&s==='exp'?'سابقة فقط':it==='act'&&s==='run'?'جارية':LS[s],W.filter(x=>lnIn(x.l[LK.indexOf(it)],s)).length]).filter(x=>x[2]||['run','none'].includes(x[0])||pj.st===x[0])
+  :[['bad','تحتاج متابعة',W.filter(x=>x.bad).length],['miss','ينقصها بند',W.filter(x=>x.miss.length).length],['full','كل بنودها مسجلة',W.filter(x=>!x.miss.length).length]];
+ const all=it==='fix'?[A.filter(p=>pjFit(p,0)).length,'كل المشاريع']:[W.length,'كل المساجد'],pill=(s,l,n)=>`<button type="button" data-pjs="${s}" class="${pj.st===s?'on':''}" aria-pressed="${pj.st===s}"><b>${N(n)}</b>${l}</button>`;
+ const lg=it==='fix'?'<span><i class="pp"></i>تحضير</span><span><i class="pe"></i>تنفيذ</span><span><i class="pg"></i>المنجز</span><span><i class="pl"></i>التأخير</span>':(it?[it]:['fix',...LK]).map(t=>`<span class="l-${t}"><i class="lc"></i>${LN[t]}</span>`).join('')+'<span><i class="lno"></i>لم يُسجل</span>'+(it?`<span class="l-${it}"><i class="lpt"></i>${it==='act'?'نشاط بموعد':'موعد طلب'}</span>`:'');
+ return `<h2>المشاريع</h2><p class="lead">كل مسجد وبنوده في مخطط واحد: الإصلاحات والتشغيل والصيانة والأنشطة. إعادة البناء تظهر في مساجدها فقط.</p>
+ <div class="pjf pji" role="group" aria-label="البند">${tile('',RW.length,'كل البنود','مسجدًا')}${tile('fix',N(A.length),LN.fix,'مشروعًا')}${LK.map(t=>tile(t,N(`${has(t)}<em>/${RW.length}</em>`),LN[t],t==='act'?'مساجد لها أنشطة':'مساجد لها عقد')).join('')}</div>
+ <div class="qf" role="group" aria-label="تصفية حسب الحالة">${pill('',all[1],all[0])}${S.map(([s,l,n])=>pill(s,l,n)).join('')}</div>
+ <div class="tools">${it==='fix'?`<select id="pjg" aria-label="البرنامج"><option value="">كل البرامج</option>${Object.entries(PG).map(([k,v])=>`<option value="${k}" ${pj.g===k?'selected':''}>${v}</option>`).join('')}</select>`:`<select id="pjrg" aria-label="المنطقة"><option value="">كل المناطق</option>${[...new Set(RW.map(x=>x.m.region))].map(r=>`<option ${pj.r===r?'selected':''}>${esc(r)}</option>`).join('')}</select>`}<select id="pjq" aria-label="المسجد"><option value="">كل المساجد</option>${(it==='fix'?A.filter(p=>p.m).map(p=>p.m):RW.map(x=>x.m)).map(m=>`<option value="${m.k}" ${pj.q===m.k?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+ <div class="pills" id="pjz"><button type="button" data-pjz="y" class="${pj.z==='y'?'on':''}">السنة كاملة</button><button type="button" data-pjz="q" class="${pj.z==='q'?'on':''}">تكبير</button></div>${it?'':`<button type="button" class="btn gh" data-pjall="1">${pj.op.size>1?'طي الكل':'فتح الكل'}</button>`}</div>
+ <div class="pjw ${pj.sel?'o':''}"><div class="panel pjtl ${it?'':'al'} ${pj.z==='q'?'zq':''}"><div class="leg">${lg}</div><div class="pjscr" tabindex="0" role="region" aria-label="البرنامج الزمني">${pjBody()}</div></div><div id="pjp">${pjPanel()}</div></div>`}
 function pjInit(same){const s=$('.pjscr');if(!s)return;document.body.classList.toggle('pjo',!!pj.sel);if(same&&pjX!=null)s.scrollLeft=pjX;else pjToday();s.addEventListener('scroll',()=>pjX=s.scrollLeft,{passive:true});if(!same&&!RM)$('.pjc').classList.add('go');glide($('#pjz'),$('#pjz .on'),'pjz')}
 let pjX=null;
 function pjToday(sm){const s=$('.pjscr'),d=$('.pjd');if(!s||!d||s.scrollWidth<=s.clientWidth)return;const r=d.getBoundingClientRect(),q=s.getBoundingClientRect();s.scrollBy({left:r.left-(q.right-(innerWidth<1100?60:300)),behavior:sm&&!RM?'smooth':'auto'})}
@@ -1430,9 +1497,12 @@ function pjSel(id){const was=pj.sel;if(was===id)id=null;pj.sel=id;ds.ax=ds.lv=nu
   const f=n.querySelector('.pjz i');f?.animate([{width:0},{width:f.style.width}],{duration:800,easing:EASE})};go();if(ph||!was)box.querySelector('.pjq').focus({preventScroll:true})}
 async function pjEdit(k){if(!await needPin())return;const cur=R.projects.find(x=>x.id==='prj-'+k),m=BY[k];openRec('projects',{...(cur||{}),id:'prj-'+k});$('#rdlgT').textContent='تحديث المشروع: '+m.name;const g=$('#rf_prog');if(g)g.max=100;if((m.h8||[]).some(x=>x==='تنفيذ'))for(const f of['ps','pe'])$('#rf_'+f)?.closest('label').remove()}
 $('#app').addEventListener('click',e=>{const a=e.target.closest('[data-pj]');if(a){pjSel(a.dataset.pj);return}if(e.target.closest('[data-pjx]')||e.target.id==='pjp'){pjSel(null);return}
+ const o=e.target.closest('[data-pjo]');if(o){const k=o.dataset.pjo;pj.op.has(k)?pj.op.delete(k):pj.op.add(k);render();document.querySelector(`[data-pjo="${k}"]`)?.focus({preventScroll:true});return}
+ if(e.target.closest('[data-pjall]')){pj.op=pj.op.size>1?new Set:new Set(planM().map(m=>m.k));render();return}
+ const i=e.target.closest('[data-pji]');if(i){const v=i.dataset.pji;if(v!==pj.it){pj.it=v;pj.st=pj.g=pj.r='';pj.sel=null;render()}return}
  const s=e.target.closest('[data-pjs]');if(s){pj.st=pj.st===s.dataset.pjs?'':s.dataset.pjs;render();return}const d=e.target.closest('[data-pjed]');if(d){pjEdit(d.dataset.pjed);return}
  const z=e.target.closest('[data-pjz]');if(z){pj.z=z.dataset.pjz;document.querySelectorAll('[data-pjz]').forEach(b=>b.classList.toggle('on',b===z));$('.pjtl').classList.toggle('zq',pj.z==='q');glide($('#pjz'),z,'pjz');setTimeout(()=>pjToday(1),30)}});
-$('#app').addEventListener('change',e=>{if(e.target.id==='pjg'||e.target.id==='pjq'){pj[e.target.id==='pjg'?'g':'q']=e.target.value;render()}});
+$('#app').addEventListener('change',e=>{const k={pjg:'g',pjrg:'r',pjq:'q'}[e.target.id];if(k){pj[k]=e.target.value;if(k==='q'&&pj.q)pj.op.add(pj.q);render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pj.sel&&route()==='projects'&&!document.querySelector('dialog[open],.menu'))pjSel(null)});
 
 // ---------- المواعيد ----------
@@ -1478,7 +1548,7 @@ function vCal(){const T=pNow();if(cal.sel==null){cal.sel=dK(T);cal.y=T.getFullYe
  ${ts.length>1?`<div class="clf" role="group" aria-label="أنواع المواعيد">${ts.map(t=>`<button type="button" data-calf="${t}" aria-pressed="${!cal.off.has(t)}"><i style="background:${CT[t][1]}"></i>${CT[t][0]}</button>`).join('')}</div>`:''}
  ${calGrid(L)}${wait?`<p class="note" role="status">${LERR?'تعذّر تحميل السجلات، والمعروض مواعيد الخطة فقط.':'جارٍ تحميل الزيارات والعقود…'}</p>`:''}</section><div class="cls">${calSide(L)}</div></div>`}
 $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
- if(s.calp){pj.sel=s.calp;pj.st=pj.g=pj.q='';location.hash='projects';return}
+ if(s.calp){pj.it='fix';pj.sel=s.calp;pj.st=pj.g=pj.q='';location.hash='projects';return}
  if(s.cala){if(!await needPin())return;openRec(s.cala,null,'');$('#rf_date').value=cal.sel;return}
  let foc=null;
  if(s.calk){const d=pD(s.calk);cal.sel=s.calk;cal.y=d.getFullYear();cal.m=d.getMonth();foc=`.clm [data-calk="${s.calk}"]`}
