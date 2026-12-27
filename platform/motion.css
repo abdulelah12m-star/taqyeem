@@ -32,7 +32,7 @@ nav a.on{background:none}#subnav a.on{background:none}#subnav .ind{border-radius
 /* 16 و18 رسائل متراكمة وعلامة تُرسم */
 #toasts{position:fixed;inset:auto;bottom:18px;right:18px;left:auto;width:min(330px,calc(100vw - 36px));height:52px;margin:0;padding:0;border:0;background:none;overflow:visible;color:inherit}
 #toasts:hover,#toasts.open{height:calc(var(--n)*60px)}
-.tst{position:absolute;bottom:0;right:0;left:0;min-height:50px;background:light-dark(#22302B,#F2EEE8);color:light-dark(#fff,#111a17);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.5;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0003;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s;transform:translateY(calc(var(--i)*-10px)) scale(calc(1 - var(--i)*.05));z-index:calc(9 - var(--i));animation:tin .42s cubic-bezier(.22,1,.36,1)}
+.tst{position:absolute;bottom:0;right:0;left:0;min-height:50px;background:light-dark(#22302B,#F2EEE8);color:light-dark(#fff,#111a17);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.5;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0003;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s;transform:translateY(calc(var(--i)*-10px)) scale(calc(1 - var(--i)*.05));z-index:calc(9 - var(--i));animation:tin .42s cubic-bezier(.22,1,.36,1)}
 .tst.far{opacity:0}#toasts:hover .tst,#toasts.open .tst{transform:translateY(calc(var(--i)*-60px));opacity:1}.tst.out{opacity:0!important}
 @keyframes tin{from{transform:translateY(70px);opacity:0}}
 .ck{flex:none;width:24px;height:24px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ck circle{fill:#2F9C80;transform-origin:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}.ck.bad circle{fill:#C8553D}.ck path{stroke:#fff;stroke-dasharray:22;animation:draw .4s .22s ease-out both}
@@ -68,8 +68,8 @@ table.stack tbody tr:has(.icon)::after{content:"";position:absolute;left:3px;top
 /* 15 مروحة الأسماء */
 .fan{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 0;background:none;border:0;padding:4px 0;margin:0 0 12px;cursor:pointer;text-align:start}
 .fan span{display:flex;flex-direction:column;align-items:center;width:44px;margin-inline-end:-14px;transition:margin .4s cubic-bezier(.22,1,.36,1),width .4s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i)*18ms)}
-.fan i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;border:3px solid var(--bg);color:#22302B;background:var(--c)}
-.fan em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--mut);text-align:center;opacity:0;max-height:0;transition:opacity .25s,max-height .3s}
+.fan i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:3px solid var(--bg);color:#22302B;background:var(--c)}
+.fan em{font-style:normal;font-size:13px;line-height:1.35;color:var(--mut);text-align:center;opacity:0;max-height:0;transition:opacity .25s,max-height .3s}
 .fan.open span{width:76px;margin-inline-end:4px}.fan.open em{opacity:1;max-height:52px}@media(hover:hover){.fan:hover span{width:76px;margin-inline-end:4px}.fan:hover em{opacity:1;max-height:52px}}
 /* 19 عمق البطاقات */
 .railw{position:relative;margin:0 -18px}.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;isolation:isolate;padding:14px calc(50% - 140px) 22px;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}
