@@ -313,17 +313,20 @@ function setOps(coll,o){if(coll==='photos')return[{op:'set',coll:'programs',data
  const pub=coll==='partners'?{...stripM(coll,o),kind:'partner'}:stripM(coll,o),L=[{op:'set',coll:coll==='partners'?'programs':coll,data:pub}],F=MONEY[coll];
  if(F){const id='amt-'+coll+'-'+o.id;if(AMT.has(id)||F.some(f=>o[f]!==''&&o[f]!=null)){const a={id,kind:'amt'};for(const f of F)a[f]=o[f]??'';L.unshift({op:'set',coll:'dues',data:a})}}return L}
 function delOps(coll,id){if(coll==='projects'||coll==='photos')return[{op:'del',coll:'programs',id}];if(coll==='programs')return[{op:'del',coll:'dues',id:'prog-'+id}];const a='amt-'+coll+'-'+id;return[{op:'del',coll:coll==='partners'?'programs':coll,id},...(AMT.has(a)?[{op:'del',coll:'dues',id:a}]:[])]}
-const PINK='mosque-platform-pin';
-let PINV='';try{PINV=localStorage.getItem(PINK)||''}catch{}   // يُتذكَّر الرمز في هذا الجهاز بعد أول إدخال صحيح
+// الرمز فعّال ما دامت الصفحة مفتوحة: يبقى عند التنقل والتحديث، ويُنسى عند إغلاقها
+// شرط reload يمنع بقاءه إذا أعاد المتصفح فتح صفحة أُغلقت، لأنه يستعيد معها sessionStorage
+const PINK='mosque-platform-pin';let PINV='';
+const keepPin=v=>{PINV=v;try{v?sessionStorage.setItem(PINK,v):sessionStorage.removeItem(PINK)}catch{}};
+try{localStorage.removeItem(PINK);if(performance.getEntriesByType('navigation')[0]?.type==='reload')PINV=sessionStorage.getItem(PINK)||'';else sessionStorage.removeItem(PINK)}catch{}
 const getPin=()=>PINV;
 let pinP=null;
 function needPin(msg){if(mode!=='sheets'||PINV&&!lk())return Promise.resolve(true);if(pinP)return pinP;
  return pinP=(async()=>{const v=PINV||await askPin(msg||'أدخل رمز التعديل. أي إضافة أو تعديل أو حذف يحتاج الرمز.');if(!v)return false;
-  try{await loadPriv();sync();render(true);return true}catch(x){if(x?.code==='pin'){PINV='';try{localStorage.removeItem(PINK)}catch{}}toast(x?.code==='pin'?'رمز التعديل غير صحيح':'تعذّر التحقق من الرمز، حاول مرة أخرى');return false}})().finally(()=>{pinP=null})}
+  try{await loadPriv();sync();render(true);return true}catch(x){if(x?.code==='pin')keepPin('');toast(x?.code==='pin'?'رمز التعديل غير صحيح':'تعذّر التحقق من الرمز، حاول مرة أخرى');return false}})().finally(()=>{pinP=null})}
 async function sPost(b,retry){const pin=getPin();
  const r=await fetch(SHEETS_URL,{method:'POST',body:JSON.stringify({...b,pin})});const j=await r.json();
  if(j.ok)return j;
- if(j.error==='pin'){PINV='';try{localStorage.removeItem(PINK)}catch{}}if(j.error==='pin'&&!retry){const v=await askPin(pin?'رمز التعديل غير صحيح، أعد إدخاله.':'');if(v)return sPost(b,1)}
+ if(j.error==='pin')keepPin('');if(j.error==='pin'&&!retry){const v=await askPin(pin?'رمز التعديل غير صحيح، أعد إدخاله.':'');if(v)return sPost(b,1)}
  throw{code:j.error==='pin'?'pin':j.error==='coll'?'script':'unavailable'}}
 async function sLoad(){const w=WR;const pub=async()=>{const j=await(await fetch(SHEETS_URL+'?t='+Date.now())).json();if(!j.ok)throw 0;return j.data||{}};
  let pe=null;const[d,p]=await Promise.all([pub(),getPin()?fetchPriv().catch(e=>{pe=e;return null}):null]);if(w!==WR||pend)return;
@@ -547,7 +550,7 @@ function vSettings(){const locked=mode==='sheets'&&staffLocked,ML={sheets:'Googl
  const rep=[['visits'],['staff'],['payroll'],['opcontracts'],['opreq'],['activities'],['initiatives'],['builds'],['mcontracts'],['mreq'],['partners']];
  return `<h2>التقارير والإعدادات</h2><p class="lead">تصدير التقارير، والنسخ الاحتياطي، ورمز التعديل، ومصدر البيانات.</p>
  <div class="grid2"><div class="panel"><h3>مصدر البيانات</h3><p>${esc(ML[mode]||'جارٍ الاتصال')}</p><div class="scroll"><table class="t"><tbody>${COLLS.map(c=>`<tr><td>${CN[c]}</td><td class="num" data-rec>${(PRIV.has(c)||c==='programs')&&locked?'محمي':fmt(R[c].length)}</td></tr>`).join('')}</tbody></table></div></div>
- <div class="panel"><h3>رمز التعديل</h3><p class="note">يحمي الرمز المبالغ وبيانات الكادر والرواتب وتواصل الشركاء، ويُطلب قبل أي إضافة أو تعديل أو حذف. يُحفظ في هذا الجهاز بعد أول إدخال صحيح.</p><p>${mode!=='sheets'?'لا يلزم رمز في هذا الوضع.':locked?'المبالغ وبيانات الكادر والرواتب مخفية على هذا الجهاز.':'المبالغ وبيانات الكادر والرواتب ظاهرة على هذا الجهاز. لإخفائها اضغط «إزالة الرمز من هذا الجهاز».'}</p><div class="acts">${locked?'<button class="btn" data-unlock="1">إدخال الرمز</button>':''}<button class="btn gh" data-forget="1">إزالة الرمز من هذا الجهاز</button></div></div></div>
+ <div class="panel"><h3>رمز التعديل</h3><p class="note">يحمي الرمز المبالغ وبيانات الكادر والرواتب وتواصل الشركاء، ويُطلب قبل أي إضافة أو تعديل أو حذف. يبقى الرمز فعّالًا ما دامت الصفحة مفتوحة، ويُطلب من جديد بعد إغلاقها.</p><p>${mode!=='sheets'?'لا يلزم رمز في هذا الوضع.':locked?'المبالغ وبيانات الكادر والرواتب مخفية.':'المبالغ وبيانات الكادر والرواتب ظاهرة الآن، وتختفي عند إغلاق الصفحة. لإخفائها قبل ذلك اضغط «إخفاء المبالغ الآن».'}</p><div class="acts">${locked?'<button class="btn" data-unlock="1">إدخال الرمز</button>':''}${locked||mode!=='sheets'?'':'<button class="btn gh" data-forget="1">إخفاء المبالغ الآن</button>'}</div></div></div>
  <div class="panel"><h3>التقارير (CSV تفتح في Excel)</h3><div class="tools" style="margin:0"><button class="btn gh" id="csv">سجل المكونات</button>${rep.map(([v])=>`<button class="btn gh" data-rcsv="${v}">${esc(SV(v).t)}</button>`).join('')}</div></div>
  <div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p class="note">صدّر كل بيانات المنصة في ملف واحد، أو استورد ملفًا سابقًا أو ملف تطبيق تقييم الجاهزية. الاستيراد يعيد السجلات والمبالغ، أما البيانات الأساسية (قائمة المساجد ودرجات التقييم والبرنامج الزمني) فمحفوظة في الملف للرجوع إليها ولا يغيّرها الاستيراد.</p><div class="acts"><button class="btn gh" data-backup="1">تصدير نسخة احتياطية</button><label class="btn gh" style="display:inline-flex;align-items:center">استيراد ملف<input type="file" accept=".json,application/json" id="impAll" hidden></label></div></div>`}
 // صورة المسجد: سجل في ورقة programs بنوع photo، ومعرّفه ph-رمز المسجد. src صورة مصغّرة مضمّنة، أو مسار ملف داخل img/
@@ -735,7 +738,7 @@ const EMP={
  mreq:['wrench','أضف أول طلب صيانة لتتابعه حتى الإنجاز',['رقم لكل طلب وأولويته والمسؤول عنه','الطلبات المفتوحة وتكلفتها','تنبيه بالطلبات العاجلة والمتأخرة']],
  staff:['users','أضف أول موظف ليتكوّن سجل الكادر',['الكوادر حسب المسجد والوظيفة','إجمالي الرواتب الشهرية','إنشاء مسير الرواتب بضغطة واحدة']],
  payroll:['banknote','أنشئ أول مسير لتتابع صرف الرواتب',['رواتب كل شهر وحالة صرفها','المستحقات غير المصروفة بعد الخصم','المصروف محسوبًا في برنامج المورد البشري']]};
-const lkd=()=>lk()&&!(PINV&&!pjReady());   // مخفية فعلًا، لا في انتظار التحميل برمز محفوظ
+const lkd=()=>lk()&&!(PINV&&!pjReady());   // مخفية فعلًا، لا في انتظار التحميل بعد إدخال الرمز
 const vEmpty=v=>pjReady()&&!LERR&&EMP[v]&&!(PRIV.has(cOf(v))&&mode==='sheets'&&staffLocked);
 const empHTML=v=>{const[ic,t,L]=EMP[v];return `<section class="panel emp"><span class="cih">${di(ic)}</span><h3>${t}</h3><p class="note">ستجد هنا:</p><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn" data-radd="${v}|">+ إضافة ${SV(v).one}</button></section>`};
 const lockBar=(t='المبالغ مخفية',b='أدخل الرمز لعرض المبالغ')=>lkd()&&staffLocked&&mode==='sheets'?`<div class="lkb"><svg class="di" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>${t}</span><button type="button" class="btn" data-unlock="1">${b}</button></div>`:'';
@@ -934,7 +937,7 @@ $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.dataset.mapv){setView([...MAPV[b.dataset.mapv]]);b.classList.add('on')}
  if(b.dataset.mapz){const sv=$('#msvg'),V=sv.viewBox.baseVal,f=+b.dataset.mapz;setView([V.x+V.width*(1-f)/2,V.y+V.height*(1-f)/2,V.width*f,V.height*f])}
  if(b.dataset.prog){const k=b.dataset.prog;{const p=PLAN?.p?.[k]||{},d={id:k,year:2027,budget:p.b??D.total,...(p.q?{q1:p.q[0],q2:p.q[1],q3:p.q[2],q4:p.q[3]}:{})},cur=R.programs.find(x=>x.id===k)||{};const o={...d};for(const[f,v]of Object.entries(cur))if(v!==''&&v!=null)o[f]=v;openRec('programs',o)}}
- if(b.dataset.forget){PINV='';try{localStorage.removeItem(PINK)}catch{};if(mode==='sheets'){lockPriv();sync()}render();toast('أُزيل رمز التعديل من هذا الجهاز')}
+ if(b.dataset.forget){keepPin('');WR++;if(mode==='sheets'){lockPriv();sync()}render();toast('أُخفيت المبالغ')}
  if(b.dataset.genpay){const mo=$('#pmon').value;if(!mo){toast('اختر الشهر');return}
   const have=new Set(R.dues.filter(d=>d.month===mo&&d.type==='راتب شهري').map(d=>d.sid)),todo=R.staff.filter(r=>r.status!=='منتهية خدمته'&&+r.salary>0&&!have.has(r.id));
   if(!todo.length){toast('لا يوجد رواتب جديدة لهذا الشهر');return}
@@ -1015,7 +1018,7 @@ function askPin(msg){return new Promise(res=>{const d=$('#pinDlg'),f=d.querySele
    ok.disabled=false;if(!d.open)return;if(j?.error==='pin'){no('رمز التعديل غير صحيح');return}
    if(j?.ok){PVR=j;setTimeout(()=>{if(PVR===j)PVR=null},5000);m.innerHTML=chk()+'<b></b>';decode(m.lastChild,'تم التحقق من الرمز');await wait(600)}}
   val=v;d.close('ok')};
- d.onclose=()=>{const v=d.returnValue==='ok'?val:'';if(v){PINV=v;try{localStorage.setItem(PINK,v)}catch{}}res(v)};d.showModal()})}
+ d.onclose=()=>{const v=d.returnValue==='ok'?val:'';if(v)keepPin(v);res(v)};d.showModal()})}
 
 // 10 إبراز النافذة، و5 تنمو من مكان الضغط
 document.querySelectorAll('dialog').forEach(d=>{const sm=d.showModal.bind(d);d.showModal=()=>{const s=$('main');s.style.transformOrigin=`50% ${innerHeight/2-s.getBoundingClientRect().top}px`;document.body.classList.add('staged');sm();const r=d.getBoundingClientRect();d.style.transformOrigin=`${PT.x-r.left}px ${PT.y-r.top}px`};
