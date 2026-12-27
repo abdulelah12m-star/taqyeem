@@ -290,7 +290,8 @@ let D=null,BY={},CATM={},byId={},OPEN=new Set(),comps=[],profiles={},db=null,mod
 const SHEETS_URL='https://script.google.com/macros/s/AKfycby3JCTQwpPwSEZavza6HvNgid6KtKeoZYqKEZNd2EbGg5vVnL-Wk0qT6IAQvL0tXG04/exec';
 const COLLS=['components','profiles','visits','requests','staff','activities','contracts','initiatives','dues','programs','partners','projects','photos'],PRIV=new Set(['staff','dues']);
 const R={};COLLS.forEach(c=>R[c]=[]);
-let staffLocked=false,PJL=false;
+let staffLocked=false,PJL=false,BASE='';   // BASE: نص data.json كما نُشر، للنسخة الاحتياطية
+
 // ---------- المبالغ المالية: لا تُكتب في ملفات الموقع ولا في الأوراق العامة، بل في ورقة dues التي لا تُقرأ إلا بالرمز ----------
 // صفوفها: kind=plan (تكاليف الخطة ومخصصات البرامج) · kind=prog (ميزانية معدّلة لبرنامج) · kind=amt (مبالغ سجل، ومعرّفه amt-المجموعة-السجل)
 const MONEY={contracts:['value'],requests:['cost'],activities:['cost'],initiatives:['budget','spent'],partners:['value','cname','cphone','cemail','cemerg']};   // ومعها بيانات تواصل الشركاء
@@ -544,7 +545,7 @@ function vSettings(){const locked=mode==='sheets'&&staffLocked,ML={sheets:'Googl
  <div class="grid2"><div class="panel"><h3>مصدر البيانات</h3><p>${esc(ML[mode]||'جارٍ الاتصال')}</p><div class="scroll"><table class="t"><tbody>${COLLS.map(c=>`<tr><td>${CN[c]}</td><td class="num" data-rec>${(PRIV.has(c)||c==='programs')&&locked?'محمي':fmt(R[c].length)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><h3>رمز التعديل</h3><p class="note">المبالغ المالية وبيانات الكادر والرواتب وبيانات تواصل الشركاء لا تظهر إلا بالرمز، وبدونه يظهر المبلغ ******. أي إضافة أو تعديل أو حذف أو استيراد يطلب الرمز أولًا. يُحفظ الرمز في هذا الجهاز بعد أول إدخال صحيح.</p><p>${mode!=='sheets'?'لا يلزم رمز في هذا الوضع.':locked?'المبالغ وبيانات الكادر والرواتب مخفية على هذا الجهاز.':'المبالغ وبيانات الكادر والرواتب ظاهرة على هذا الجهاز. لإخفائها اضغط «إزالة الرمز من هذا الجهاز».'}</p><div class="acts">${locked?'<button class="btn" data-unlock="1">إدخال الرمز</button>':''}<button class="btn gh" data-forget="1">إزالة الرمز من هذا الجهاز</button></div></div></div>
  <div class="panel"><h3>التقارير (CSV تفتح في Excel)</h3><div class="tools" style="margin:0"><button class="btn gh" id="csv">سجل المكونات</button>${rep.map(([v])=>`<button class="btn gh" data-rcsv="${v}">${esc(SV(v).t)}</button>`).join('')}</div></div>
- <div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p class="note">صدّر كل بيانات المنصة في ملف واحد، أو استورد ملفًا سابقًا أو ملف تطبيق تقييم الجاهزية.</p><div class="acts"><button class="btn gh" data-backup="1">تصدير نسخة احتياطية</button><label class="btn gh" style="display:inline-flex;align-items:center">استيراد ملف<input type="file" accept=".json,application/json" id="impAll" hidden></label></div></div>`}
+ <div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p class="note">صدّر كل بيانات المنصة في ملف واحد، أو استورد ملفًا سابقًا أو ملف تطبيق تقييم الجاهزية. الاستيراد يعيد السجلات والمبالغ، أما البيانات الأساسية (قائمة المساجد ودرجات التقييم والبرنامج الزمني) فمحفوظة في الملف للرجوع إليها ولا يغيّرها الاستيراد.</p><div class="acts"><button class="btn gh" data-backup="1">تصدير نسخة احتياطية</button><label class="btn gh" style="display:inline-flex;align-items:center">استيراد ملف<input type="file" accept=".json,application/json" id="impAll" hidden></label></div></div>`}
 // صورة المسجد: سجل في ورقة programs بنوع photo، ومعرّفه ph-رمز المسجد. src صورة مصغّرة مضمّنة، أو مسار ملف داخل img/
 const phOf=k=>R.photos.find(x=>x.id==='ph-'+k&&/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|img\/[\w./-]+)$/.test(x.src||''));
 const phCard=m=>{const u=phOf(m.k);return u?`<div class="phc"><img src="${esc(u.src)}" alt="صورة ${esc(m.name)}" loading="lazy" decoding="async"></div>`:''};
@@ -779,17 +780,23 @@ async function saveFile(name,txt,type){let dl=null;try{dl=await window.claude?.u
  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();return}
  try{await navigator.clipboard.writeText(txt);toast('نُسخ المحتوى')}catch{toast('تعذّر التصدير')}}
 // full backup (all collections) and restore
-async function exportBackup(){if(!await needPin('أدخل الرمز. النسخة الاحتياطية تشمل المبالغ وبيانات الكادر.'))return;const o={app:'mosque-platform',v:1,at:new Date().toISOString(),data:{}};for(const c of COLLS)o.data[c]=R[c];if(mode==='sheets'&&PLAN)o.plan=PLAN;await saveFile('نسخة_احتياطية_منصة_المساجد.json',JSON.stringify(o),'application/json')}
+async function exportBackup(){if(!await needPin('أدخل الرمز. النسخة الاحتياطية تشمل المبالغ وبيانات الكادر.'))return;
+ // لا تُصدَّر نسخة ناقصة: إن لم تكتمل قراءة ملف البيانات تُعاد القراءة أولًا
+ if(mode==='sheets'){if(!PJL||LERR||!PLAN)try{await sLoad();LERR=false}catch{LERR=true}if(!PJL||LERR||staffLocked||!PLAN){toast('لم تُصدَّر النسخة: تعذّرت قراءة كامل البيانات، حاول مرة أخرى');return}}
+ const o={app:'mosque-platform',v:1,at:new Date().toISOString(),data:{}};for(const c of COLLS)o.data[c]=R[c];if(mode==='sheets'&&PLAN)o.plan=PLAN;
+ // البيانات الأساسية (المساجد والتقييم والبرنامج الزمني وعناصر المكونات) وتعريف البرامج: للحفظ والرجوع إليها، ولا يكتبها الاستيراد لأنها من ملفات الموقع
+ o.base=JSON.parse(BASE);o.progs=[RPROG,...PROGS].map(({k,n,d})=>({k,n,d}));
+ await saveFile('نسخة_احتياطية_منصة_المساجد.json',JSON.stringify(o),'application/json')}
 async function importBackup(f){let j;try{j=JSON.parse(await f.text())}catch{toast('الملف غير صالح');return}
  if(j?.app!=='mosque-platform'){if(j?.meta&&j?.items)return importEval(f);toast('الملف غير صالح');return}
  let n=0;try{
   // ملف إضافة (add): يتجاوز السجلات الموجودة، فيصلح لإكمال استيراد انقطع دون الكتابة فوق ما عُدّل
   if(mode==='sheets'){await loadPriv();sync()}
-  const all=COLLS.flatMap(c=>(j.data?.[c]||[]).filter(r=>r.id&&!(j.add&&R[c].some(x=>x.id===r.id))).map(r=>[c,r]));
+  const all=COLLS.flatMap(c=>(j.data?.[c]||[]).filter(r=>r.id&&!r._seed&&!(j.add&&R[c].some(x=>x.id===r.id))).map(r=>[c,r]));
   for(const[c,r]of all){setSync(`جارٍ الاستيراد ${n+1} من ${all.length}، لا تغلق الصفحة`);await saveRec(c,r,null,FORCE);n++}
   // تكاليف المساجد ومخصصات البرامج الأساسية
   if(mode==='sheets'&&!j.add&&j.plan?.total>0&&j.plan.m&&j.plan.p){await sPost({op:'set',coll:'dues',data:{id:'amt-plan',kind:'plan',data:JSON.stringify(j.plan)}});setPlan(j.plan);sync()}
-  toast(`استُورد ${n} سجلًا`)}catch(x){fail(x)}
+  toast(`استُورد ${n} سجلًا`+(j.base?'. البيانات الأساسية للمساجد لم تتغير':''))}catch(x){fail(x)}
  setSync(mode==='local'?'حفظ محلي في هذا المتصفح':'متصل · حُفظ الاستيراد');render()}
 
 // ---------- partners ----------
@@ -1390,7 +1397,7 @@ $('#app').addEventListener('change',e=>{if(e.target.id==='pjg'||e.target.id==='p
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pj.sel&&route()==='projects'&&!document.querySelector('dialog[open],.menu'))pjSel(null)});
 
 // ---------- boot ----------
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
+fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
 }
 </script>
 </body>
