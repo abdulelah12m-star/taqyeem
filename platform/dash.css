@@ -145,3 +145,8 @@ table.t tbody tr:has([data-red]),.plist li{cursor:pointer}.plist li{border-radiu
 /* الشريط السفلي: كل اسم يأخذ عرضه، فلا تتداخل الأسماء */
 @media(max-width:1099px){nav a{flex:1 1 auto;min-width:0;font-size:13px;padding-inline:2px}}@media(max-width:374px){nav a{font-size:11px}}
 .cards:has(.phc){align-items:start}
+/* بطاقات التصنيف: حرف البطاقة اليسرى على حافتها الظاهرة، والأرقام لا تتداخل */
+.fanc .lf{text-align:end}.kp4{grid-template-columns:auto auto auto;justify-content:space-between}.kp4 span,.kp4 b{white-space:nowrap}
+@media(max-width:420px){.kp4{grid-template-columns:1fr 1fr;gap:8px 14px}.kp4>div:nth-child(2){grid-column:1/-1;order:3}}
+.mapw .zm{top:10px;bottom:auto}
+@media(max-width:420px){.kpi>div:nth-child(-n+2){grid-column:1/-1;border-inline-start:0}.kpi>div:nth-child(n+2){border-top:1px solid var(--line)}.kpi b,.kpi small{white-space:nowrap}}
