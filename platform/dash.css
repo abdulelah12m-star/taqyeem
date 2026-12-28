@@ -916,3 +916,16 @@ html:not([data-side=mini]) body.nsto #subnav{display:none}html:not([data-side=mi
 .opl,.dqk{display:flex;flex-wrap:wrap;gap:8px}.opl button,.dqk button{border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;background:var(--soft);color:var(--ink);cursor:pointer;transition:background .25s,color .25s,transform .25s cubic-bezier(.22,1,.36,1)}.opl button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:600}.opl button:active,.dqk button:active{transform:scale(.95)}.fg label:has(.opv.wrong) .opl{outline:2px solid #C8553D;outline-offset:4px;border-radius:24px}
 .dqk{margin-top:4px;gap:4px 8px}.dqk button{font-size:13px;min-height:36px;padding:4px 12px;color:var(--hi);font-weight:600}@media(hover:hover){.opl button:not([aria-checked=true]):hover,.dqk button:hover{background:color-mix(in srgb,var(--hi) 14%,var(--soft))}}
 .spn{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-inline-start-color:transparent;vertical-align:-3px;margin-inline-end:8px;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}#amt[aria-busy=true]{opacity:.5}
+/* المبالغ كاملة: الرقم كاملًا بالريال، وفوق كل ربع مبلغه، وارتفاع العمود بنسبته الفعلية */
+.mzq>span i{flex:none;height:calc((100% - var(--mzl,24px))*var(--hn,1))}
+.mzq:has(b){--mzl:48px}
+.mzq>span>b{font-size:13px;line-height:18px;font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(min-width:700px){.g4y{grid-template-columns:auto minmax(0,1fr)}
+.g4y .g4yt small{display:inline;font-size:13px;color:var(--mut);margin-inline-start:4px}
+.g4y .g4yt b{display:inline}
+.g4y .mzq{grid-column:1/-1;height:96px;gap:8px}
+.g4z{grid-column:1/-1}}
+@media(min-width:700px) and (max-width:1099px) and (orientation:portrait){.g4l{grid-template-rows:max-content auto auto}.g4al{contain:size}}
+@media(min-width:1100px) and (max-width:1199px){.g4g .lvb,.g4xt i{display:none}.g4z{column-gap:8px}.g4z>span{gap:4px}.g4z b{font-size:15px}}
+@media(min-width:1100px) and (max-height:760px){.g4y .mzq{height:76px}}
+@media(min-width:700px) and (max-width:1099px) and (orientation:landscape){.g4y{padding:10px 16px;gap:2px 12px}.g4y .mzq{height:70px}.g4y .bci{width:48px;height:48px}.g4y .g4yt span{font-size:13px}}
