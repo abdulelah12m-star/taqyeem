@@ -1813,7 +1813,7 @@ async function exportCompXl(){const s=xlComps(XLA);if(!s.rows.length){toast('ل�
 
 
 // ---------- boot ----------
-fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
+fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);applyEv();setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
 }
 </script>
 </body>
