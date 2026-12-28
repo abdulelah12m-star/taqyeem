@@ -600,7 +600,7 @@ body:not(.hsd) #g4b{display:none}
 .g4m{position:relative;min-width:0;min-height:0}
 .g4st{position:absolute;inset:58px 10px calc(50% - 52px);cursor:grab;touch-action:pan-y}
 .g4st:active{cursor:grabbing}
-.h3no .g4st{background:url(img/site.webp?v=2) center/contain no-repeat}
+.h3no .g4st{background:url(img/site.webp?v=4) center/contain no-repeat}
 .g4t{position:absolute;right:28px;top:66px;pointer-events:none}
 .g4t h2{margin:0;font-size:clamp(32px,3.3vw,52px);line-height:1.16;font-weight:700;letter-spacing:-.01em}
 .g4t p{margin:4px 0 0;max-width:150px;font-size:15px;color:light-dark(#3f524b,#b4c4bd)}
@@ -1015,3 +1015,29 @@ div.g4al{cursor:pointer}button.g4o{border:0;padding:0;font:inherit;cursor:pointe
 @media(max-width:699px){.g4t p.gsy{max-width:80px}.mwp{height:50%}.mwc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 4px}.mwc button{flex:none}}
 .cpp{margin-top:16px}.spf small{flex-basis:100%;font-size:13px}#alp .alk{border:0;border-top:1px solid var(--line)}
 .aq.ld{opacity:1!important}.aq.ld .di{border-radius:50%;border:2px solid currentColor;border-inline-start-color:transparent;animation:spn .8s linear infinite}.aq.ld .di *{display:none}
+/* خارطة المملكة المجسمة في لوح الرئيسية */
+.kmo{position:absolute;inset:0;pointer-events:none;z-index:1}.kmo :is(button,a){pointer-events:auto;font-family:inherit;cursor:pointer}
+.kms{position:absolute;left:20px;bottom:calc(var(--kb,50%) + 14px);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:light-dark(#ffffffe6,#1c2a25e6);color:var(--ink);font-size:15px;font-weight:600;box-shadow:var(--sh);transition:transform .3s}
+.kms:active{transform:scale(.96)}.kms svg{width:24px;height:22px;flex:none}.kms svg:not(.di) path{fill:var(--hi)}.kms svg.di{fill:none;stroke:var(--hi);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kmon .g4t,.kmon .g4po{display:none}.g4m>:is(.g4k,.g4x){transition:opacity .5s,transform .7s cubic-bezier(.22,1,.36,1),visibility .5s}.g4m.kmon>:is(.g4k,.g4x){opacity:0;visibility:hidden;pointer-events:none;transform:translateY(40px);animation:none!important}
+.g4m.kmon .g4st{inset:70px 16px 40px}.g4m.kmz .g4st{inset:70px 0 84px}
+.kmh{position:absolute;right:28px;top:66px;max-width:38%;animation:kmu .6s cubic-bezier(.22,1,.36,1) both}.kmh h2{margin:0;font-size:36px;line-height:1.2;font-weight:700}.kmh p{margin:4px 0 8px;font-size:15px;font-weight:600}
+@keyframes kmu{from{opacity:0;transform:translateY(10px)}}
+.kmk{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:0;border-radius:99px;padding:0 14px;background:light-dark(#ffffffd9,#1c2a25d9);color:var(--hi);font-size:13px;font-weight:600;box-shadow:var(--sh)}.kmk svg{width:16px;height:16px;fill:currentColor}
+.kml>*{position:absolute;left:0;top:0;white-space:nowrap}.kml button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:3px 4px 3px 4px;padding-inline-start:10px;background:light-dark(#fffffff0,#1c2a25f0);color:var(--ink);font-size:13px;font-weight:600;box-shadow:0 2px 8px #17231f26;animation:kmf .5s 1.5s both}.kml button::before{content:"";position:absolute;inset:-8px -4px}
+.kml b{min-width:22px;border-radius:99px;background:var(--hi);color:light-dark(#fff,#0f1815);font-size:13px;line-height:22px;text-align:center;padding:0 5px}@keyframes kmf{from{opacity:0}}
+.kmn{border-radius:99px;padding:4px 12px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}.kmn[hidden]{display:none}
+.kmon .kms{bottom:20px}.kmz .kmh{padding:14px 18px;border-radius:22px;background:light-dark(#ffffffd9,#1c2a25d9);box-shadow:var(--sh);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.kmz .kmh h2{font-size:28px}.kmz .kmh p{margin-bottom:4px}.kmz .kmk{background:none;box-shadow:none;padding:0}
+.kmb{position:absolute;inset-inline:20px;bottom:20px;pointer-events:auto;animation:kmu .5s cubic-bezier(.22,1,.36,1) both}
+.kmon.kmz .kms{display:none}
+.kmc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px;-webkit-mask:linear-gradient(90deg,transparent,#000 24px);mask:linear-gradient(90deg,transparent,#000 24px)}.kmc button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:99px;padding:0 14px;background:light-dark(#ffffffe6,#1c2a25e6);color:var(--ink);font-size:13px;font-weight:600}
+.kmc i{width:10px;height:10px;border-radius:50%}
+.kmd{display:flex;align-items:center;gap:12px;border-radius:20px;padding:8px;padding-inline-start:16px;background:light-dark(#fffffff2,#1c2a25f2);box-shadow:var(--sh)}.kmd>i{width:12px;height:12px;border-radius:50%;flex:none}.kmd b{display:block;font-size:15px;line-height:1.4}.kmd small{display:block;font-size:13px;color:var(--mut);line-height:1.4}.kmt{flex:1;min-width:0}.kmd .btn{flex:none;min-height:44px;display:inline-flex;align-items:center}
+.kmf{display:none;position:absolute;z-index:-1}.h3no .kmf{display:block}.kmf path{fill:light-dark(#fffdf6,#22332d);stroke:var(--hi);stroke-width:3}.kmf circle{pointer-events:auto;cursor:pointer}
+@media(max-width:699px){.kms{left:12px;bottom:calc(var(--kb,200px) + 8px);padding:0 14px;font-size:13px}.kmon .kms{bottom:14px}.g4m.kmon .g4st{inset:96px 6px 40px}.g4m.kmz .g4st{inset:60px 0 72px}.kmz .kmh{right:10px;top:62px;padding:8px 14px}.kmz .kmh h2{font-size:18px}.kmh{right:16px;top:62px;max-width:46%}.kmh h2{font-size:22px;line-height:1.3}.kmh p{font-size:13px;margin:2px 0 6px;max-width:120px}.kmb{inset-inline:10px;bottom:12px}}
+@media(max-width:699px){.g4m.kmq .g4st{top:112px}.kmq .kmh{display:flex;align-items:center;gap:4px 14px;max-width:calc(100% - 20px);padding:0 14px}.kmq .kmh p{display:none}.kmq .kmh h2{font-size:18px}.kmq .kmk{white-space:nowrap}}
+@media(max-width:360px){.kms{font-size:0;gap:0;width:44px;padding:0;justify-content:center}.kmon:not(.kmz) .kmh p{display:none}}
+@media(prefers-reduced-motion:reduce){.kmo *{animation:none!important}}
+
+/* مجسم كل مسجد: أسماء أماكن داخل الجزء المكبَّر، ومجسم مساجد الرواتب بلا تقييم */
+.xtg .xpk{background:var(--ink);color:var(--card);pointer-events:none}.xds{margin:0 0 12px;color:var(--ink)}.nor .pins,.nor .calls,.nor .lvs{display:none}
