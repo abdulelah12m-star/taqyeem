@@ -1229,7 +1229,7 @@ let prevH='',LNK=null;const SCR={};
 $('#amt').addEventListener('click',unlockStaff);
 // الضغط على النجوم يطلب الرمز، إلا داخل بطاقة أو رابط فيُفتح الرابط
 document.addEventListener('click',e=>{if(e.target.closest('.ms')&&!e.target.closest('a,button'))unlockStaff()});
-function render(fromData){if(!D)return;$('#amt').hidden=mode!=='sheets'||!staffLocked;alBadge();const h=route(),same=h===prevH,was=same?numsOf():null,sy=scrollY;if(!same)ov.big=null;if(h!=='home'){document.body.classList.remove('onep','hsb','hbig');setTimeout(h3Run)}mnClose();if(same)railX=$('.rail')?.scrollLeft??railX;paint(fromData);prevH=h;
+function render(fromData){if(!D)return;$('#amt').hidden=mode!=='sheets'||!staffLocked;alBadge();const h=route(),same=h===prevH,was=same?numsOf():null,sy=scrollY;if(!same)ov.big=null;if(h!=='home'){document.body.classList.remove('onep','hsb','hbig','hsd','hsx');g4Fit();setTimeout(h3Run)}mnClose();if(same)railX=$('.rail')?.scrollLeft??railX;paint(fromData);prevH=h;
  if(h==='home'){initRail()}
  if(!document.querySelector('.sel'))initSel();
  if(h==='partners'&&!document.querySelector('.grip'))initDrag();
