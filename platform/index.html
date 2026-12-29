@@ -504,8 +504,7 @@ function progCard(x,i){return `<div class="prog"><div class="ph"><i>${di({hr:'us
  <div class="lk">${(TREE.find(t=>t[0]===x.k)?.[2]||x.links).map(([h,l])=>`<a href="#${h}">${esc(l)}</a>`).join('')}<button class="icon" data-prog="${x.k}">تعديل الميزانية</button></div></div>`}
 function vGrants(){const P=PROGS.map(prog),B=sum(P,x=>x.budget),S=sum(P,x=>x.spent||0);
  return `<h2>برنامج المنح</h2>${lkd()?lockBar('المخصصات والمصروف ومنحنى الصرف مخفية')||lkBtn():`${lkBtn()}${lk()?'':spHTML()}<div class="cat"><div><b>${ms(B)}</b><span>إجمالي المخصص السنوي (ريال)</span></div><div><b>${ms(S)}</b><span>إجمالي المصروف (ريال)</span></div><div><b>${pctT(B?S/B:0)}</b><span>نسبة الصرف</span></div>${[0,1,2,3].map(j=>`<div><b>${ms(sum(P,x=>x.q?.[j]||0))}</b><span>${QN[j]}</span></div>`).join('')}</div>`}
- <div class="progs">${P.map(progCard).join('')}</div>
- ${lkd()?'':'<p class="note">المصروف يُحسب تلقائيًا من السجلات (الرواتب المصروفة، والمدفوع من العقود، والطلبات المنجزة، والأنشطة المنفذة، ومصروف المبادرات والمشاريع) ما لم يُدخل يدويًا. والمدفوع من العقود لا يظهر في المنحنى الشهري لأنه إجمالي بلا تاريخ.</p>'}`}
+ <div class="progs">${P.map(progCard).join('')}</div>`}
 
 // ---------- interactive map ----------
 const MAPV={all:[0,0,1000,826],ruh:null,mak:null};let mv=null;
