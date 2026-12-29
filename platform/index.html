@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=36">
+<link rel="stylesheet" href="dash.css?v=37">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -247,6 +247,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
  <div class="acts"><button class="btn" id="f_save" value="save">حفظ</button><button class="btn gh" value="cancel" formnovalidate>إلغاء</button></div>
 </form></dialog>
 <dialog id="rdlg"><form id="rfrm" method="dialog"><h3 id="rdlgT"></h3><div id="rfields"></div><div class="acts"><button class="btn" id="rsave" value="save">حفظ</button><button class="btn gh" value="cancel" formnovalidate>إغلاق</button></div></form></dialog>
+<dialog id="tbdlg" aria-label="تخصيص المراحل"></dialog>
 <dialog id="mqd" aria-labelledby="mqt"></dialog>
 <dialog id="aldlg" aria-labelledby="alT"><div class="ald"><div class="ch3"><h3 id="alT"></h3><button type="button" class="btn gh" data-alx="1">إغلاق</button></div><div class="alb"></div></div></dialog>
 <dialog id="alp" aria-labelledby="apT"></dialog>
@@ -281,7 +282,7 @@ let D=null,BY={},CATM={},byId={},OPEN=new Set(),comps=[],profiles={},db=null,mod
 
 // ---------- storage: Google Sheets (official site) · shared db (Claude) · local fallback ----------
 const SHEETS_URL='https://script.google.com/macros/s/AKfycby3JCTQwpPwSEZavza6HvNgid6KtKeoZYqKEZNd2EbGg5vVnL-Wk0qT6IAQvL0tXG04/exec';
-const COLLS=['components','profiles','visits','requests','staff','activities','contracts','initiatives','dues','programs','partners','projects','photos','docs','evals','pgms','prjs','alms'],PRIV=new Set(['staff','dues','docs']);
+const COLLS=['components','profiles','visits','requests','staff','activities','contracts','initiatives','dues','programs','partners','projects','photos','docs','evals','pgms','prjs','alms','tasks'],PRIV=new Set(['staff','dues','docs']);
 const R={};COLLS.forEach(c=>R[c]=[]);
 let staffLocked=false,PJL=false,BASE='';   // BASE: نص data.json كما نُشر، للنسخة الاحتياطية
 
@@ -302,10 +303,10 @@ function setPriv({staff,dues}){R.staff=staff;AMT=new Map(dues.filter(x=>x.kind==
 function lockPriv(){staffLocked=true;R.staff=[];R.dues=[];R.docs=[];R.programs=R.programs.filter(x=>x.kind==='partner');for(const c in MONEY)R[c]=R[c].map(o=>stripM(c,o));AMT=new Map();setPlan(null)}
 // متابعة المشاريع (التواريخ الفعلية ونسبة الإنجاز) في ورقة programs بنوع proj، فلا تحتاج نشر نسخة من السكربت
 // الحفظ: المبالغ أولًا في الورقة المحمية، ثم بقية السجل بلا مبالغ
-function setOps(coll,o){if(coll==='docs')return[{op:'set',coll:'dues',data:{...o,kind:'doc'}}];if(coll==='evals')return[{op:'set',coll:'programs',data:{...o,kind:'eval'}}];if(coll==='alms')return[{op:'set',coll:'programs',data:{...o,kind:'alm'}}];if(coll==='photos')return[{op:'set',coll:'programs',data:{...o,kind:'photo'}}];if(coll==='projects')return[{op:'set',coll:'programs',data:{...o,kind:'proj'}}];if(coll==='programs')return[{op:'set',coll:'dues',data:{...o,id:'prog-'+o.id,kind:'prog'}}];
+function setOps(coll,o){if(coll==='docs')return[{op:'set',coll:'dues',data:{...o,kind:'doc'}}];if(coll==='evals')return[{op:'set',coll:'programs',data:{...o,kind:'eval'}}];if(coll==='alms')return[{op:'set',coll:'programs',data:{...o,kind:'alm'}}];if(coll==='tasks')return[{op:'set',coll:'programs',data:{...o,kind:'task'}}];if(coll==='photos')return[{op:'set',coll:'programs',data:{...o,kind:'photo'}}];if(coll==='projects')return[{op:'set',coll:'programs',data:{...o,kind:'proj'}}];if(coll==='programs')return[{op:'set',coll:'dues',data:{...o,id:'prog-'+o.id,kind:'prog'}}];
  const kd={partners:'partner',pgms:'pgm',prjs:'prj'}[coll],pub=kd?{...stripM(coll,o),kind:kd}:stripM(coll,o),L=[{op:'set',coll:kd?'programs':coll,data:pub}],F=MONEY[coll];
  if(F){const id='amt-'+coll+'-'+o.id;if(AMT.has(id)||F.some(f=>o[f]!==''&&o[f]!=null)){const a={id,kind:'amt'};for(const f of F)a[f]=o[f]??'';L.unshift({op:'set',coll:'dues',data:a})}}return L}
-function delOps(coll,id){if(coll==='docs')return[{op:'del',coll:'dues',id}];if(coll==='projects'||coll==='photos'||coll==='evals'||coll==='alms')return[{op:'del',coll:'programs',id}];if(coll==='programs')return[{op:'del',coll:'dues',id:'prog-'+id}];const a='amt-'+coll+'-'+id;return[{op:'del',coll:['partners','pgms','prjs'].includes(coll)?'programs':coll,id},...(AMT.has(a)?[{op:'del',coll:'dues',id:a}]:[])]}
+function delOps(coll,id){if(coll==='docs')return[{op:'del',coll:'dues',id}];if(coll==='projects'||coll==='photos'||coll==='evals'||coll==='alms'||coll==='tasks')return[{op:'del',coll:'programs',id}];if(coll==='programs')return[{op:'del',coll:'dues',id:'prog-'+id}];const a='amt-'+coll+'-'+id;return[{op:'del',coll:['partners','pgms','prjs'].includes(coll)?'programs':coll,id},...(AMT.has(a)?[{op:'del',coll:'dues',id:a}]:[])]}
 // الرمز فعّال ما دامت الصفحة مفتوحة: يبقى عند التنقل والتحديث، ويُنسى عند إغلاقها
 // شرط reload يمنع بقاءه إذا أعاد المتصفح فتح صفحة أُغلقت، لأنه يستعيد معها sessionStorage
 const PINK='mosque-platform-pin';let PINV='';
@@ -325,7 +326,7 @@ async function sLoad(){const w=WR;const pub=async()=>{const j=await(await fetch(
  let pe=null;const[d,p]=await Promise.all([pub(),getPin()?fetchPriv().catch(e=>{pe=e;return null}):null]);if(w!==WR||pend)return;
  const keep=!p&&pe&&pe.code!=='pin'&&!lk(),PR=keep?R.programs.filter(x=>x.kind!=='partner'):[];   // انقطاع عابر: تبقى البيانات المفتوحة كما هي
  for(const c of COLLS)if(!PRIV.has(c))R[c]=d[c]||[];
- PJL=true;R.projects=[...R.projects,...R.programs.filter(x=>x.kind==='proj').map(({kind,...x})=>x)];R.photos=[...R.photos,...R.programs.filter(x=>x.kind==='photo').map(({kind,...x})=>x)];R.evals=[...R.evals,...R.programs.filter(x=>x.kind==='eval').map(({kind,...x})=>x)];R.pgms=[...R.pgms.filter(x=>!x._seed),...R.programs.filter(x=>x.kind==='pgm').map(({kind,...x})=>x)];R.prjs=[...R.prjs,...R.programs.filter(x=>x.kind==='prj').map(({kind,...x})=>x)];R.alms=[...R.alms,...R.programs.filter(x=>x.kind==='alm').map(({kind,...x})=>x)];R.programs=R.programs.filter(x=>!['proj','photo','eval','pgm','prj','alm'].includes(x.kind));
+ PJL=true;R.projects=[...R.projects,...R.programs.filter(x=>x.kind==='proj').map(({kind,...x})=>x)];R.photos=[...R.photos,...R.programs.filter(x=>x.kind==='photo').map(({kind,...x})=>x)];R.evals=[...R.evals,...R.programs.filter(x=>x.kind==='eval').map(({kind,...x})=>x)];R.pgms=[...R.pgms.filter(x=>!x._seed),...R.programs.filter(x=>x.kind==='pgm').map(({kind,...x})=>x)];R.prjs=[...R.prjs,...R.programs.filter(x=>x.kind==='prj').map(({kind,...x})=>x)];R.alms=[...R.alms,...R.programs.filter(x=>x.kind==='alm').map(({kind,...x})=>x)];R.tasks=[...R.tasks,...R.programs.filter(x=>x.kind==='task').map(({kind,...x})=>x)];R.programs=R.programs.filter(x=>!['proj','photo','eval','pgm','prj','alm','task'].includes(x.kind));
  if(keep){R.programs=[...R.programs.filter(x=>x.kind==='partner'),...PR];mergePartners();mergeAmt()}else if(p)try{setPriv(p)}catch{lockPriv()}else lockPriv();
  sync()}
 async function fetchPriv(){const s=PVR||await sPost({op:'list',coll:'staff'},1);PVR=null;const d=await sPost({op:'list',coll:'dues'},1);return{staff:s.rows||[],dues:d.rows||[]}}
@@ -432,7 +433,7 @@ function gbar(m){
 const NAV={settings:[['report','التقارير'],['period','مقارنة الفترات'],['settings','الإعدادات']],projects:[['projects','المشاريع'],['calendar','المواعيد']],grants:[['grants','البرامج'],['staff','الكادر'],['payroll','الرواتب والمستحقات'],['opcontracts','عقود التشغيل'],['registry','سجل المكونات'],['opreq','الطلبات التشغيلية'],['activities','الأنشطة والأثر'],['initiatives','تطوير المنظومة'],['builds','بناء المساجد']],
  repairs:[['repairs','الخطة والتكاليف'],['axes','التقييم'],['mcontracts','عقود الصيانة'],['mreq','طلبات الصيانة'],['visits','الزيارات وتقييم الجاهزية']]};
 const SUBOF={heat:'axes'};   // صفحة تتبع تبويبًا آخر في الشريط
-const SEC=h=>h.startsWith('p-')||h.startsWith('t-')?'grants':h==='projects'&&rpOn()||h==='heat'?'repairs':NAV.grants.some(x=>x[0]===h)?'grants':NAV.repairs.some(x=>x[0]===h)?'repairs':(h==='cards'||h==='map'||h.startsWith('mosque-'))?'mosques':['projects','calendar','tree'].includes(h)||h.startsWith('j-')?'projects':NAV.settings.some(x=>x[0]===h)?'settings':(h==='partners'||h.startsWith('partner-'))?'partners':'home';
+const SEC=h=>h.startsWith('p-')||h.startsWith('t-')?'grants':h==='projects'&&rpOn()||h==='heat'?'repairs':NAV.grants.some(x=>x[0]===h)?'grants':NAV.repairs.some(x=>x[0]===h)?'repairs':(h==='cards'||h==='map'||h.startsWith('mosque-'))?'mosques':['projects','calendar','tree','board'].includes(h)||h.startsWith('j-')?'projects':NAV.settings.some(x=>x[0]===h)?'settings':(h==='partners'||h.startsWith('partner-'))?'partners':'home';
 // ---------- المسار: البرنامج الرئيسي ثم الفرعي ثم البند ----------
 // لنقل بند إلى برنامج فرعي آخر غيّر سطره هنا فقط. ASPG تتبعه، فينتقل مصروفه معه
 const TREE=[['hr','استدامة المورد البشري',[['staff','الكادر'],['payroll','الرواتب'],['iqama','رسوم الإقامات'],['housing','السكن'],['medical','التأمين الطبي']]],
@@ -441,7 +442,7 @@ const TREE=[['hr','استدامة المورد البشري',[['staff','الكا
  ['dev','تطوير منظومة المساجد',[['initiatives','المبادرات'],['devcontracts','العقود']]],['build','بناء المساجد',[['builds','مشاريع البناء'],['buildcontracts','العقود']]]];
 const ASPG=Object.fromEntries(TREE.flatMap(([k,,L])=>L.filter(x=>['edu','dwa','ift','eid','sqy'].includes(x[0])).map(x=>[x[0],k])));
 const actsOf=k=>R.activities.filter(a=>ASPG[aspOf(a)]===k);
-NAV.projects.splice(1,0,['tree','الهيكل والميزانية']);
+NAV.projects.splice(1,0,['tree','الهيكل والميزانية']);NAV.projects.push(['board','لوحة المهام']);
 NAV.grants=[['grants','البرامج'],...TREE.flatMap(([k,n,L])=>[['-',n],...L])];
 const RPT={works:['rp','ترميم وتأهيل'],rebuild:['rb','إعادة البناء']},rpOn=()=>pj.it==='fix'&&RPT[pj.sch]&&pj.g===RPT[pj.sch][0]?pj.sch:'';
 NAV.repairs.splice(1,0,...Object.entries(RPT).map(([k,v])=>[k,v[1]]));
@@ -622,7 +623,7 @@ function vRepairs(){
  <div class="panel"><h3>المساجد التي عليها أعمال</h3><div class="wm">${M.filter(m=>m.w).sort((a,b)=>isRb(b)-isRb(a)).map(m=>`<a href="#mosque-${m.k}"><b>${esc(m.name)}</b><small>${esc(m.group)}</small></a>`).join('')}</div><p class="note">الصفا 1–5 بلا تكلفة في 2027م (حديثة أو تحت التنفيذ).</p></div>`:`<div class="grid2"><div class="panel"><h3>التكلفة حسب المنطقة (ريال)</h3>${bars(regs,regs[0][1])}</div><div class="panel"><h3>التكلفة حسب مسار العمل (ريال)</h3>${bars(gr.map(([a,b])=>[a,b]),gr[0][1])}</div></div>
  <div class="panel"><h3>التكلفة لكل مسجد (ريال)</h3><div class="leg" style="margin-bottom:8px"><span><i style="background:var(--g)"></i>إصلاحات وتأهيل</span><span><i style="background:var(--o)"></i>هدم وإعادة بناء</span></div>${bars(top,top[0][1])}<p class="note">الصفا 1–5 بلا تكلفة في 2027م (حديثة أو تحت التنفيذ).</p></div>`}`}
 function vSettings(){const locked=mode==='sheets'&&staffLocked,ML={sheets:'Google Sheets، مشترك بين كل مستخدمي الرابط',db:'قاعدة بيانات المنصة، مشتركة',local:'هذا المتصفح فقط'};
- const CN={components:'المكونات',profiles:'الملفات التعريفية',visits:'الزيارات',requests:'الطلبات',staff:'الكادر',activities:'الأنشطة',contracts:'العقود',initiatives:'المبادرات ومشاريع البناء',dues:'الرواتب والمستحقات',programs:'ميزانيات البرامج',partners:'الشركاء',projects:'متابعة المشاريع',photos:'صور المساجد',docs:'مستندات المساجد',evals:'إعادات التقييم',pgms:'قائمة المسارات',prjs:'مشاريع المسارات',alms:'متابعة التنبيهات'};
+ const CN={components:'المكونات',profiles:'الملفات التعريفية',visits:'الزيارات',requests:'الطلبات',staff:'الكادر',activities:'الأنشطة',contracts:'العقود',initiatives:'المبادرات ومشاريع البناء',dues:'الرواتب والمستحقات',programs:'ميزانيات البرامج',partners:'الشركاء',projects:'متابعة المشاريع',photos:'صور المساجد',docs:'مستندات المساجد',evals:'إعادات التقييم',pgms:'قائمة المسارات',prjs:'مشاريع المسارات',alms:'متابعة التنبيهات',tasks:'لوحة المهام'};
  return `<h2>الإعدادات</h2>
  <div class="grid2"><div class="panel"><h3>مصدر البيانات</h3><p>${esc(ML[mode]||'جارٍ الاتصال')}</p><div class="scroll"><table class="t"><tbody>${COLLS.map(c=>`<tr><td>${CN[c]}</td><td class="num" data-rec>${(PRIV.has(c)||c==='programs')&&locked?'محمي':fmt(R[c].length)}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><h3>الرمز</h3><p class="note">يحمي الرمز المبالغ وبيانات الكادر والرواتب وتواصل الشركاء، ويُطلب قبل أي إضافة أو تعديل أو حذف. يبقى الرمز فعّالًا ما دامت الصفحة مفتوحة، ويُطلب من جديد بعد إغلاقها.</p><p>${mode!=='sheets'?'لا يلزم رمز في هذا الوضع.':locked?'المبالغ وبيانات الكادر والرواتب مخفية.':'المبالغ وبيانات الكادر والرواتب ظاهرة الآن، وتختفي عند إغلاق الصفحة. لإخفائها قبل ذلك اضغط «إخفاء المبالغ الآن».'}</p><div class="acts">${locked?'<button class="btn" data-unlock="1">إدخال الرمز</button>':''}${locked||mode!=='sheets'?'':'<button class="btn gh" data-forget="1">إخفاء المبالغ الآن</button>'}</div></div></div>
@@ -760,7 +761,14 @@ const bySG=L=>[...SGROUPS.map(g=>g[0]),SGNONE].map(g=>[g,L.filter(r=>sgOf(r)===g
 // خيارات القائمة مع أي قيمة محفوظة خارجها، حتى لا تضيع عند التعديل أو التصفية
 const optsWith=(opts,vals)=>[...new Set([...opts,...vals.filter(Boolean)])];
 const PFQ0=['مستمر','يومي','أسبوعي','شهري','كل ربع','مرتان سنويًا','مرة سنويًا','في رمضان','في العيدين','حسب الحاجة'];
+// لوحة المهام: المراحل الأربع الافتراضية، والمخصصة سجل واحد (tb-cols) في المجموعة نفسها. المهمة تحفظ معرّف المرحلة، فإعادة التسمية لا تغيّر المهام
+const TBD=[['q','قائمة الانتظار'],['do','قيد التنفيذ'],['rv','قيد المراجعة'],['ok','مكتمل']];
+const TB_SCH={t:'لوحة المهام',one:'مهمة',lead:'أنشئ مهمة، ثم اسحبها أو اختر مرحلتها من القائمة الموجودة عليها.',
+  f:[['title','المهمة','text',1],['stg','المرحلة','tbs',1],['owner','المسؤول','text'],['due','تاريخ الاستحقاق','date'],['m','المسجد (اختياري)','mosque'],['note','ملاحظات','area']],
+  cols:['title','stg','owner','due','m','note'],st:'stg',sort:'at'};
+const TB_FGR=[['','title stg owner due m note']];
 const SCH={
+ tasks:TB_SCH,
  visits:{t:'سجل الزيارات',one:'زيارة',icon:'الزيارات',lead:'كل زيارة ميدانية أو تقييم لمسجد مع ملاحظاتها والإجراءات وحالة إغلاقها.',
   f:[['m','المسجد','mosque',1],['date','تاريخ الزيارة','date',1],['type','نوع الزيارة','sel',0,['زيارة ميدانية','تقييم جاهزية','متابعة ملاحظات','استلام أعمال','زيارة إشرافية']],['visitor','الزائر','text'],
    ['result','النتيجة','sel',0,['جاهز','جاهز بملاحظات','غير جاهز','لا ينطبق']],['score','نسبة الجاهزية %','number'],['findings','الملاحظات','area'],['actions','الإجراءات المطلوبة','area'],
@@ -809,7 +817,7 @@ const SCH={
  tours:{t:'زيارة لعدة مساجد',one:'زيارة لعدة مساجد',lead:'',f:[['date','تاريخ الزيارة','date',1],['type','نوع الزيارة','sel',0,['زيارة ميدانية','تقييم جاهزية','متابعة ملاحظات','استلام أعمال','زيارة إشرافية']],['visitor','الزائر','text'],['ms','المساجد','mosques',1]],cols:[],st:'type',sort:'date'},
  programs:{t:'ميزانية البرنامج',one:'ميزانية',lead:'',f:[['year','السنة','number'],['budget','المخصص السنوي (ريال)','number'],['q1','الربع الأول','number'],['q2','الربع الثاني','number'],['q3','الربع الثالث','number'],['q4','الربع الرابع','number'],['spent','المصروف الفعلي (ريال)، اتركه فارغًا ليُحسب تلقائيًا','number'],['note','ملاحظات','area']],cols:['year','budget','spent'],st:'year',sort:'year'}};
 const HRX=['رسوم الإقامة','السكن','التأمين الطبي'];
-const VW={partners:{c:'partners'},prjs:{c:'prjs'},visits:{c:'visits',t:'الزيارات وتقييم الجاهزية'},staff:{c:'staff'},activities:{c:'activities'},initiatives:{c:'initiatives',trk:'dev'},builds:{c:'initiatives',trk:'build',t:'بناء المساجد',lead:'مشاريع إنشاء وتجهيز المساجد الجديدة ضمن برنامج بناء المساجد، يُحدد الاسم والموقع لكل مشروع.'},payroll:{c:'dues',no:HRX,types:['راتب شهري','بدل','مكافأة','مستحقات نهاية خدمة','سلفة','خصم']},iqama:{c:'dues',types:[HRX[0]],one:'رسوم إقامة',t:'رسوم الإقامات',lead:'رسوم إصدار الإقامات وتجديدها للعاملين في المساجد. البيانات محمية بالرمز.'},housing:{c:'dues',types:[HRX[1]],one:'تكلفة سكن',t:'السكن',lead:'تكاليف سكن العاملين في المساجد. البيانات محمية بالرمز.'},medical:{c:'dues',types:[HRX[2]],one:'تأمين طبي',t:'التأمين الطبي',lead:'التأمين الطبي للعاملين في المساجد. البيانات محمية بالرمز.'},
+const VW={board:{c:'tasks'},partners:{c:'partners'},prjs:{c:'prjs'},visits:{c:'visits',t:'الزيارات وتقييم الجاهزية'},staff:{c:'staff'},activities:{c:'activities'},initiatives:{c:'initiatives',trk:'dev'},builds:{c:'initiatives',trk:'build',t:'بناء المساجد',lead:'مشاريع إنشاء وتجهيز المساجد الجديدة ضمن برنامج بناء المساجد، يُحدد الاسم والموقع لكل مشروع.'},payroll:{c:'dues',no:HRX,types:['راتب شهري','بدل','مكافأة','مستحقات نهاية خدمة','سلفة','خصم']},iqama:{c:'dues',types:[HRX[0]],one:'رسوم إقامة',t:'رسوم الإقامات',lead:'رسوم إصدار الإقامات وتجديدها للعاملين في المساجد. البيانات محمية بالرمز.'},housing:{c:'dues',types:[HRX[1]],one:'تكلفة سكن',t:'السكن',lead:'تكاليف سكن العاملين في المساجد. البيانات محمية بالرمز.'},medical:{c:'dues',types:[HRX[2]],one:'تأمين طبي',t:'التأمين الطبي',lead:'التأمين الطبي للعاملين في المساجد. البيانات محمية بالرمز.'},
  opcontracts:{c:'contracts',trk:'op',t:'عقود التشغيل والعناية',lead:'عقود تشغيل المساجد ونظافتها وحراستها ضمن برنامج تشغيل المساجد والعناية بها، مع تنبيه قرب الانتهاء.',types:['تشغيل ونظافة','نظافة','حراسة','مكافحة حشرات','تشغيل وعناية','أخرى']},
  actcontracts:{c:'contracts',trk:'act',t:'عقود الأنشطة',lead:'عقود التعليم والدعوة والتفطير والأعياد مع الجهات المنفذة، بقيمتها ومدتها ودفعاتها.',types:['تنفيذ برنامج','توريد','خدمات','أخرى']},
  devcontracts:{c:'contracts',trk:'dev',t:'عقود تطوير المنظومة',lead:'عقود مبادرات تطوير منظومة المساجد.',types:['دراسات واستشارات','تنفيذ','توريد','أخرى']},
@@ -826,12 +834,12 @@ const QM={},NOM='-';
 const quickM=r=>`<select data-qm="${esc(r.id)}" aria-label="مسجد ${esc(r.name)}" ${QM[r.id]?'disabled':''}><option value="">اختر المسجد</option>${D.mosques.map(x=>`<option value="${x.k}" ${x.k===QM[r.id]?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
 const FL=(c,k)=>SCH[c].f.find(x=>x[0]===k);
 const inM=(r,k)=>r.m===k||(Array.isArray(r.ms)&&r.ms.includes(k));
-const recOf=(v,k)=>{const c=cOf(v),tk=VW[v]?.trk;const as=VW[v]?.asp,tp=VW[v]?.pg;return R[c].filter(r=>(!tk||trkOf(c,r)===tk)&&(!as||aspOf(r)===as)&&(!tp||pgOf(r)?.id===tp)&&(!VW[v]?.pgc||pgCt(r)?.id===VW[v].pgc)&&(c!=='dues'||(v==='payroll'?!HRX.includes(r.type):!VW[v]?.types||VW[v].types.includes(r.type)))&&(!k||inM(r,k))).sort((a,b)=>SCH[c].sort==='m'?(a.m||'').localeCompare(b.m||'')||(a.role||'').localeCompare(b.role||'','ar'):String(b[SCH[c].sort]||'').localeCompare(String(a[SCH[c].sort]||'')))};
+const recOf=(v,k)=>{const c=cOf(v),tk=VW[v]?.trk;const as=VW[v]?.asp,tp=VW[v]?.pg;return R[c].filter(r=>(c!=='tasks'||!r.cols)&&(!tk||trkOf(c,r)===tk)&&(!as||aspOf(r)===as)&&(!tp||pgOf(r)?.id===tp)&&(!VW[v]?.pgc||pgCt(r)?.id===VW[v].pgc)&&(c!=='dues'||(v==='payroll'?!HRX.includes(r.type):!VW[v]?.types||VW[v].types.includes(r.type)))&&(!k||inM(r,k))).sort((a,b)=>SCH[c].sort==='m'?(a.m||'').localeCompare(b.m||'')||(a.role||'').localeCompare(b.role||'','ar'):String(b[SCH[c].sort]||'').localeCompare(String(a[SCH[c].sort]||'')))};
 const reqNo=r=>r.no||'';
 // عقود الشريك: المصدر الوحيد لرقم العقد وقيمته ومدته متى رُبط عقد بالشريك
 const pCon=id=>R.contracts.filter(c=>c.pid===id&&c.status!=='ملغى');
 const pEff=p=>{const L=pCon(p.id);if(!L.length)return p;const A=L.filter(c=>c.status==='ساري'),U=A.length?A:L,e=U.map(c=>c.end).filter(Boolean).sort()[0]||'';return{...p,end:e,no:U.length===1?U[0].no||'':'',start:U.map(c=>c.start).filter(Boolean).sort()[0]||'',value:lk()?undefined:sum(U,c=>+c.value||0)||'',ms:[...new Set([...(p.ms||[]),...U.flatMap(c=>c.ms||[])])]}};
-function cellV(c,r,k){const v=r[k];if(k==='pg'&&c==='activities')return esc(pgNm(r));if(k==='lk')return lkHtml(r);if(k==='tk')return esc(trkNm(trkGet(v)));if(k==='prj'){const x=v&&prjs().find(x=>x.id===v);return x?`<a href="#j-${esc(v)}">${esc(x.title)}</a>`:''}if(lk()&&MONEY[c]?.includes(k))return ms();if(c==='staff'&&k==='phone')return v?`<a href="tel:${esc(v)}" dir="ltr">${esc(v)}</a>`:'';if(c==='visits'&&k==='status'){const n=cnt(r.m).filter(x=>x.cond==='قيد المعالجة').length,last=!R.visits.some(x=>x.m===r.m&&(x.date||'')>(r.date||''));return `${v?`<span class="chip st-${esc(String(v).replace(/\s/g,''))}">${esc(v)}</span>`:''}${n&&last?` <a class="curl" href="#registry" data-cur="${esc(r.m)}">${n} قيد المعالجة</a>`:''}`}if(c==='staff'&&!r.m){if(k==='m')return quickM(r);if(k==='name')return `<b>${esc(v)}</b>${r.note?`<div class="note">${esc(r.note)}</div>`:''}`}
+function cellV(c,r,k){const v=r[k];if(k==='stg')return esc(tbNm(tbSt(r)));if(k==='pg'&&c==='activities')return esc(pgNm(r));if(k==='lk')return lkHtml(r);if(k==='tk')return esc(trkNm(trkGet(v)));if(k==='prj'){const x=v&&prjs().find(x=>x.id===v);return x?`<a href="#j-${esc(v)}">${esc(x.title)}</a>`:''}if(lk()&&MONEY[c]?.includes(k))return ms();if(c==='staff'&&k==='phone')return v?`<a href="tel:${esc(v)}" dir="ltr">${esc(v)}</a>`:'';if(c==='visits'&&k==='status'){const n=cnt(r.m).filter(x=>x.cond==='قيد المعالجة').length,last=!R.visits.some(x=>x.m===r.m&&(x.date||'')>(r.date||''));return `${v?`<span class="chip st-${esc(String(v).replace(/\s/g,''))}">${esc(v)}</span>`:''}${n&&last?` <a class="curl" href="#registry" data-cur="${esc(r.m)}">${n} قيد المعالجة</a>`:''}`}if(c==='staff'&&!r.m){if(k==='m')return quickM(r);if(k==='name')return `<b>${esc(v)}</b>${r.note?`<div class="note">${esc(r.note)}</div>`:''}`}
  if(k==='ms'){const a=Array.isArray(v)?v:[];return allMs(a)?'كل المساجد':a.length>2?`${a.length} مساجد`:a.map(x=>esc(BY[x]?.name||x)).join('، ')}
  if((c==='contracts'||c==='partners')&&k==='end'&&v){const d=Math.round((new Date(v)-new Date(new Date().toLocaleDateString('en-CA')))/864e5);return esc(v)+(['ساري','متعاقد'].includes(r.status)||!r.status?(d<0?' <span class="chip st-مفتوحة">منتهٍ</span>':d<=60?` <span class="chip st-عالٍ">${d} يومًا</span>`:''):'')}if(k==='pid'){const p=R.partners.find(x=>x.id===v);return p?`<a href="#partner-${esc(v)}">${esc(p.name)}</a>`:''}if(k==='sid'){const st=R.staff.find(x=>x.id===v);return esc(st?st.name+' – '+(st.role||''):v)}if(k==='progress'&&v!==''&&v!=null)return fmt(v)+'%';if(k==='m')return !v?'<span class="note">غير محدد</span>':`<a href="#mosque-${esc(v)}">${esc(BY[v]?.name||v)}</a>`;if(k==='no')return `<span class="code">${esc(v)}</span>`;
  const t=FL(c,k)?.[2];if(t==='number')return v===''||v==null?'':fmt(v);if(k==='status'||k==='priority'||k==='result')return v?`<span class="chip st-${esc(String(v).replace(/\s/g,''))}">${esc(v)}</span>`:'';return esc(v)}
@@ -909,7 +917,7 @@ const RZ={visits:'لم تُسجّل زيارة لهذا المسجد بعد.',mc
 function recSec(v,k){const S=SV(v);if(vEmpty(v)&&RZ[v]&&!recOf(v,k).length)return `<div class="rz"><div><b>${S.t}</b><span>${RZ[v]}</span></div><button class="btn gh" data-radd="${v}|${k}">+ إضافة ${S.one}</button></div>`;return `<div class="sec">${S.t}</div><div class="tools"><button class="btn" data-radd="${v}|${k}">+ إضافة ${S.one}</button></div>${recTable(v,recOf(v,k),false)}`}
 let rEdit=null;
 // الحقول المترابطة في مجموعة واحدة. ما لا يُذكر هنا يظهر في آخر النموذج
-const FGR={visits:[['','m date type visitor'],['التقييم والملاحظات','result score findings actions'],['المتابعة','status next']],
+const FGR={tasks:TB_FGR,visits:[['','m date type visitor'],['التقييم والملاحظات','result score findings actions'],['المتابعة','status next']],
  requests:[['','m lk title type priority date requester details'],['التنفيذ','status assignee due done'],['التكلفة','cost acost']],
  staff:[['','name m role status phone nat'],['المؤهلات','qual quran certs'],['التعاقد','contract start salary']],
  activities:[['','m pg prj title presenter status'],['الموعد','date end period'],['المستفيدون والتكلفة','benef cost impact']],
@@ -933,12 +941,13 @@ function openRec(v,r,m){const c=cOf(v);
    :t==='partner'?`<select id="${id}"><option value="">جهة ليست في صفحة الشركاء</option>${R.partners.map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`
    :t==='sel'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${optsWith(opts,[v]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`
    :t==='area'?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`
+   :t==='tbs'?`<select id="${id}" required>${tbOpts(r?tbSt(r):innerWidth<700&&tbS||tbCols()[0].i)}</select>`
    :t==='mls'?'<div id="rf_mls"></div>'
    :t==='rate'?rateGrid(v)
    :t==='axes'?`<div id="${id}">${evGrid(r?.m||m||listM(c)[0]?.k,v)}</div>`
    :`<input id="${id}" type="${t==='number'?'number':t==='tel'?'tel':t==='date'?'date':t==='month'?'month':t==='url'?'url':t==='email'?'email':'text'}" ${t==='url'?'placeholder="https://" dir="ltr"':t==='email'?'dir="ltr"':''} ${t==='number'?'min="0" inputmode="numeric"':''} value="${esc(v)}" ${req?'required':''}>`;
   return[k,t==='rate'||t==='axes'||t==='mls'||t==='mosques'?`<div class="w rlab">${esc(l)}${inp}</div>`:`<label class="${t==='area'||t==='mosques'?'w':''}">${esc(l)}${inp}</label>`]}));
- optPills();$('#rdlg').showModal();$('#rdlg').scrollTop=0;if($('#rf_mls'))mlStart(r);lkInfo();mqSync();setTimeout(mqSync)}
+ optPills();tbDel();$('#rdlg').showModal();$('#rdlg').scrollTop=0;if($('#rf_mls'))mlStart(r);lkInfo();mqSync();setTimeout(mqSync)}
 // القوائم القصيرة تظهر أزرارًا، والقائمة الأصلية تبقى مصدر القيمة
 const optSync=()=>document.querySelectorAll('#rfields .opl').forEach(g=>{const v=g.previousElementSibling.value,B=[...g.children];B.forEach(b=>{const on=b.dataset.o===v;b.setAttribute('aria-checked',on);b.tabIndex=on||(!v&&b===B[0])?0:-1})});
 function optPills(){for(const[k,l,t,req]of SV(rEdit.v).f){const e=$('#rf_'+k);if(!e)continue;
@@ -996,6 +1005,48 @@ function rateGrid(v){v=v&&typeof v==='object'?v:{};return `<table class="t rg"><
 function readRate(){const o={};for(let i=1;i<=4;i++){const q={};for(const[k]of RQ){const v=$(`#rt_${i}_${k}`).value;if(v)q[k]=+v}if(Object.keys(q).length)o['q'+i]=q}return o}
 function lastRate(v){if(!v||typeof v!=='object')return null;for(let i=4;i>=1;i--){const q=v['q'+i];if(q){const a=RQ.map(([k])=>+q[k]).filter(x=>x>0);if(a.length)return{qi:i,avg:a.reduce((s,x)=>s+x,0)/a.length,q}}}return null}
 function rateTxt(v){if(!v||typeof v!=='object')return '';return QN.map((q,i)=>{const x=v['q'+(i+1)];return x?q+': '+RQ.map(([k,l])=>l+' '+(x[k]??'—')).join('، '):''}).filter(Boolean).join(' | ')}
+// ---------- لوحة المهام ----------
+const tbCols=()=>{const c=R.tasks.find(x=>x.id==='tb-cols')?.cols;return Array.isArray(c)&&c.length?c:TBD.map(([i,t])=>({i,t}))};
+const tbSt=r=>{const C=tbCols();return C.some(c=>c.i===r.stg)?r.stg:C[0].i},tbNm=i=>tbCols().find(c=>c.i===i)?.t||'';
+let tbS='';   // المرحلة المعروضة على الجوال
+const tbOpts=v=>tbCols().map(c=>`<option value="${esc(c.i)}" ${c.i===v?'selected':''}>${esc(c.t)}</option>`).join('');
+function tbCard(r,s,end){const late=!end&&r.due&&r.due<tdy();
+ return `<li class="tbk" data-tbk="${esc(r.id)}" ${MOUSE?'draggable="true"':''}><div class="tbh"><b>${esc(r.title)}</b><button type="button" class="icon" data-red="board|${esc(r.id)}" aria-label="تعديل ${esc(r.title)}">تعديل</button></div>${r.note?`<p>${esc(r.note)}</p>`:''}
+ ${r.owner||r.due||BY[r.m]?`<div class="tbx">${r.owner?`<span>${esc(r.owner)}</span>`:''}${BY[r.m]?`<a href="#mosque-${esc(r.m)}">${esc(BY[r.m].name)}</a>`:''}${r.due?`<span class="${late?'lt':''}">${late?'متأخرة، ':''}${fD(pD(r.due))}</span>`:''}</div>`:''}
+ <select data-tbm="${esc(r.id)}" aria-label="مرحلة ${esc(r.title)}">${tbOpts(s)}</select></li>`}
+function vBoard(){const S=SCH.tasks,C=tbCols(),f=rflt.board||(rflt.board={m:'',s:'',q:''}),all=recOf('board'),L=all.filter(r=>(!f.m||r.m===f.m)&&(!f.q||hit([r.title,r.owner,r.note,BY[r.m]?.name].join(' '),f.q))),fl=f.m||f.q;
+ if(!C.some(c=>c.i===tbS))tbS=C[0].i;
+ const G=C.map(c=>L.filter(r=>tbSt(r)===c.i).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')||(a.at||'').localeCompare(b.at||'')));
+ const wait=mode==='sheets'&&!pjReady();
+ return `<h2>${S.t}</h2><p class="lead">${MOUSE?S.lead:'أنشئ مهمة، ثم انقلها باختيار مرحلتها من القائمة الموجودة عليها.'}</p>
+ <div class="tools"><button type="button" class="btn" data-radd="board|${esc(f.m)}">+ إضافة مهمة</button><select data-rf="board|m" aria-label="المسجد"><option value="">كل المساجد</option>${listM('tasks').map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+ <input type="search" id="tbq" data-rf="board|q" value="${esc(f.q)}" placeholder="بحث في المهام" aria-label="بحث في المهام"><span class="tbe"><button type="button" class="btn gh" data-tbc="1">تخصيص المراحل</button>${all.length?'<button type="button" class="btn gh" data-rcsv="board">تصدير Excel</button>':''}</span></div>
+ <div class="tbt" role="group" aria-label="المراحل">${C.map((c,i)=>`<button type="button" data-tbs="${esc(c.i)}" aria-pressed="${c.i===tbS}"><b>${G[i].length}</b>${esc(c.t)}</button>`).join('')}</div>
+ <div class="tbb" style="--n:${C.length}">${C.map((c,i)=>{const end=i===C.length-1;return `<section class="tbc ${end?'e':!i?'q':i===1?'d':'r'} ${c.i===tbS?'on':''}" data-tbd="${esc(c.i)}" aria-label="${esc(c.t)}"><h3>${esc(c.t)}<i>${G[i].length}</i></h3><ul>${G[i].map(r=>tbCard(r,c.i,end)).join('')}</ul>${G[i].length?'':`<p class="tbn">${wait?'جارٍ التحميل…':fl?'لا مهام تطابق التصفية':'لا مهام في هذه المرحلة'}</p>`}</section>`}).join('')}</div>`}
+async function tbMove(id,s){const r=R.tasks.find(x=>x.id===id);if(!r||tbSt(r)===s)return;
+ try{const u=await alSave('tasks',{...r,stg:s});alMsg(`نُقلت المهمة إلى «${tbNm(s)}»`,u)}catch(x){fail(x)}render(true)}
+$('#app').addEventListener('change',e=>{const t=e.target;if(!t.dataset.tbm)return;t.blur();tbMove(t.dataset.tbm,t.value)});
+$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tbs]');if(b){tbS=b.dataset.tbs;render();$(`[data-tbs="${CSS.escape(tbS)}"]`)?.focus({preventScroll:true});return}if(e.target.closest('[data-tbc]'))tbEdit()});
+// السحب بالفأرة. على اللمس تُنقل المهمة من القائمة التي عليها
+{let id='';const off=()=>document.querySelectorAll('.tbc.ov,.tbk.dg').forEach(x=>x.classList.remove('ov','dg')),A=$('#app');
+A.addEventListener('dragstart',e=>{const k=e.target.closest?.('.tbk');if(!k)return;id=k.dataset.tbk;e.dataTransfer.setData('text/plain',k.querySelector('b').textContent);e.dataTransfer.effectAllowed='move';setTimeout(()=>k.classList.add('dg'))});
+A.addEventListener('dragover',e=>{const c=id&&e.target.closest('.tbc');if(!c)return;e.preventDefault();e.dataTransfer.dropEffect='move';if(!c.classList.contains('ov')){document.querySelectorAll('.tbc.ov').forEach(x=>x.classList.remove('ov'));c.classList.add('ov')}});
+A.addEventListener('drop',e=>{const c=id&&e.target.closest('.tbc');if(!c)return;e.preventDefault();const x=id;id='';off();tbMove(x,c.dataset.tbd)});
+A.addEventListener('dragend',()=>{id='';off()})}
+// الحذف من نافذة التعديل
+$('#rfrm .acts').insertAdjacentHTML('beforeend','<button type="button" class="btn dn" id="tbdel" hidden>حذف المهمة</button>');
+const tbDel=()=>{const b=$('#tbdel');b.hidden=!(rEdit?.c==='tasks'&&rEdit.id);b.textContent='حذف المهمة';delete b.dataset.sure};
+$('#tbdel').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف؟';return}const id=rEdit.id;$('#rdlg').close();try{await delRec('tasks',id);toast('حُذفت المهمة')}catch(x){fail(x)}});
+$('#rfrm').addEventListener('submit',e=>{if(e.submitter?.value==='save'&&rEdit?.c==='tasks')tbS=$('#rf_stg').value},true);
+// تخصيص المراحل: تسمية وترتيب وإضافة، والمرحلة التي فيها مهام لا تُحذف
+let tbW=[],tbB='';
+async function tbEdit(){if(!await needPin())return;tbW=tbCols().map(c=>({...c}));tbB=JSON.stringify(tbW);tbDraw();$('#tbdlg').showModal()}
+const tbRead=()=>document.querySelectorAll('#tbdlg [data-tbi]').forEach(x=>tbW[+x.dataset.tbi].t=x.value.trim());
+function tbDraw(){const n=i=>recOf('board').filter(r=>tbSt(r)===i).length;
+ $('#tbdlg').innerHTML=`<form method="dialog"><h3>تخصيص المراحل</h3><p class="note">المهام في آخر مرحلة تُعد منتهية، فلا تظهر متأخرة.</p><ol class="tbo">${tbW.map((c,i)=>{const k=n(c.i);return `<li><input data-tbi="${i}" value="${esc(c.t)}" required maxlength="40" aria-label="اسم المرحلة ${i+1}"><span><button type="button" class="icon" data-tbo="u${i}" aria-label="تقديم المرحلة" ${i?'':'disabled'}>↑</button><button type="button" class="icon" data-tbo="d${i}" aria-label="تأخير المرحلة" ${i<tbW.length-1?'':'disabled'}>↓</button>${k?`<small>${nW(k,'مهمة واحدة','مهمتان','مهام','مهمة')}</small>`:`<button type="button" class="icon del" data-tbo="x${i}" ${tbW.length>2?'':'disabled'}>حذف</button>`}</span></li>`}).join('')}</ol><button type="button" class="btn gh" data-tbo="a" ${tbW.length<8?'':'disabled'}>+ إضافة مرحلة</button><div class="acts"><button class="btn" value="save">حفظ المراحل</button><button class="btn gh" value="cancel" formnovalidate>إلغاء</button></div></form>`}
+$('#tbdlg').addEventListener('click',e=>{const o=e.target.closest('[data-tbo]')?.dataset.tbo;if(!o)return;tbRead();const i=+o.slice(1),w=tbW;if(o==='a')w.push({i:newId('s'),t:''});else if(o[0]==='x')w.splice(i,1);else{const j=o[0]==='u'?i-1:i+1;[w[i],w[j]]=[w[j],w[i]]}tbDraw();if(o==='a')$('#tbdlg li:last-child input').focus()});
+$('#tbdlg').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();tbRead();if(!tbW.every(c=>c.t))return;if(new Set(tbW.map(c=>c.t)).size<tbW.length){toast('اختر اسمًا مختلفًا لكل مرحلة');return}
+ $('#tbdlg').close();if(JSON.stringify(tbW)===tbB)return;try{await saveRec('tasks',{id:'tb-cols',cols:tbW});toast('حُفظت المراحل')}catch(x){fail(x)}render(true)});
 function vPartners(){const v='partners',S=SV(v),f=rflt[v]||(rflt[v]={m:'',s:'',q:'',c:''}),today=new Date(new Date().toLocaleDateString('en-CA'));
  const all=R.partners.map(pEff).sort((a,b)=>(a.ord??999)-(b.ord??999)||String(a.name||'').localeCompare(String(b.name||''),'ar'));
  const L=all.filter(r=>(!f.c||r.cat===f.c)&&(!f.m||inM(r,f.m))&&(!f.s||r.status===f.s)&&(!f.q||hit(recTxt(r),f.q)));
@@ -1057,7 +1108,7 @@ function paint(fromData){
  if(fromData&&document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#app').contains(document.activeElement)&&!/^(rm|rc|cg|cr|cc)$/.test(document.activeElement.id)&&!document.activeElement.dataset.rf){if(h.startsWith('mosque-'))patchMosque(h.slice(7));return}
  const sec=SEC(h);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===sec));
  $('#subnav').innerHTML=NAV[sec]?subNav(sec,h):'';navTree(sec,h);document.body.dataset.pg=h.split('-')[0];
- const VV={home:vHome,cards:vCards,map:vMap,registry:vReg,grants:vGrants,repairs:vRepairs,projects:vProjects,tree:vTree,calendar:vCal,axes:vAxes,heat:vHeat,report:vReport,period:vPeriod,settings:vSettings,partners:vPartners};
+ const VV={home:vHome,cards:vCards,map:vMap,registry:vReg,grants:vGrants,repairs:vRepairs,projects:vProjects,tree:vTree,calendar:vCal,axes:vAxes,heat:vHeat,report:vReport,period:vPeriod,settings:vSettings,partners:vPartners,board:vBoard};
  if(h!==lastH)mv=null;
  $('#app').innerHTML=crumb(h)+(VV[h]?VV[h]():h.startsWith('p-')?vSub(h.slice(2)):h.startsWith('j-')?vPrj(h.slice(2)):VW[h]?vRec(h):h.startsWith('partner-')?vPartner(h.slice(8)):h.startsWith('mosque-')?vMosque(h.slice(7)):vHome());
  if(h==='home'||h==='map')initMap();if(h==='map')mwInit();
@@ -1196,7 +1247,7 @@ function putRec(coll,id,v){const L=R[coll],i=L.findIndex(x=>x.id===id);if(v){if(
 // قبل حفظ تعديل على سجل موجود تُقرأ نسخته الحالية من الجدول: ما عدّله جهاز آخر في حقول أخرى يبقى، وإن تغيّر الحقل نفسه يتوقف الحفظ ليراجعه المستخدم
 const FORCE={force:1},cn=x=>x==null?'':typeof x==='object'?JSON.stringify(x):String(x);
 const fName=(c,k)=>c==='photos'?'الصورة':SCH[c]?.f.find(x=>x[0]===k)?.[1]||PROFILE.find(x=>x[0]===k)?.[1]||{count:'العدد',type:'النوع',brand:'الماركة',spec:'المواصفة',ident:'الهوية',cond:'الحالة',note:'ملاحظات',item:'العنصر',place:'الموقع',m:'المسجد',cat:'الفئة'}[k]||k;
-async function srvRec(coll,id){const li=async c=>(await sPost({op:'list',coll:c})).rows||[],inP=['partners','projects','photos','pgms','prjs','alms'].includes(coll);
+async function srvRec(coll,id){const li=async c=>(await sPost({op:'list',coll:c})).rows||[],inP=['partners','projects','photos','pgms','prjs','alms','tasks'].includes(coll);
  if(coll==='programs'){const x=(await li('dues')).find(x=>x.id==='prog-'+id);if(!x)return null;const{kind,...y}=x;return{...y,id}}
  const[rows,du]=await Promise.all([li(inP||coll==='evals'?'programs':coll==='docs'?'dues':coll),MONEY[coll]?li('dues'):[]]),x=rows.find(x=>x.id===id);if(!x)return null;const{kind,...y}=x,a=du.find(x=>x.id==='amt-'+coll+'-'+id);
  if(a){AMT.set(a.id,a);for(const f of MONEY[coll])y[f]=a[f]??''}return y}
@@ -2376,7 +2427,7 @@ async function xlsx(file,SH){let logo=null;try{logo=new Uint8Array(await(await f
  await saveFile(file.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx',zip(F),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 const xNum=v=>v===''||v==null?'':isFinite(v)?+v:v;
 function xlRec(v,X=rpScope(),$$=!lk()){const c=cOf(v),S=SV(v),hasM=S.f.some(x=>x[0]==='m'),F=S.f.filter(x=>$$||!isMon(c,x[0])),L=recOf(v).filter(X.inS);
- return{n:S.t,t:S.t,sub:`${X.all?'كل المساجد':X.sub}، ${L.length} سجلًا، ${fD(pNow())}`,head:[...(c==='requests'?['الرقم']:[]),...(hasM?['الرمز المعتمد']:[]),...F.map(x=>x[1])],rows:L.map(r=>[...(c==='requests'?[r.no]:[]),...(hasM?[BY[r.m]?.code]:[]),...F.map(([k,,t])=>k==='m'?BY[r.m]?.name:k==='sid'?(R.staff.find(x=>x.id===r.sid)?.name||r.sid):k==='ms'?(r.ms||[]).map(x=>BY[x]?.name).join('، '):k==='pg'?pgNm(r):k==='lk'?lkTxt(r)||'غير مرتبط بمسار':k==='tk'?trkNm(trkGet(r.tk)):k==='prj'?prjs().find(x=>x.id===r.prj)?.title||'':k==='rate'?rateTxt(r[k]):t==='mls'?mlTxt(r[k],$$?r.mla:null):t==='number'?xNum(r[k]):r[k])])}}
+ return{n:S.t,t:S.t,sub:`${X.all?'كل المساجد':X.sub}، ${L.length} سجلًا، ${fD(pNow())}`,head:[...(c==='requests'?['الرقم']:[]),...(hasM?['الرمز المعتمد']:[]),...F.map(x=>x[1])],rows:L.map(r=>[...(c==='requests'?[r.no]:[]),...(hasM?[BY[r.m]?.code]:[]),...F.map(([k,,t])=>k==='m'?BY[r.m]?.name:k==='stg'?tbNm(tbSt(r)):k==='sid'?(R.staff.find(x=>x.id===r.sid)?.name||r.sid):k==='ms'?(r.ms||[]).map(x=>BY[x]?.name).join('، '):k==='pg'?pgNm(r):k==='lk'?lkTxt(r)||'غير مرتبط بمسار':k==='tk'?trkNm(trkGet(r.tk)):k==='prj'?prjs().find(x=>x.id===r.prj)?.title||'':k==='rate'?rateTxt(r[k]):t==='mls'?mlTxt(r[k],$$?r.mla:null):t==='number'?xNum(r[k]):r[k])])}}
 function xlComps(X=rpScope()){const CC={},L=sortC(comps.filter(filled)).filter(X.inS);return{n:'سجل المكونات',t:'سجل مكونات المساجد',sub:`${X.all?'كل المساجد':X.sub}، ${L.length} مكوّنًا، ${fD(pNow())}`,head:['الرمز المعتمد','المسجد','القسم','العنصر','الموقع','رمز الأصل','العدد','النوع','الماركة','المواصفة','الهوية','الحالة','ملاحظات'],
  rows:L.map(c=>[BY[c.m]?.code,BY[c.m]?.name,c.cat,c.item,c.place,c.el&&BY[c.m]?(CC[c.m]??=codesFor(c.m))[c.el]?.t:'',xNum(c.count),c.type,c.brand,c.spec,c.ident,c.cond,c.note])}}
 function xlMosq(X){const $$=rpAmt(),M=X.M,A=M.filter(m=>mIdx(m)!=null),sub=`${X.sub}، ${fD(pNow())}`,P=pjList().filter(p=>p.m?X.K.has(p.m.k):X.all).filter(p=>p.seg.length),c1=(m,l)=>m.scores.filter(s=>s===l).length,pf=m=>profiles[m.k]||{},FP=PROFILE.filter(x=>x[0]!=='area'&&M.some(m=>pf(m)[x[0]]));
