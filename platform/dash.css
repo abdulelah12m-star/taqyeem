@@ -1047,3 +1047,4 @@ div.g4al{cursor:pointer}button.g4o{border:0;padding:0;font:inherit;cursor:pointe
 @media(max-width:699px){.brd h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:360px){.top{gap:5px}header .top>.logo{width:64px}.pmk .mk{height:28px;width:28px}}
 @media print{.brd .mk{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:350px){.g4xt{font-size:11px;right:10px}}
