@@ -224,7 +224,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=27">
+<link rel="stylesheet" href="dash.css?v=28">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1514,7 +1514,7 @@ function g4HTML(x,V,o){const{W,CQ,mx,C,up,q,lock,h,ds1,open,live,rdy,nReg}=o,M=D
  const pill=(kk,n,t,L)=>`<button type="button" class="g4c g4p ${rc(kk)}" ${bk(kk)} style="--n:${n}">${im(kk)}<span class="g4pt">${t}</span>${L.map(([a,b])=>`<span class="g4pv"><small>${a}</small><b>${b}</b></span>`).join('')}<span class="g4o">${OXI}</span></button>`;
  return `<div class="hv bd g4 ${go}" style="--el:${-el|0}ms">
  <div class="g4m${km.on?' kmon':''}${km.on&&km.r?' kmz':''}${km.on&&km.k?' kmq':''}"><div class="g4st" aria-hidden="true"><img class="g4po" src="img/${isDark()?'site_n':'site_d'}.webp?v=2" alt="" draggable="false"></div>
- <div class="g4t"><h2>حالة<br>المساجد</h2><p class="${rdy?'gsy':''}">${rdy?say('home'):`${M.length} مسجدًا وجامعًا في ${nReg} مناطق`}</p></div>
+ <div class="g4t"><h2>حالة<br>المساجد</h2><p>${M.length} مسجدًا وجامعًا في ${nReg} مناطق</p></div>
  <div class="g4k"><i class="g4kb" aria-hidden="true"></i><svg class="g4kl" aria-hidden="true"><path/></svg>
   <div class="g4s"><span style="--n:0"><small>المساجد</small><b>${M.length}</b></span><span style="--n:1"><small>عليها أعمال</small><b class="wk">${M.filter(m=>m.w).length}</b></span><span style="--n:2"><small>محاور حرجة</small><b class="cr">${h.crit}</b></span><span class="bdx" style="--n:3"><small class="bxn">مؤشر كل مسجد</small><b class="bxv">${W.length} مقيَّمًا</b><span class="bxb">${W.map((m,i)=>`<a href="#mosque-${m.k}" tabindex="-1" data-n="${esc(m.name)}" data-v="${Math.round(mIdx(m))}%" aria-label="${esc(m.name)} ${Math.round(mIdx(m))}%"><i style="--h:${mIdx(m)}%;--i:${i};background:${LV[wvL(mIdx(m))]}"></i></a>`).join('')}</span></span></div>
   <div class="g4n"><button type="button" class="g4c g4g hr-m" ${bk('hero')} style="--n:2"><span class="g4h"><span>مؤشر الحالة</span><em class="lvb ${h.p==null?'sna':SC[wvL(h.p)][1]}">${h.badge}</em></span><span class="g4a"><svg viewBox="0 0 200 108" aria-hidden="true"><path class="t" d="M190 102A90 90 0 0 0 10 102"/><path class="v" pathLength="100" style="--v:${p};stroke:${h.p==null?'var(--mut)':LV[wvL(h.p)]}" d="M190 102A90 90 0 0 0 10 102"/><path class="s" d="M176 102A76 76 0 0 0 24 102"/></svg><b>${h.p==null?'—':p+'%'}</b></span></button>
@@ -1535,7 +1535,7 @@ let g4G=null;const g4RO=new ResizeObserver(()=>g4Fit());g4RO.observe(document.bo
 function g4Clip(){const c=$('#h3');if(!c)return;const m=ov.st==='d'&&!ov.big&&g4G&&$('.g4m');if(!m||!m.offsetWidth){c.style.clipPath='';return}const r=m.getBoundingClientRect(),o=c.getBoundingClientRect();c.style.clipPath=`path("${g4Path(g4G,r.left-o.left,r.top-o.top)}")`}
 // رأس الصفحات الداخلية بشكل اللوح نفسه، وزره يعيد إلى الرئيسية
 const IHI={cards:'h_plc_s',projects:'h_grand_s',tree:'h_coins_s',grants:'h_coins_s',repairs:'helmet',partners:'doc',staff:'badge',payroll:'coins',visits:'clip',registry:'register',mreq:'helmet',opreq:'helmet',opcontracts:'opc',mcontracts:'mtc',activities:'cal',calendar:'cal',initiatives:'h_recs_s',builds:'h_grand_s',axes:'bars',heat:'bars',schedule:'h_grand_s',period:'bars',report:'h_recs_s',settings:'h_recs_s',deeds:'doc'};
-let ihP="";function ihWrap(){const h=route(),t=$('#app>h2');if(h==='home'||h==='map'||!t||$('#app>.ih'))return;const l=t.nextElementSibling?.matches('.lead')?t.nextElementSibling:null,e=document.createElement('div');e.className='ih sc';e.innerHTML=`<a class="g4o" href="#home" aria-label="الرئيسية"><svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a><img src="img/${IHI[h]||IHI[h.split('-')[0]]||(h.startsWith('partner')?'doc':'h_grand_s')}.webp" alt="" draggable="false"><div></div>`;t.before(e);const d=e.lastChild;const sy=say(h);d.append(t);if(sy){e.classList.add('sy');const q=document.createElement('p');q.className='ihs';q.innerHTML=sy;d.append(q)}if(l)d.append(l);const cr=$('#app>.crumb');if(cr)d.prepend(cr);if(ihP!==h)e.classList.add("new");ihP=h;sculpt()}
+let ihP="";function ihWrap(){const h=route(),t=$('#app>h2');if(h==='home'||h==='map'||!t||$('#app>.ih'))return;const l=t.nextElementSibling?.matches('.lead')?t.nextElementSibling:null,e=document.createElement('div');e.className='ih sc';e.innerHTML=`<a class="g4o" href="#home" aria-label="الرئيسية"><svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a><img src="img/${IHI[h]||IHI[h.split('-')[0]]||(h.startsWith('partner')?'doc':'h_grand_s')}.webp" alt="" draggable="false"><div></div>`;t.before(e);const d=e.lastChild;d.append(t);if(l)d.append(l);const cr=$('#app>.crumb');if(cr)d.prepend(cr);if(ihP!==h)e.classList.add("new");ihP=h;sculpt()}
 function g4Fit(){let b=$('#g4b');const m=$('.g4m'),on=ov.st==='d'&&!ov.big&&route()==='home'&&m?.offsetWidth;if(!on){b?.classList.remove('on');g4Clip();return}
  if(!b){b=document.createElement('div');b.id='g4b';b.setAttribute('aria-hidden','true');b.innerHTML='<i></i>';document.body.prepend(b)}
  const s=$('.dash>.srch'),W=m.offsetWidth,H=m.offsetHeight,ph=HVM.matches,k=m.querySelector('.g4k'),x=m.querySelector('.g4x'),kt=k.offsetTop,sw=ph?W*.58:Math.min(300,W*.42),dn=ph?54:62,side=getComputedStyle(x).position==='absolute',d=$('.dash').getBoundingClientRect(),r=m.getBoundingClientRect();
@@ -2382,27 +2382,6 @@ async function agDo(a,d){if(a==='later'||a==='acts'){ag.m=a==='later'?'l':'';agS
 addEventListener('click',e=>{const b=e.target.closest?.('[data-ag]');if(b){e.preventDefault();e.stopPropagation();if(!ag.busy)agDo(b.dataset.ag);return}
  if(e.target.dataset?.agd){e.stopPropagation();try{e.target.showPicker()}catch{}}},true);
 addEventListener('change',e=>{if(e.target.dataset?.agd&&e.target.value)agDo('date',e.target.value)});
-
-// ---------- 2 جملة تلخص حال كل صفحة ----------
-function say(h){if(!pjReady()||LERR)return '';const T=pNow(),n0=(a,x)=>a.filter(x).length;
- if(h==='home'){const L=ALN||[],u=L.filter(s=>/adt l/.test(s)).length,f=L.length-u;return u?`${nW(u,'أمر واحد يحتاجك','أمران يحتاجانك','أمور تحتاجك','أمرًا يحتاجك')} الآن`:f?`لا شيء عاجل، و${nW(f,'أمر واحد','أمران','أمور','أمرًا')} للمتابعة`:'كل شيء في موعده'}
- if(h==='projects'){if(pj.it&&pj.it!=='fix')return '';const P=pjList().filter(p=>!pj.g||p.g===pj.g),c=s=>n0(P,p=>p.st===s),L=c('late'),D=c('due'),r=c('run'),nx=P.filter(p=>p.st==='next').sort((a,b)=>a.ps-b.ps),A=[];
-  if(L)A.push(nW(L,'مشروع واحد متأخر','مشروعان متأخران','مشاريع متأخرة','مشروعًا متأخرًا'));if(D)A.push(nW(D,'مشروع حان موعده','مشروعان حان موعدهما','مشاريع حان موعدها','مشروعًا حان موعدها'));
-  if(A.length)return A.join('، و')+(P.some(p=>['run','next'].includes(p.st))?'، والباقي في موعده':'');
-  if(r)return nW(r,'مشروع واحد جارٍ','مشروعان جاريان','مشاريع جارية','مشروعًا جاريًا')+' بلا تأخير';
-  if(nx.length)return `لا تأخير. أول ${nPj(nx.filter(p=>+p.ps===+nx[0].ps).length).replace('مشروعان','مشروعين')} ${dd(nx[0].ps,T)?'بعد '+nDay(dd(nx[0].ps,T)):'اليوم'}`;return ''}
- if(h==='calendar'){const D=calDays(calEv(),dK(T),'9999');if(!D.length)return 'لا مواعيد قادمة';const[k,a]=D[0],w=nW(a.length,'موعد واحد','موعدان','مواعيد','موعدًا');return k===dK(T)?`اليوم ${w}`:`لا مواعيد اليوم. أقربها ${inD(k)}: ${w}`}
- if(h==='cards'||h==='map'){const f=D.mosques.filter(m=>cpOf(m).miss.length===0&&cpOf(m).lock===0).length,g=D.mosques.length-f;return f?`${nW(f,'مسجد واحد اكتملت بياناته','مسجدان اكتملت بياناتهما','مساجد اكتملت بياناتها','مسجدًا اكتملت بياناتها')} من ${D.mosques.length}`:`${nW(g,'مسجد واحد','مسجدان','مساجد','مسجدًا')} تنقصها بيانات`}
- if(h==='mreq'||h==='opreq'){const L=recOf(h).filter(rqO),l=n0(L,r=>r.due&&pD(r.due)<T);return !L.length?'لا طلبات مفتوحة':nW(L.length,'طلب واحد مفتوح','طلبان مفتوحان','طلبات مفتوحة','طلبًا مفتوحًا')+(l?`، ${l===1?'واحد منها متأخر':l===2?'اثنان منها متأخران':l===L.length?'كلها متأخرة':l+' منها متأخرة'}`:'، ولا شيء متأخر')}
- if(['mcontracts','opcontracts','actcontracts'].includes(h)){const L=recOf(h).filter(r=>r.status==='ساري'),x=L.filter(r=>pD(r.end)).sort((a,b)=>a.end.localeCompare(b.end))[0];if(!L.length)return 'لا عقود سارية';const d=x&&dd(pD(x.end),T);return nW(L.length,'عقد واحد سارٍ','عقدان ساريان','عقود سارية','عقدًا ساريًا')+(x?d<0?`، ${L.length>1?'وأحدها':'وقد'} انتهى قبل ${nDay(-d)}`:`، ${L.length>1?'أقربها ':''}ينتهي ${d?'بعد '+nDay(d):'اليوم'}`:'')}
- if(h==='visits'){const v=new Set(R.visits.filter(v=>v.date&&v.date<=dK(T)).map(v=>v.m)).size,o=n0(R.visits,v=>v.status==='مفتوحة');return (v?`زُرنا ${nW(v,'مسجدًا واحدًا','مسجدين','مساجد','مسجدًا')} من ${D.mosques.length}`:'لم تُسجّل زيارة بعد')+(o?`، و${nW(o,'زيارة واحدة ملاحظاتها','زيارتان ملاحظاتهما','زيارات ملاحظاتها','زيارة ملاحظاتها')} مفتوحة`:'')}
- if(h==='partners'){const e=n0(R.partners,p=>{const r=pEff(p),d=pD(r.end);return d&&dd(d,T)>=0&&dd(d,T)<=60&&['متعاقد','ساري',''].includes(r.status||'')});return `${nW(R.partners.length,'شريك واحد','شريكان','شركاء','شريكًا')}، ${e?nW(e,'وعقد واحد ينتهي','وعقدان ينتهيان','عقود تنتهي','عقدًا ينتهي').replace(/^(\d)/,'و$1')+' خلال 60 يومًا':'ولا عقد ينتهي خلال 60 يومًا'}`}
- if(h==='axes'||h==='heat'){const M=aM(),A=D.axes.map((a,i)=>[a,n0(M,m=>typeof m.scores[i]==='number'&&m.scores[i]<=2)]).sort((a,b)=>b[1]-a[1])[0];return A?.[1]?`أكثر ما يحتاج معالجة: ${esc(A[0])}، في ${A[1]} من ${M.length} مسجدًا`:''}
- if(h==='repairs'){const W=planM().filter(m=>m.w),r=n0(W,isRb);return `${nW(W.length,'مسجد واحد','مسجدان','مساجد','مسجدًا')} عليها أعمال في 2027م، منها ${r} هدم وإعادة بناء`}
- if(h==='grants'){if(lk()||spMis().length)return '';const f=spFc();return f?f.df<0?'الصرف أبطأ من المخطط':f.df>0?'الصرف أسرع من المخطط':'الصرف مطابق للمخطط':''}
- if(h==='registry'){const M=new Set(comps.filter(filled).map(c=>c.m)).size,A=planM().filter(m=>!payOnly(m)).length;return `حُصرت مكونات ${nW(M,'مسجد واحد','مسجدين','مساجد','مسجدًا')} من ${A}`}
- if(h==='activities'){const L=R.activities.filter(a=>a.status==='مخطط'&&pD(a.date)>=T).sort((a,b)=>a.date.localeCompare(b.date));return L.length?`${nW(L.length,'نشاط واحد قادم','نشاطان قادمان','أنشطة قادمة','نشاطًا قادمًا')}، ${L.length>1?'أقربها':'موعده'} ${inD(L[0].date)}`:'لا أنشطة قادمة'}
- return ''}
 
 // ---------- 3 لوحة تفاصيل التنبيه ----------
 const apo={k:'',from:null};

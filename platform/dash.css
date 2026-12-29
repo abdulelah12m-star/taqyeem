@@ -966,10 +966,6 @@ div.g4al{cursor:pointer}button.g4o{border:0;padding:0;font:inherit;cursor:pointe
 /* 1 إجراء واحد للمجموعة */
 .agb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0 12px;min-height:64px}.agb small{font-size:13px;color:var(--mut)}.agw{padding:0!important;margin:0!important;border:0!important}
 .agb .aq:not(.b){width:auto;padding:0 16px}.agb .aq:not(.b) em{display:inline}
-/* 2 الجملة أعلى الصفحة */
-.ih.sy h2{font-size:15px;font-weight:600;line-height:1.5;color:light-dark(#3f524b,#b4c4bd)}.ihs{margin:0;font-size:28px;font-weight:700;line-height:1.35;text-wrap:balance;max-width:26em}.ih.sy .lead{font-size:13px}
-.g4t p.gsy{display:block!important;font-weight:600;color:var(--ink);max-width:150px}
-@media(max-width:699px){.ihs{font-size:18px;line-height:1.45}.ih.sy h2{font-size:13px}.g4t p.gsy{max-width:104px}}
 /* 3 لوحة التفاصيل */
 #alp{margin:0;inset:12px auto 12px 12px;width:440px;max-width:calc(100vw - 24px);height:auto;max-height:none;border-radius:28px;overflow:hidden;background:var(--card);box-shadow:0 24px 80px #0b161340}
 #alp[open]{display:flex;flex-direction:column;animation:apin .42s cubic-bezier(.22,1,.36,1)}@keyframes apin{from{transform:translateX(-60px);opacity:0}}#alp::backdrop{background:#0b161333}
@@ -1012,7 +1008,7 @@ div.g4al{cursor:pointer}button.g4o{border:0;padding:0;font:inherit;cursor:pointe
 @media(max-width:699px){.mwx{margin-inline:-16px;border-radius:0}.mwp{inset:auto 8px 8px 8px;width:auto;height:46%;border-radius:24px;padding:12px;gap:8px}.mwv{top:8px;inset-inline:8px;justify-content:center}.mwv button{flex:1;padding:0 6px}.mwx .mapw .zm{bottom:auto;top:64px}.mwo dl>div{padding:6px 0}}
 @media print{.mwx,#alp{display:none}}
 .mwb svg,.apn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mwo .chip.cls{display:inline-block;width:auto}
-@media(max-width:699px){.g4t p.gsy{max-width:80px}.mwp{height:50%}.mwc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 4px}.mwc button{flex:none}}
+@media(max-width:699px){.mwp{height:50%}.mwc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 4px}.mwc button{flex:none}}
 .cpp{margin-top:16px}.spf small{flex-basis:100%;font-size:13px}#alp .alk{border:0;border-top:1px solid var(--line)}
 .aq.ld{opacity:1!important}.aq.ld .di{border-radius:50%;border:2px solid currentColor;border-inline-start-color:transparent;animation:spn .8s linear infinite}.aq.ld .di *{display:none}
 /* خارطة المملكة المجسمة في لوح الرئيسية */
