@@ -1049,3 +1049,20 @@ div.g4al{cursor:pointer}button.g4o{border:0;padding:0;font:inherit;cursor:pointe
 @media print{.brd .mk{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:350px){.g4xt{font-size:11px;right:10px}}
 @media(min-width:1100px){.top .brd small{font-size:11.5px;font-weight:500;white-space:nowrap}}
+/* ---------- أفكار المقطع العاشر ---------- */
+g-p{word-spacing:14px}g-i{display:inline-block;max-width:100%}
+.alh g-i,.ali g-i,.pjt g-i,.pjx .pjs g-i,.cla g-i{display:inline}
+.fxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:12px 16px;margin:0}.fxs>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-width:0}.fxs dt{font-size:13px;color:var(--mut);line-height:1.45}.fxs dd{margin:0;font-size:18px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.prog .st:has(.fxs){margin-top:16px}.clsg .fxs{margin:8px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.plist{padding-inline-start:0;list-style:none}.plist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;counter-increment:pl;padding-inline-start:36px}.plist li::before{content:counter(pl) ".";position:absolute;inset-inline-start:4px;top:9px;color:var(--mut);font-variant-numeric:tabular-nums}.plist li>a{flex:0 0 100%}.plist .chip{margin:0}
+@media(min-width:700px){.plist li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 160px}.plist li>.note{grid-column:2}.plist li>.chip{grid-column:3;justify-self:start}}
+/* النماذج: 6 بين الحقل وعنوانه، و16 بين الحقول، و32 بين المجموعات */
+.fgr+.fgr{margin-top:32px}.fgr h4{margin:0 0 12px;font-size:18px;font-weight:600;color:var(--ink)}.fgr .fg,#rfields>.fg{gap:16px}.fgr .kv{gap:16px}.fg label,.kv label{gap:6px}.fgr:not(:has(label,.rlab)){display:none}
+#rfrm>.acts,#frm>.acts,#pf>.acts{margin-top:32px}
+/* النصوص المضغوطة */
+.cps{margin:0;display:grid;gap:4px}.cps>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px}.cps dt{color:var(--mut);font-size:13px}.cps dd{margin:0}.cpt .note{line-height:1.5}
+@media(min-width:601px){.cpt{table-layout:fixed}.cpt th:nth-child(1){width:25%}.cpt th:nth-child(2){width:19%}.cpt th:nth-child(3){width:58px}.cpt th:nth-child(5){width:104px}.cpt th:nth-child(6){width:112px}.cpt td{padding-block:12px}}
+.fan.open em,.fan:hover em{max-height:76px!important}
+@media(max-width:600px){.qs{grid-template-columns:repeat(2,minmax(0,1fr))}.trs em g-i,.prl em g-i{display:block}}
+@media(max-width:600px){.dcl li{flex-wrap:wrap}.dcl li>div{flex:1 1 180px}}
+@media(min-width:1100px){.pjr .pjt g-i{display:inline-block}.pjr .pjt small{white-space:normal;display:block;line-height:1.4}}
