@@ -616,7 +616,7 @@ function vRepairs(){
  const withC=new Set(comps.filter(filled).map(c=>c.m)).size,items=sum(comps,c=>+c.count||0);
  const costed=M.filter(m=>m.w).length,nRb=M.filter(m=>m.w&&isRb(m)).length,by=f=>Object.entries(M.filter(m=>m.w).reduce((o,m)=>(o[m[f]]=(o[m[f]]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]),cb=L=>`<div class="bars nb">${L.map(([l,n])=>`<div class="r">${esc(l)}<div class="t"><div class="b" style="width:${n/L[0][1]*100}%"></div></div><span class="n">${n}</span></div>`).join('')}</div>`;
  let last='',g='';M.forEach(m=>{if(m.region!==last){last=m.region;g+=`<tr class="rg"><td colspan="5">${esc(last)}</td></tr>`}g+=`<tr><td class="nm"><a href="#mosque-${m.k}">${esc(m.name)}</a></td><td colspan="4">${gbar(m)}</td></tr>`});
- return `<h2>خطة الإصلاحات 2027م</h2>${lkd()?lockBar('التكاليف التقديرية مخفية')||lkBtn():lkBtn()}
+ return `<h2>برنامج الإصلاحات</h2>${lkd()?lockBar('التكاليف التقديرية مخفية')||lkBtn():lkBtn()}
  <div class="hero">${lkd()?`<div class="big"><div><div class="note">أعمال خطة 2027م</div><div class="v">${costed} <span>مسجدًا</span></div></div>
  <div class="split"><div style="flex:${costed-nRb};background:var(--g)"></div><div style="flex:${nRb};background:var(--o)"></div></div>
  <div class="leg"><span><i style="background:var(--g)"></i>إصلاحات وتأهيل ${costed-nRb}</span><span><i style="background:var(--o)"></i>هدم وإعادة بناء ${nRb}</span></div></div>`:`<div class="big"><div><div class="note">إجمالي التكلفة التقديرية</div><div class="v">${ms(T)} <span>ريال</span></div></div>
