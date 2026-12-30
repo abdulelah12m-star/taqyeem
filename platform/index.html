@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=47">
+<link rel="stylesheet" href="dash.css?v=48">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -2782,7 +2782,17 @@ function recCards(v,list,groups){const c=cOf(v),S=SCH[c],cols=S.cols,hd=['title'
   return `<li class="ib-r ${o?'xro':''}" data-ibr="1"><header><h4>${val(r,hd)||'—'}</h4>${st}</header><dl>${mid.map(k=>`<div><dt>${esc(nm(k))}</dt><dd>${val(r,k)}</dd></div>`).join('')}${['contracts','requests'].includes(c)?`<div><dt>المسار</dt><dd>${lkHtml(r)}</dd></div>`:''}</dl>${c==='contracts'?mlDots(r):''}${num.length?`<div class="ib-rn">${num.map(k=>`<div><b>${val(r,k)}</b><span>${esc(nm(k))}</span></div>`).join('')}</div>`:''}<footer>${bar8(v,r)}</footer>${o?xrRow(v,c,r,cols).replace(/^<tr[^>]*><td[^>]*>/,'').replace(/<\/td><\/tr>$/,''):''}</li>`};
  return (groups||[['',list]]).map(([g,rows])=>(g?`<h4 class="ib-rg">${g}</h4>`:'')+`<ul class="ib-rs">${rows.map(card).join('')}</ul>`).join('')}
 $('#app').addEventListener('click',e=>{const c=e.target.closest('[data-ibr]');if(!c||e.target.closest('a,button,select,input,label,.ms,.xrd')||String(getSelection()))return;c.querySelector('[data-xr]').click()});
-function mTable(M){return `<div class="rcw ib-tw"><table class="t ib-tb ib-mt"><thead><tr>${['المسجد','المدينة','التصنيف','مسار العمل','مؤشر الحالة','محاور حرجة','التكلفة (ريال)','آخر زيارة'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${M.map(m=>{const i=mIdx(m),p=payOnly(m),cr=m.scores.filter(s=>s===1).length,l=lastV(m.k);return `<tr data-mgo="${m.k}"><td><a href="#mosque-${m.k}">${esc(m.name)}</a>${m.code?`<small class="code">${esc(m.code)}</small>`:''}</td><td>${esc(m.city||m.region)}</td><td>${clsT(m.cls)}</td><td>${p?'—':esc(m.group)}</td><td>${i==null?'—':`<span class="ib-ix"><i style="background:${LV[ibL(100-i)]}"></i>${Math.round(i)}%</span>`}</td><td class="num">${i==null?'—':cr}</td><td class="num">${m.w?ms(m.cost):'—'}</td><td data-rec>${l?fD(pD(l)):'—'}</td></tr>`}).join('')}</tbody></table></div>`}
+// مبلغ المسجد من برنامج المنح في السنة: رواتب كادره ×12 وبقية مستحقاتهم، ونصيبه من عقود المنح ومبادراتها، وأنشطته وطلباته التشغيلية المصروفة خارج العقود. من السجلات نفسها، فيتغير معها
+function gnM(){const G={},add=(k,t,v)=>{if(BY[k]&&v)(G[k]??={hr:0,con:0,act:0})[t]+=v},each=(r,t,v)=>{const L=(Array.isArray(r.ms)?r.ms:[]).filter(k=>BY[k]);for(const k of L)add(k,t,v/L.length)},S={};
+ for(const s of R.staff){S[s.id]=s;if(onDuty(s))add(s.m,'hr',(+s.salary||0)*12)}
+ for(const d of R.dues){const s=S[d.sid];if(d.type!=='راتب شهري'||s&&!onDuty(s))add(d.m||s?.m,'hr',dueAmt(d))}
+ for(const c of R.contracts)if(trkOf('contracts',c)!=='mt')each(c,'con',ctVal(c));
+ for(const x of R.initiatives)each(x,'con',iniSp(x));
+ for(const a of R.activities)if(okR(a))add(a.m,'act',actSp(a));
+ for(const q of R.requests)if(trkOf('requests',q)!=='mt'&&q.status==='منجز')add(q.m,'act',rqC(q));
+ return G}
+const gnV=g=>g?Math.round(g.hr+g.con+g.act):0,gnT=g=>lk()||!gnV(g)?'':[['الرواتب والمستحقات',g.hr],['العقود والمبادرات',g.con],['الأنشطة والطلبات',g.act]].filter(x=>Math.round(x[1])).map(x=>`${x[0]}: ${fmt(Math.round(x[1]))}`).join('، ');
+function mTable(M){const G=gnM();return `<div class="rcw ib-tw"><table class="t ib-tb ib-mt"><thead><tr>${['المسجد','المدينة','التصنيف','مسار العمل','مؤشر الحالة','محاور حرجة','برنامج المنح <small>ريال</small>','برنامج الإصلاحات <small>ريال</small>','آخر زيارة'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${M.map(m=>{const i=mIdx(m),p=payOnly(m),cr=m.scores.filter(s=>s===1).length,l=lastV(m.k);return `<tr data-mgo="${m.k}"><td><a href="#mosque-${m.k}">${esc(m.name)}</a>${m.code?`<small class="code">${esc(m.code)}</small>`:''}</td><td>${esc(m.city||m.region)}</td><td>${clsT(m.cls)}</td><td>${p?'—':esc(m.group)}</td><td>${i==null?'—':`<span class="ib-ix"><i style="background:${LV[ibL(100-i)]}"></i>${Math.round(i)}%</span>`}</td><td class="num">${i==null?'—':cr}</td><td class="num" title="${gnT(G[m.k])}">${lk()?ms(0):gnV(G[m.k])?ms(gnV(G[m.k])):'—'}</td><td class="num">${m.w?ms(m.cost):'—'}</td><td data-rec>${l?fD(pD(l)):'—'}</td></tr>`}).join('')}</tbody></table></div>`}
 $('#app').addEventListener('click',e=>{const t=e.target.closest('[data-mgo]');if(t&&!e.target.closest('a,button,.ms')&&!String(getSelection()))location.hash='mosque-'+t.dataset.mgo});
 
 // ---------- اختيار سريع لعدة مساجد ----------
