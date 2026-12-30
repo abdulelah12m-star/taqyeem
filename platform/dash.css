@@ -1217,3 +1217,4 @@ dialog[open] .opl button{animation:opi .34s cubic-bezier(.22,1,.36,1) both}.opl 
 .site:not(.xo) .xw{transition:opacity .3s .75s,transform .8s cubic-bezier(.22,1,.36,1)}.site:not(.xo) .tilt:has(.xw)>img{transition:opacity .3s .6s}
 .xrl i{transition:height .4s cubic-bezier(.22,1,.36,1),background .3s}.xrl{animation:opi .4s .5s both}}
 .rlab:has(>.rg){overflow-x:auto}
+.ib-mt th{vertical-align:bottom}.ib-mt th small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
