@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=45">
+<link rel="stylesheet" href="dash.css?v=46">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -2828,8 +2828,8 @@ const QA8=[['visits','زيارة',di('clipboard-check')],['task','مهمة','<sv
 const qaM=()=>{const h=route();return h.startsWith('mosque-')?h.slice(7):''};
 // القائمة: الزر نفسه يدور من + إلى ×، والصفحة تتضبب، والبطاقات تنزل من تحته واحدة بعد الأخرى. الإغلاق بالعكس
 let qmT=0;
-function qaMenu(){const M=$('#qam'),B=$('#qab'),m=BY[qaM()],b=B.getBoundingClientRect(),w=Math.min(innerWidth-32,innerWidth<700?460:580),R=innerWidth<700?(innerWidth-w)/2:Math.max(16,Math.min(innerWidth-b.right,innerWidth-w-16));
- clearTimeout(qmT);M.innerHTML=`<div class="qbg"></div><button type="button" class="qx8 ${b.width>60?'w':''}" data-q8="x" aria-label="إغلاق" style="left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px"><svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${b.width>60?'<span>إغلاق</span>':''}</button><div class="qg8" style="right:${R}px;top:${b.bottom+14}px;width:${w}px">${QA8.map(([k,l,i],n)=>`<button type="button" data-q8="${k}" style="--i:${n};--j:${3-n}">${i}<b>${l}</b></button>`).join('')}${m?`<p style="--i:4;--j:0">الإضافة إلى ${esc(m.name)}</p>`:''}</div>`;
+function qaMenu(){const M=$('#qam'),B=$('#qab'),m=BY[qaM()],b0=B.getBoundingClientRect(),bi=B.querySelector('.di').getBoundingClientRect(),b=b0.width>60?{left:bi.left-4,right:bi.right+4,top:bi.top-4,bottom:bi.bottom+4,width:36,height:36}:b0,w=Math.min(innerWidth-32,innerWidth<700?460:580),R=innerWidth<700?(innerWidth-w)/2:Math.max(16,Math.min(innerWidth-b.right,innerWidth-w-16));
+ clearTimeout(qmT);M.innerHTML=`<div class="qbg"></div><button type="button" class="qx8" data-q8="x" aria-label="إغلاق" style="left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px"><svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="qg8" style="right:${R}px;top:${b.bottom+14}px;width:${w}px">${QA8.map(([k,l,i],n)=>`<button type="button" data-q8="${k}" style="--i:${n};--j:${3-n}">${i}<b>${l}</b></button>`).join('')}${m?`<p style="--i:4;--j:0">الإضافة إلى ${esc(m.name)}</p>`:''}</div>`;
  M.className='';M.showModal();h3Run();M.focus({preventScroll:true});B.style.visibility='hidden';M.offsetWidth;M.classList.add('on')}
 function qaOff(){const M=$('#qam');if(!M.open||M.classList.contains('off'))return Promise.resolve();M.classList.remove('on');M.classList.add('off');return new Promise(f=>{qmT=setTimeout(()=>{M.close();f()},RM?0:440)})}
 $('#qam').addEventListener('close',()=>{$('#qab').style.visibility='';$('#qam').className='';$('#qam').innerHTML='';h3Run()});
