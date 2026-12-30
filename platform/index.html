@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=39">
+<link rel="stylesheet" href="dash.css?v=40">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -247,7 +247,6 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
  <div class="acts"><button class="btn" id="f_save" value="save">حفظ</button><button class="btn gh" value="cancel" formnovalidate>إلغاء</button></div>
 </form></dialog>
 <dialog id="rdlg"><form id="rfrm" method="dialog"><h3 id="rdlgT"></h3><div id="rfields"></div><div class="acts"><button class="btn" id="rsave" value="save">حفظ</button><button class="btn gh" value="cancel" formnovalidate>إغلاق</button></div></form></dialog>
-<dialog id="tbdlg" aria-label="تخصيص المراحل"></dialog>
 <dialog id="mqd" aria-labelledby="mqt"></dialog>
 <dialog id="aldlg" aria-labelledby="alT"><div class="ald"><div class="ch3"><h3 id="alT"></h3><button type="button" class="btn gh" data-alx="1">إغلاق</button></div><div class="alb"></div></div></dialog>
 <dialog id="alp" aria-labelledby="apT"></dialog>
@@ -338,7 +337,7 @@ async function amtTap(){const b=$('#amt');if(!staffLocked){hideAmt();return}if(b
 const AMI={lock:$('#amt svg').innerHTML,eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',off:'<path d="M10.7 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="m3 3 18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'};
 function amtBtn(){const b=$('#amt');b.hidden=mode!=='sheets';if(b.hidden)return;const s=!staffLocked?'off':HPIN?'eye':'lock';if(b.dataset.s===s)return;b.dataset.s=s;b.firstElementChild.innerHTML=AMI[s];const t=s==='off'?'إخفاء المبالغ':'إظهار المبالغ';b.querySelector('span').textContent=t;b.setAttribute('aria-label',s==='lock'?t+' بالرمز':t)}
 async function unlockStaff(){const v=await askPin('أدخل الرمز لعرض المبالغ المالية وبيانات الكادر والرواتب.');if(!v)return;try{await loadPriv();sync();render()}catch(x){fail(x)}}
-function busy(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||$('#dlg').open||$('#pinDlg').open||$('#rdlg').open||$('#aldlg').open||$('#alp').open}
+function busy(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||$('#dlg').open||$('#pinDlg').open||$('#rdlg').open||$('#aldlg').open||$('#alp').open||$('#tkd')?.open||$('#kbmn')?.matches(':popover-open')||!!kbDg}
 const LK=c=>c==='components'?'mosque-platform-components-v1':'mosque-platform-'+c+'-v1';
 const lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -763,10 +762,10 @@ const optsWith=(opts,vals)=>[...new Set([...opts,...vals.filter(Boolean)])];
 const PFQ0=['مستمر','يومي','أسبوعي','شهري','كل ربع','مرتان سنويًا','مرة سنويًا','في رمضان','في العيدين','حسب الحاجة'];
 // لوحة المهام: المراحل الأربع الافتراضية، والمخصصة سجل واحد (tb-cols) في المجموعة نفسها. المهمة تحفظ معرّف المرحلة، فإعادة التسمية لا تغيّر المهام
 const TBD=[['q','قائمة الانتظار'],['do','قيد التنفيذ'],['rv','قيد المراجعة'],['ok','مكتمل']];
-const TB_SCH={t:'لوحة المهام',one:'مهمة',lead:'أنشئ مهمة، ثم اسحبها أو اختر مرحلتها من القائمة الموجودة عليها.',
-  f:[['title','المهمة','text',1],['stg','المرحلة','tbs',1],['owner','المسؤول','text'],['due','تاريخ الاستحقاق','date'],['pr','الأولوية','sel',0,['عاجل','عالٍ','متوسط','منخفض']],['prog','نسبة الإنجاز %','number'],['m','المسجد (اختياري)','mosque'],['note','ملاحظات','area']],
-  cols:['title','stg','owner','due','pr','prog','m','note'],st:'stg',sort:'at'};
-const TB_FGR=[['','title stg owner due pr prog m note']];
+const TB_SCH={t:'لوحة المهام',one:'مهمة',lead:'',
+  f:[['title','المهمة','text',1],['stg','القائمة','tbs'],['fin','منجزة','fin'],['lb','التسميات','lb'],['owner','المسؤول','text'],['due','الموعد','date'],['m','المسجد','mosque'],['note','الوصف','area'],['chk','قائمة التحقق','chk'],['cm','التعليقات','cm']],
+  cols:['title','stg','owner','due','m','note'],st:'stg',sort:'at'};
+const TB_FGR=[['','title']];
 const SCH={
  tasks:TB_SCH,
  visits:{t:'سجل الزيارات',one:'زيارة',icon:'الزيارات',lead:'كل زيارة ميدانية أو تقييم لمسجد مع ملاحظاتها والإجراءات وحالة إغلاقها.',
@@ -834,7 +833,7 @@ const QM={},NOM='-';
 const quickM=r=>`<select data-qm="${esc(r.id)}" aria-label="مسجد ${esc(r.name)}" ${QM[r.id]?'disabled':''}><option value="">اختر المسجد</option>${D.mosques.map(x=>`<option value="${x.k}" ${x.k===QM[r.id]?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
 const FL=(c,k)=>SCH[c].f.find(x=>x[0]===k);
 const inM=(r,k)=>r.m===k||(Array.isArray(r.ms)&&r.ms.includes(k));
-const recOf=(v,k)=>{const c=cOf(v),tk=VW[v]?.trk;const as=VW[v]?.asp,tp=VW[v]?.pg;return R[c].filter(r=>(c!=='tasks'||!r.cols)&&(!tk||trkOf(c,r)===tk)&&(!as||aspOf(r)===as)&&(!tp||pgOf(r)?.id===tp)&&(!VW[v]?.pgc||pgCt(r)?.id===VW[v].pgc)&&(c!=='dues'||(v==='payroll'?!HRX.includes(r.type):!VW[v]?.types||VW[v].types.includes(r.type)))&&(!k||inM(r,k))).sort((a,b)=>SCH[c].sort==='m'?(a.m||'').localeCompare(b.m||'')||(a.role||'').localeCompare(b.role||'','ar'):String(b[SCH[c].sort]||'').localeCompare(String(a[SCH[c].sort]||'')))};
+const recOf=(v,k)=>{const c=cOf(v),tk=VW[v]?.trk;const as=VW[v]?.asp,tp=VW[v]?.pg;return R[c].filter(r=>(c!=='tasks'||!r.cols&&!r.arc)&&(!tk||trkOf(c,r)===tk)&&(!as||aspOf(r)===as)&&(!tp||pgOf(r)?.id===tp)&&(!VW[v]?.pgc||pgCt(r)?.id===VW[v].pgc)&&(c!=='dues'||(v==='payroll'?!HRX.includes(r.type):!VW[v]?.types||VW[v].types.includes(r.type)))&&(!k||inM(r,k))).sort((a,b)=>SCH[c].sort==='m'?(a.m||'').localeCompare(b.m||'')||(a.role||'').localeCompare(b.role||'','ar'):String(b[SCH[c].sort]||'').localeCompare(String(a[SCH[c].sort]||'')))};
 const reqNo=r=>r.no||'';
 // عقود الشريك: المصدر الوحيد لرقم العقد وقيمته ومدته متى رُبط عقد بالشريك
 const pCon=id=>R.contracts.filter(c=>c.pid===id&&c.status!=='ملغى');
@@ -941,13 +940,12 @@ function openRec(v,r,m){const c=cOf(v);
    :t==='partner'?`<select id="${id}"><option value="">جهة ليست في صفحة الشركاء</option>${R.partners.map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`
    :t==='sel'?`<select id="${id}" ${req?'required':''}><option value="">—</option>${optsWith(opts,[v]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`
    :t==='area'?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`
-   :t==='tbs'?`<select id="${id}" required>${tbOpts(r?tbSt(r):innerWidth<700&&tbS||tbCols()[0].i)}</select>`
    :t==='mls'?'<div id="rf_mls"></div>'
    :t==='rate'?rateGrid(v)
    :t==='axes'?`<div id="${id}">${evGrid(r?.m||m||listM(c)[0]?.k,v)}</div>`
    :`<input id="${id}" type="${t==='number'?'number':t==='tel'?'tel':t==='date'?'date':t==='month'?'month':t==='url'?'url':t==='email'?'email':'text'}" ${t==='url'?'placeholder="https://" dir="ltr"':t==='email'?'dir="ltr"':''} ${t==='number'?'min="0" inputmode="numeric"':''} value="${esc(v)}" ${req?'required':''}>`;
   return[k,t==='rate'||t==='axes'||t==='mls'||t==='mosques'?`<div class="w rlab">${esc(l)}${inp}</div>`:`<label class="${t==='area'||t==='mosques'?'w':''}">${esc(l)}${inp}</label>`]}));
- optPills();tbDel();if(c==='tasks')$('#rf_prog').max=100;$('#rdlg').showModal();$('#rdlg').scrollTop=0;if($('#rf_mls'))mlStart(r);lkInfo();mqSync();setTimeout(mqSync)}
+ optPills();$('#rdlg').showModal();$('#rdlg').scrollTop=0;if($('#rf_mls'))mlStart(r);lkInfo();mqSync();setTimeout(mqSync)}
 // القوائم القصيرة تظهر أزرارًا، والقائمة الأصلية تبقى مصدر القيمة
 const optSync=()=>document.querySelectorAll('#rfields .opl').forEach(g=>{const v=g.previousElementSibling.value,B=[...g.children];B.forEach(b=>{const on=b.dataset.o===v;b.setAttribute('aria-checked',on);b.tabIndex=on||(!v&&b===B[0])?0:-1})});
 function optPills(){for(const[k,l,t,req]of SV(rEdit.v).f){const e=$('#rf_'+k);if(!e)continue;
@@ -1005,92 +1003,140 @@ function rateGrid(v){v=v&&typeof v==='object'?v:{};return `<table class="t rg"><
 function readRate(){const o={};for(let i=1;i<=4;i++){const q={};for(const[k]of RQ){const v=$(`#rt_${i}_${k}`).value;if(v)q[k]=+v}if(Object.keys(q).length)o['q'+i]=q}return o}
 function lastRate(v){if(!v||typeof v!=='object')return null;for(let i=4;i>=1;i--){const q=v['q'+i];if(q){const a=RQ.map(([k])=>+q[k]).filter(x=>x>0);if(a.length)return{qi:i,avg:a.reduce((s,x)=>s+x,0)/a.length,q}}}return null}
 function rateTxt(v){if(!v||typeof v!=='object')return '';return QN.map((q,i)=>{const x=v['q'+(i+1)];return x?q+': '+RQ.map(([k,l])=>l+' '+(x[k]??'—')).join('، '):''}).filter(Boolean).join(' | ')}
-// ---------- لوحة المهام ----------
+// ---------- لوحة المهام: قوائم وبطاقات ----------
+// القوائم سجل واحد (tb-cols)، والتسميات سجل واحد (tb-lbl)، وترتيب المهمة رقم (ord) فلا يُحفظ عند النقل إلا سجلها
 const tbCols=()=>{const c=R.tasks.find(x=>x.id==='tb-cols')?.cols;return Array.isArray(c)&&c.length?c:TBD.map(([i,t])=>({i,t}))};
 const tbSt=r=>{const C=tbCols();return C.some(c=>c.i===r.stg)?r.stg:C[0].i},tbNm=i=>tbCols().find(c=>c.i===i)?.t||'';
-let tbS='',kbN='',kbQ='',kbT='',kbS=0;   // المرحلة الظاهرة على الجوال، آخر مهمة نُقلت، مرحلة الإضافة السريعة ونصها، موضع التمرير
-const tbOpts=v=>tbCols().map(c=>`<option value="${esc(c.i)}" ${c.i===v?'selected':''}>${esc(c.t)}</option>`).join('');
+const kbA=x=>Array.isArray(x)?x:[],LBD=[['r','عاجل'],['o','مهم'],['y','للمتابعة'],['g',''],['b',''],['v','']],LBN={r:'أحمر',o:'برتقالي',y:'أصفر',g:'أخضر',b:'أزرق',v:'بنفسجي'};
+const kbLb=()=>{const c=kbA(R.tasks.find(x=>x.id==='tb-lbl')?.cols);return LBD.map(([i,t])=>({i,t:c.find(x=>x.i===i)?.t??t}))},kbLt=r=>kbLb().filter(l=>kbA(r.lb).includes(l.i));
+const kbO=r=>+r.ord||Date.parse(r.at)||0,kbF=r=>r.fin===''||r.fin==null?tbSt(r)==='ok':!!+r.fin,kbL=r=>!kbF(r)&&!!r.due&&r.due<tdy(),kbWho=r=>String(r.owner||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+const kbLs=s=>recOf('board').filter(r=>tbSt(r)===s).sort((a,b)=>kbO(a)-kbO(b)),kbGet=id=>R.tasks.find(x=>x.id===id);
+let kbN='',kbQ='',kbT='',kbY='',kbRn='',kbNl=false,kbSx=0,kbDg=0;   // آخر مهمة نُقلت، الإضافة السريعة: قائمتها ونصها وموضعها، القائمة التي يُعدّل اسمها، إضافة قائمة، موضع التمرير، سحب جارٍ
 const kbI=(d,x='')=>`<svg class="kbi ${x}" viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`;
-// دائرة المرحلة تمتلئ بتقدمها، وآخر مرحلة علامة صح
-const kbG=s=>{const C=tbCols(),i=C.findIndex(c=>c.i===s),e=C.length-1;return kbI(i===e?'<circle cx="8" cy="8" r="7" fill="currentColor"/><path class="kbv" d="M5 8.3l2.1 2.1L11 6.2"/>':`<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>${i?`<circle cx="8" cy="8" r="1.9" fill="none" stroke="currentColor" stroke-width="3.8" stroke-dasharray="${(i/e*11.94).toFixed(2)} 12" transform="rotate(-90 8 8)"/>`:''}`,'kbg k'+(i===e?'e':Math.min(i,2)))};
-const kbP=v=>{const n={'منخفض':1,'متوسط':2,'عالٍ':3,'عاجل':4}[v];return n?`<span class="kbp ${n>3?'u':''}">${kbI([1,2,3,4].map(i=>`<rect x="${14.2-i*3.6}" y="${13-i*2.6}" width="2.4" height="${i*2.6}" rx="1" opacity="${i<=n?1:.22}"/>`).join(''))}${esc(v)}</span>`:''};
-const kbU=kbI('<circle cx="8" cy="5" r="2.6"/><path d="M2.8 13.6c.5-2.8 2.5-4.2 5.2-4.2s4.7 1.4 5.2 4.2"/>','l'),kbD=kbI('<rect x="2" y="3" width="12" height="11" rx="2.5"/><path d="M2 6.6h12M5.4 1.6v2.6M10.6 1.6v2.6"/>','l');
-const kbE=s=>tbCols().at(-1).i===s,kbL=r=>!kbE(tbSt(r))&&!!r.due&&r.due<tdy(),kbO=(a,b)=>(a.due||'9').localeCompare(b.due||'9')||(a.at||'').localeCompare(b.at||''),kbR=r=>!kbE(tbSt(r))&&r.prog!==''&&r.prog!=null?Math.max(0,Math.min(100,+r.prog||0)):null;
-const kbM=(r,s)=>`<label class="kbm" title="نقل إلى مرحلة أخرى">${kbG(s)}<select data-tbm="${esc(r.id)}" aria-label="مرحلة ${esc(r.title)}">${tbOpts(s)}</select></label>`;
-function tbCard(r,s){const g=kbR(r),w=[r.owner&&`<span>${kbU}${esc(r.owner)}</span>`,BY[r.m]&&`<span>${esc(BY[r.m].name)}</span>`].filter(Boolean).join(''),y=r.due&&Math.abs(dd(pD(r.due),pNow()))>180,f=(r.due?`<span class="${kbL(r)?'lt':''}">${kbD}${kbL(r)?'متأخرة، ':''}${fD(pD(r.due),y)}</span>`:'')+kbP(r.pr)+(g==null?'':`<span class="kbr"><i style="--p:${g}%"></i>${g}%</span>`);
- return `<li class="kbk ${r.id===kbN?'nw':''}" data-tbk="${esc(r.id)}"><div class="kbh"><button type="button" class="kbt" data-kbo="${esc(r.id)}">${esc(r.title)}</button>${kbM(r,s)}</div>${w?`<div class="kbw">${w}</div>`:''}${f?`<div class="kbf">${f}</div>`:''}</li>`}
-function vBoard(){const S=SCH.tasks,C=tbCols(),f=rflt.board||(rflt.board={m:'',s:'',q:''}),all=recOf('board'),L=all.filter(r=>(!f.m||r.m===f.m)&&(!f.q||hit([r.title,r.owner,r.note,BY[r.m]?.name].join(' '),f.q))),fl=f.m||f.q;
- if(!C.some(c=>c.i===tbS))tbS=C[0].i;
- const G=C.map(c=>L.filter(r=>tbSt(r)===c.i).sort(kbO)),wait=mode==='sheets'&&!pjReady(),lt=L.filter(kbL).length;
- setTimeout(kbAfter);
+const KI={d:kbI('<circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.2 1.5"/>'),n:kbI('<path d="M2.5 4h11M2.5 8h11M2.5 12h6.5"/>'),c:kbI('<path d="M2.5 3.5h11v7.6H7.4L4.6 13.6v-2.5H2.5z"/>'),k:kbI('<rect x="2.2" y="2.2" width="11.6" height="11.6" rx="3"/><path d="M5.2 8.2l2 2 3.7-4.2"/>'),m:kbI('<circle cx="3.2" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.8" cy="8" r="1.4"/>','f')};
+const kbAv=n=>{const w=n.split(/\s+/).map(x=>x.replace(/^ال/,'')[0]||'').slice(0,2).join('\u200c');let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%5;return `<span class="kbav a${h}" title="${esc(n)}">${esc(w)}</span>`};
+const kbTk=r=>`<button type="button" class="kbck" data-kbf="${esc(r.id)}" aria-pressed="${kbF(r)}" aria-label="${kbF(r)?'إلغاء إنجاز':'إنجاز'} ${esc(r.title)}"><i></i></button>`;
+function tbCard(r){const L=kbLt(r),k=kbA(r.chk),n=k.filter(x=>x.d).length,c=kbA(r.cm).length,W=kbWho(r),y=r.due&&Math.abs(dd(pD(r.due),pNow()))>180;
+ const b=(r.due?`<span class="kbdu ${kbF(r)?'ok':kbL(r)?'lt':''}">${KI.d}${kbL(r)?'<span class="sr">متأخرة</span>':''}${fD(pD(r.due),y)}</span>`:'')+(r.note?`<span title="لها وصف">${KI.n}</span>`:'')+(c?`<span title="التعليقات">${KI.c}${c}</span>`:'')+(k.length?`<span class="${n===k.length?'kbdu ok':''}" title="قائمة التحقق">${KI.k}${n}/${k.length}</span>`:'');
+ return `<li class="kbk ${kbF(r)?'fin':''} ${r.id===kbN?'nw':''}" data-tbk="${esc(r.id)}">${L.length?`<div class="kblb">${L.map(l=>`<span class="lb-${l.i}">${esc(l.t)||`<span class="sr">${LBN[l.i]}</span>`}</span>`).join('')}</div>`:''}<div class="kbh">${kbTk(r)}<button type="button" class="kbt" data-kbo="${esc(r.id)}">${esc(r.title)}</button></div>${BY[r.m]?`<div class="kbw">${esc(BY[r.m].name)}</div>`:''}${b||W.length?`<div class="kbf">${b}${W.length?`<span class="kbmt">${W.slice(0,3).map(kbAv).join('')}${W.length>3?`<span class="kbav">${W.length-3}+</span>`:''}</span>`:''}</div>`:''}</li>`}
+const kbQf=()=>`<form class="kbq" data-kbqf="1"><input id="kbq" value="${esc(kbT)}" maxlength="200" placeholder="عنوان المهمة" aria-label="عنوان المهمة الجديدة" autocomplete="off" enterkeyhint="done"><div><button class="btn">إضافة</button><button type="button" class="btn gh" data-kbx="1">إغلاق</button></div></form>`;
+function vBoard(){const S=SCH.tasks,C=tbCols(),f=rflt.board||(rflt.board={m:'',s:'',q:''}),all=recOf('board'),fit=r=>(!f.m||r.m===f.m)&&(!f.q||hit([r.title,r.owner,r.note,BY[r.m]?.name,...kbLt(r).map(l=>l.t)].join(' '),f.q)),L=all.filter(fit),fl=f.m||f.q;
+ const G=C.map(c=>kbLs(c.i).filter(fit)),wait=mode==='sheets'&&!pjReady(),lt=L.filter(kbL).length,ar=R.tasks.filter(r=>r.arc).length;setTimeout(kbAfter);
  return `<h2>${S.t}</h2><p class="lead">${wait?'جارٍ التحميل…':L.length?nW(L.length,'مهمة واحدة','مهمتان','مهام','مهمة')+(lt?`، ${lt===1?'واحدة متأخرة':lt===2?'اثنتان متأخرتان':lt+' متأخرة'}`:'، ولا شيء متأخر'):fl?'لا مهام تطابق التصفية':'أضف أول مهمة لتبدأ'}</p>
- <div class="tools"><button type="button" class="btn" data-radd="board|${esc(f.m)}">+ إضافة مهمة</button><select data-rf="board|m" aria-label="المسجد"><option value="">كل المساجد</option>${listM('tasks').map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
- <input type="search" id="tbq" data-rf="board|q" value="${esc(f.q)}" placeholder="بحث في المهام" aria-label="بحث في المهام">${more(`<button type="button" class="btn gh" data-tbc="1">تخصيص المراحل</button>${all.length?'<button type="button" class="btn gh" data-rcsv="board">تصدير Excel</button>':''}`)}</div>
- <div class="kbs" role="group" aria-label="المراحل">${C.map((c,i)=>`<button type="button" data-tbs="${esc(c.i)}" aria-pressed="${c.i===tbS}">${esc(c.t)}<b>${G[i].length}</b></button>`).join('')}</div>
- <div class="kbb" style="--n:${C.length}">${C.map((c,i)=>`<section class="kbc ${i===C.length-1?'e':''}" data-tbd="${esc(c.i)}" aria-label="${esc(c.t)}"><h3>${kbG(c.i)}${esc(c.t)}<i>${G[i].length}</i></h3><ul>${G[i].map(r=>tbCard(r,c.i)).join('')}</ul>${G[i].length||kbQ===c.i?'':`<p class="kbn">${wait?'جارٍ التحميل…':fl?'لا مهام تطابق التصفية':'لا مهام هنا'}</p>`}${kbQ===c.i?`<form class="kbq"><input id="kbq" value="${esc(kbT)}" maxlength="200" placeholder="عنوان المهمة" aria-label="عنوان المهمة الجديدة" autocomplete="off" enterkeyhint="done"><div><button class="btn">إضافة</button><button type="button" class="btn gh" data-kbx="1">إغلاق</button></div></form>`:`<button type="button" class="kba" data-kba="${esc(c.i)}">أضف مهمة</button>`}</section>`).join('')}</div>`}
-const kbTo=(s,b)=>{const B=$('.kbb'),c=B?.querySelector(`[data-tbd="${CSS.escape(s)}"]`);if(c&&B.scrollWidth>B.clientWidth+4&&(b||c.getBoundingClientRect().left<B.getBoundingClientRect().left||c.getBoundingClientRect().right>B.getBoundingClientRect().right))B.scrollTo({left:B.scrollLeft+c.getBoundingClientRect().right-B.getBoundingClientRect().right+16,behavior:b||'auto'})};
-const kbTab=()=>document.querySelectorAll('[data-tbs]').forEach(b=>{const o=b.dataset.tbs===tbS;if(o&&b.getAttribute('aria-pressed')!=='true'){const P=b.parentNode;P.scrollTo({left:P.scrollLeft+b.getBoundingClientRect().left+b.offsetWidth/2-P.getBoundingClientRect().left-P.clientWidth/2,behavior:'smooth'})}b.setAttribute('aria-pressed',o)});
-function kbAfter(){const B=$('.kbb');if(!B||B.dataset.on)return;B.dataset.on=1;kbTo(tbS);setTimeout(()=>{if(kbN)kbN=''},900);
- B.addEventListener('scroll',()=>{clearTimeout(kbS);kbS=setTimeout(()=>{if(!B.isConnected||B.scrollWidth<=B.clientWidth+4)return;const m=B.getBoundingClientRect(),x=m.left+m.width/2;let g=1e9,s=tbS;B.querySelectorAll('.kbc').forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-x);if(d<g){g=d;s=c.dataset.tbd}});if(s!==tbS){tbS=s;kbTab()}},90)},{passive:true})}
-async function tbMove(id,s){const r=R.tasks.find(x=>x.id===id);if(!r||tbSt(r)===s)return;
- try{const u=await alSave('tasks',{...r,stg:s});tbS=s;kbN=id;alMsg(`نُقلت المهمة إلى «${tbNm(s)}»`,u)}catch(x){fail(x)}render(true)}
-$('#app').addEventListener('change',e=>{const t=e.target;if(!t.dataset.tbm)return;t.blur();tbMove(t.dataset.tbm,t.value)});
+ <div class="tools"><button type="button" class="btn" data-kba="${esc(C[0].i)}">+ إضافة مهمة</button><select data-rf="board|m" aria-label="المسجد"><option value="">كل المساجد</option>${listM('tasks').map(m=>`<option value="${m.k}" ${m.k===f.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+ <input type="search" id="tbq" data-rf="board|q" value="${esc(f.q)}" placeholder="بحث بالاسم أو التسمية" aria-label="بحث في المهام">${more(`<button type="button" class="btn gh" data-kbar="1">المهام المؤرشفة${ar?` (${ar})`:''}</button>${all.length?'<button type="button" class="btn gh" data-rcsv="board">تصدير Excel</button>':''}`)}</div>
+ <div class="kbb">${C.map((c,i)=>{const q=kbQ===c.i;return `<section class="kbc" data-tbd="${esc(c.i)}" aria-label="${esc(c.t)}"><div class="kbhd">${kbRn===c.i?`<input id="kbrn" value="${esc(c.t)}" maxlength="40" aria-label="اسم القائمة" autocomplete="off" enterkeyhint="done">`:`<h3><button type="button" class="kbnm" data-kbn="${esc(c.i)}" title="اضغط لتغيير الاسم">${esc(c.t)}</button></h3><i>${G[i].length}</i>`}<button type="button" class="kbdn" data-kbm="${esc(c.i)}" aria-label="خيارات قائمة ${esc(c.t)}" aria-haspopup="menu">${KI.m}</button></div>${q&&kbY?kbQf():''}<ul>${G[i].map(tbCard).join('')}</ul>${wait&&!G[i].length?'<p class="kbn">جارٍ التحميل…</p>':fl&&!G[i].length?'<p class="kbn">لا مهام تطابق التصفية</p>':''}${q&&!kbY?kbQf():`<button type="button" class="kba" data-kba="${esc(c.i)}">+ أضف مهمة</button>`}</section>`}).join('')}
+ <div class="kbal">${kbNl?'<form class="kbq" data-kbnl="1"><input id="kbnl" maxlength="40" placeholder="اسم القائمة" aria-label="اسم القائمة الجديدة" autocomplete="off" enterkeyhint="done"><div><button class="btn">إضافة القائمة</button><button type="button" class="btn gh" data-kbx="1">إغلاق</button></div></form>':C.length<12?'<button type="button" class="kba" data-kbal="1">+ أضف قائمة</button>':''}</div></div>`}
+const kbTo=(c,b)=>{const B=$('.kbb');if(!c||!B)return;const r=c.getBoundingClientRect(),w=B.getBoundingClientRect();if(r.left<w.left-1||r.right>w.right+1)B.scrollTo({left:B.scrollLeft+r.right-w.right+16,behavior:b||'auto'})};
+const kbCol=s=>document.querySelector(`.kbc[data-tbd="${CSS.escape(s)}"]`);
+function kbAfter(){const B=$('.kbb');if(!B||B.dataset.on)return;B.dataset.on=1;B.scrollLeft=kbSx;B.addEventListener('scroll',()=>{if(B.isConnected&&!kbDg)kbSx=B.scrollLeft},{passive:true});if(kbN)setTimeout(()=>kbN='',900)}
+const kbRe=id=>{if($('#app').contains(document.activeElement))document.activeElement.blur();render(true);const B=$('.kbb');if(B)B.scrollLeft=kbSx;if(id)$(id)?.focus({preventScroll:true})};
+// الحفظ: يظهر التغيير فورًا ويُحفظ خلفه. التعديلات المتتابعة على السجل نفسه تُجمع (kbP) فلا يمحو حفظ سابق تعديلًا أحدث منه
+const kbP=new Map(),kbB=new Map(),kbJ=new Map();
+async function kbRun(id){while(kbP.has(id)){const p=kbP.get(id),b=kbB.get(id);kbP.delete(id);kbB.delete(id);
+  try{await saveRec('tasks',{...(b||kbGet(id)),...p,id},null,b||FORCE)}catch(x){const r=kbGet(id),n=kbP.get(id)||{};if(x?.code!=='conflict'&&r){if(!b&&!kbP.has(id))putRec('tasks',id,null);else if(b){const o={...r};for(const k in p)if(!(k in n))o[k]=b[k]??'';putRec('tasks',id,o)}}fail(x);render(true);if($('#tkd').open)kbDraw();return false}}return true}
+async function kbSave(id,p,o={}){if(!await needPin()){render(true);if($('#tkd').open)kbDraw();return false}
+ const r=kbGet(id);if(!r&&!o.add)return false;const w={...r};p={...p};if(id.slice(0,3)!=='tb-'&&p.ord==null)p.ord=kbO(r);
+ if(!kbB.has(id))kbB.set(id,r?{...r}:null);kbP.set(id,{...kbP.get(id),...p});putRec('tasks',id,{...r,...p,id});
+ if(o.re)kbRe(o.re);if(o.draw)kbDraw();if(o.msg)alMsg(o.msg,o.un||(()=>{const b={};for(const k in p)b[k]=w[k]??'';return kbSave(id,b)}));
+ if(!kbJ.has(id))kbJ.set(id,kbRun(id).finally(()=>kbJ.delete(id)));return kbJ.get(id)}
+const kbCols=(C,msg)=>{const was=tbCols();return kbSave('tb-cols',{cols:C},{add:1,msg,un:()=>kbSave('tb-cols',{cols:was})})};
+// نقل المهمة: موضعها بين جارتيها. قائمة «مكتمل» تُنجز ما يدخلها
+function kbMv(id,s,prev,next){const r=kbGet(id);if(!r)return;const f=tbSt(r),a=prev&&kbO(prev),b=next&&kbO(next),p={stg:s,ord:prev&&next?Math.round((a+b)*50)/100:prev?a+6e4:next?b-6e4:Date.now()};
+ if(s!==f&&s==='ok')p.fin=1;else if(s!==f&&f==='ok')p.fin=0;kbN=id;return kbSave(id,p,{msg:s!==f?`نُقلت المهمة إلى «${tbNm(s)}»`:'',draw:$('#tkd').open})}
+const kbFin=(id,d)=>{const r=kbGet(id);if(r)kbSave(id,{fin:kbF(r)?0:1},{draw:d})};
+const kbNew=(t,s,top)=>{const L=kbLs(s),o={id:newId('t'),title:t,stg:s,m:rflt.board?.m||'',ord:top&&L.length?kbO(L[0])-6e4:Math.max(Date.now(),L.length?kbO(L.at(-1))+1:0),fin:s==='ok'?1:0};kbN=o.id;return kbSave(o.id,o,{add:1,re:'#kbq'})};
 $('#app').addEventListener('input',e=>{if(e.target.id==='kbq')kbT=e.target.value});
-$('#app').addEventListener('keydown',e=>{if(e.target.id==='kbq'&&e.key==='Escape'){kbQ=kbT='';render()}});
+$('#app').addEventListener('keydown',e=>{const i=e.target.id;if(e.key==='Escape'&&/^(kbq|kbnl|kbrn)$/.test(i)){kbQ=kbT=kbRn='';kbNl=false;e.target.dataset.x=1;kbRe()}else if(e.key==='Enter'&&i==='kbrn'){e.preventDefault();e.target.blur()}});
+$('#app').addEventListener('focusout',e=>{const t=e.target;if(t.id!=='kbrn'||t.dataset.x||!kbRn)return;t.dataset.x=1;const s=kbRn,v=t.value.trim();kbRn='';setTimeout(()=>{if(v&&v!==tbNm(s))kbCols(tbCols().map(c=>c.i===s?{...c,t:v}:c));else render(true)})});
 $('#app').addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b;
- if(b=q('[data-tbs]')){tbS=b.dataset.tbs;kbTab();kbTo(tbS,'smooth');return}
- if(q('[data-tbc]'))return tbEdit();
- if(b=q('[data-kba]')){if(!await needPin())return;kbQ=tbS=b.dataset.kba;kbT='';render();$('#kbq')?.focus();return}
- if(q('[data-kbx]')){kbQ=kbT='';render();return}
- if(q('.kbk')&&!q('.kbm')&&!String(getSelection()))kbOpen(q('.kbk').dataset.tbk)});
-// إضافة سريعة: عنوان ثم Enter، ويبقى الحقل مفتوحًا للمهمة التالية
-$('#app').addEventListener('submit',async e=>{if(!e.target.matches('.kbq'))return;e.preventDefault();const t=kbT.trim(),s=kbQ;if(!t||e.target.dataset.w)return;e.target.dataset.w=1;
- const o={id:newId('t'),title:t,stg:s,m:rflt.board?.m||'',at:new Date().toISOString()};kbT='';kbN=o.id;try{alMsg('أُضيفت المهمة',await alSave('tasks',o))}catch(x){kbT=t;fail(x)}document.activeElement?.blur();render(true);$('#kbq')?.focus()});
-// تفاصيل المهمة: للاطلاع بلا رمز، ومنها النقل والتعديل
-document.body.insertAdjacentHTML('beforeend','<dialog id="tkd" aria-labelledby="tkt"></dialog>');
-let kbW='';
-function kbDraw(){const r=R.tasks.find(x=>x.id===kbW),D=$('#tkd');if(!r){D.close();return}const s=tbSt(r),g=kbR(r),d=(l,v)=>v?`<div><dt>${l}</dt><dd>${v}</dd></div>`:'';
- D.innerHTML=`<div class="tkb"><h3 id="tkt" tabindex="-1">${esc(r.title)}</h3><div class="tks" role="group" aria-label="المرحلة">${tbCols().map(c=>`<button type="button" data-tks="${esc(c.i)}" aria-pressed="${c.i===s}">${kbG(c.i)}${esc(c.t)}</button>`).join('')}</div>
- <dl>${d('المسؤول',esc(r.owner||''))}${d('الاستحقاق',r.due?`<span class="${kbL(r)?'lt':''}">${kbL(r)?'متأخرة، ':''}${fD(pD(r.due))}</span>`:'')}${d('الأولوية',kbP(r.pr))}${d('الإنجاز',g==null?'':`<span class="kbr"><i style="--p:${g}%"></i>${g}%</span>`)}${d('المسجد',BY[r.m]?`<a href="#mosque-${esc(r.m)}">${esc(BY[r.m].name)}</a>`:'')}</dl>${r.note?`<p>${esc(r.note)}</p>`:''}
- <div class="acts"><button type="button" class="btn" data-tke="1">تعديل</button><button type="button" class="btn gh" data-tkx="1">إغلاق</button></div></div>`}
-function kbOpen(id){kbW=id;kbDraw();const D=$('#tkd');if(!D.open)D.showModal();$('#tkt')?.focus({preventScroll:true})}
-$('#tkd').addEventListener('click',async e=>{const D=$('#tkd'),b=e.target.closest('[data-tks]');if(e.target===D||e.target.closest('[data-tkx],a')){D.close();return}
- if(b){D.close();tbMove(kbW,b.dataset.tks);return}
- if(e.target.closest('[data-tke]')){D.close();if(await needPin())openRec('board',R.tasks.find(x=>x.id===kbW))}});
-// السحب: بالفأرة مباشرة، وباللمس بعد ضغط مطول. موضع الإفلات هو موضع المهمة الفعلي حسب تاريخها
-{let M=null,T=0,F=0,skip=0;const A=$('#app');
- const find=(e,x,y)=>{const k=e.target.closest?.('.kbk');if(!k||e.target.closest('.kbm'))return null;const r=k.getBoundingClientRect(),t=R.tasks.find(q=>q.id===k.dataset.tbk);return t&&{k,t,x,y,X:x,Y:y,dx:x-r.left,dy:y-r.top,w:r.width,h:r.height,s:tbSt(t),on:0}};
- const slot=s=>{const u=document.querySelector(`.kbc[data-tbd="${CSS.escape(s)}"] ul`),n=[...u.children].find(x=>x.dataset.tbk&&x!==M.k&&kbO(M.t,R.tasks.find(q=>q.id===x.dataset.tbk))<0);u.insertBefore(M.p,n||null);M.s=s;document.querySelectorAll('.kbc').forEach(c=>c.classList.toggle('ov',c.dataset.tbd===s))};
- const go=()=>{M.on=1;getSelection()?.removeAllRanges();M.g=M.k.cloneNode(true);M.g.className='kbk kbz';M.g.style.width=M.w+'px';M.p=document.createElement('li');M.p.className='kbh0';M.p.style.height=M.h+'px';slot(M.s);M.k.hidden=true;document.body.append(M.g);document.body.classList.add('kbdr');put();F=requestAnimationFrame(roll)};
- const put=()=>{M.g.style.translate=`${M.X-M.dx}px ${M.Y-M.dy}px`;const c=document.elementFromPoint(M.X,M.Y)?.closest('.kbc');if(c&&c.dataset.tbd!==M.s)slot(c.dataset.tbd)};
- const roll=()=>{if(!M?.on)return;const B=$('.kbb');if(B){const r=B.getBoundingClientRect(),v=M.X>r.right-44?8:M.X<r.left+44?-8:0,h=M.Y>innerHeight-96?8:M.Y<90?-8:0;if(v)B.scrollLeft+=v;if(h)scrollBy(0,h);if(v||h)put()}F=requestAnimationFrame(roll)};
- const end=ok=>{clearTimeout(T);cancelAnimationFrame(F);const m=M;M=null;if(!m?.on)return;skip=Date.now()+400;document.body.classList.remove('kbdr');document.querySelectorAll('.kbc.ov').forEach(x=>x.classList.remove('ov'));
-  const s0=tbSt(m.t),mv=ok&&m.s!==s0;if(!mv)m.k.before(m.p);const r=m.p.getBoundingClientRect(),fin=()=>{m.g.remove();if(!mv){m.p.remove();m.k.hidden=false}else{m.p.replaceWith(m.k);m.k.hidden=false;tbMove(m.t.id,m.s)}};
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!r.width)return fin();
-  m.g.classList.add('dn');m.g.style.translate=`${r.left}px ${r.top}px`;setTimeout(fin,200)};
- A.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button)M=find(e,e.clientX,e.clientY)});
- document.addEventListener('pointermove',e=>{if(!M||e.pointerType!=='mouse')return;M.X=e.clientX;M.Y=e.clientY;if(!M.on){if(Math.hypot(M.X-M.x,M.Y-M.y)<5)return;go()}else put()});
+ if(b=q('[data-kbf]'))return kbFin(b.dataset.kbf);
+ if(b=q('[data-kbm]'))return kbMenu(b);
+ if(q('[data-kbar]'))return kbArc();
+ if(b=q('[data-kbn]')){if(!await needPin())return;kbQ='';kbNl=false;kbRn=b.dataset.kbn;kbRe('#kbrn');$('#kbrn')?.select();return}
+ if(b=q('[data-kba]')){const s=b.dataset.kba;if(!await needPin())return;kbRn='';kbNl=false;kbQ=s;kbT=kbY='';kbRe();kbTo(kbCol(s));$('#kbq')?.focus();return}
+ if(q('[data-kbal]')){if(!await needPin())return;kbRn=kbQ='';kbNl=true;kbRe();const B=$('.kbb');kbTo(B.querySelector('.kbal'));$('#kbnl')?.focus();return}
+ if(q('[data-kbx]')){kbQ=kbT='';kbNl=false;kbRe();return}
+ if(q('.kbk')&&!String(getSelection()))kbOpen(q('.kbk').dataset.tbk)});
+// إضافة سريعة: عنوان ثم Enter، ويبقى الحقل مفتوحًا للتالية
+$('#app').addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.kbq'))return;e.preventDefault();if(f.dataset.w)return;
+ if(f.dataset.kbnl){const t=$('#kbnl').value.trim();if(!t)return;if(tbCols().some(c=>c.t===t)){toast('اختر اسمًا مختلفًا لكل قائمة');return}f.dataset.w=1;kbNl=false;const i=newId('s');$('#kbnl').blur();const p=kbCols([...tbCols(),{i,t}]);setTimeout(()=>kbTo(kbCol(i),'smooth'),60);await p;return}
+ const t=kbT.trim(),s=kbQ;if(!t)return;f.dataset.w=1;kbT='';if(!await needPin())return;kbSx=$('.kbb').scrollLeft;const w=kbNew(t,s,kbY);if(!await w&&!kbT&&kbQ===s){kbT=t;kbRe('#kbq')}});
+// خيارات القائمة
+document.body.insertAdjacentHTML('beforeend','<div id="kbmn" popover role="menu"></div><dialog id="tkd" aria-labelledby="tkt"></dialog><dialog id="tkar" aria-label="المهام المؤرشفة"></dialog>');
+function kbMenu(b){const s=b.dataset.kbm,C=tbCols(),i=C.findIndex(c=>c.i===s),M=$('#kbmn'),n=kbLs(s).length;
+ M.innerHTML=`<button type="button" role="menuitem" data-m="add">إضافة مهمة في الأعلى</button><button type="button" role="menuitem" data-m="ren">تغيير الاسم</button><button type="button" role="menuitem" data-m="r" ${i?'':'disabled'}>نقل القائمة يمينًا</button><button type="button" role="menuitem" data-m="l" ${i<C.length-1?'':'disabled'}>نقل القائمة يسارًا</button><button type="button" role="menuitem" data-m="x" ${n||C.length<2?'disabled':''}>حذف القائمة${n?'<small>انقل مهامها أو أرشفها أولًا</small>':''}</button>`;
+ M.dataset.s=s;const r=b.getBoundingClientRect();M.showPopover();M.style.left=Math.max(8,Math.min(innerWidth-M.offsetWidth-8,r.left))+'px';M.style.top=Math.max(8,Math.min(innerHeight-M.offsetHeight-8,r.bottom+4))+'px';M.querySelector('button').focus({preventScroll:true})}
+$('#kbmn').addEventListener('click',async e=>{const m=e.target.closest('[data-m]')?.dataset.m,s=$('#kbmn').dataset.s;if(!m)return;$('#kbmn').hidePopover();if(!await needPin())return;const C=[...tbCols()],i=C.findIndex(c=>c.i===s);if(i<0)return;
+ if(m==='add'){kbRn='';kbNl=false;kbQ=s;kbT='';kbY=1;kbRe('#kbq')}else if(m==='ren'){kbQ='';kbRn=s;kbRe('#kbrn');$('#kbrn')?.select()}
+ else if(m==='x'){if(kbLs(s).length)return;C.splice(i,1);kbCols(C,'حُذفت القائمة')}else{const j=m==='r'?i-1:i+1;[C[i],C[j]]=[C[j],C[i]];const p=kbCols(C);setTimeout(()=>kbTo(kbCol(s),'smooth'),60);await p}});
+$('#kbmn').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const B=[...$('#kbmn').querySelectorAll('button:enabled')];B[(B.indexOf(document.activeElement)+d+B.length)%B.length]?.focus()});
+// ---------- نافذة المهمة: كل حقل يُحفظ وحده ----------
+let kbW='',kbLo=false;
+const kbGrow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+function kbDraw(){const D=$('#tkd'),r=kbGet(kbW);if(!r||r.arc){if(D.open)D.close();return}const k=kbA(r.chk),n=k.filter(x=>x.d).length,L=kbLt(r),cm=kbA(r.cm),A=document.activeElement,fo=D.contains(A)&&A.id?{i:A.id,v:A.value,s:A.selectionStart}:null,sc=D.querySelector('.tkb')?.scrollTop||0;
+ const dr={};D.querySelectorAll('#tki,#tkcm').forEach(x=>{if(x.value)dr[x.id]=x.value});
+ D.innerHTML=`<div class="tkb"><div class="tkh"><select id="tks" aria-label="القائمة">${tbCols().map(c=>`<option value="${esc(c.i)}" ${c.i===tbSt(r)?'selected':''}>${esc(c.t)}</option>`).join('')}</select><button type="button" class="btn gh" data-tkx="1">إغلاق</button></div>
+ <div class="tkm"><h3 id="tkt" class="sr" tabindex="-1">${esc(r.title)}</h3>${kbTk(r)}<textarea id="tkn" rows="1" maxlength="200" aria-label="عنوان المهمة">${esc(r.title)}</textarea></div>
+ <div class="tkg"><div class="tkl"><h4>التسميات</h4><div class="kblb">${L.map(l=>`<span class="lb-${l.i}">${esc(l.t)||LBN[l.i]}</span>`).join('')}<button type="button" class="tkad" data-tkl="1" aria-expanded="${kbLo}">${kbLo?'تم':L.length?'تعديل':'+ أضف تسمية'}</button></div>${kbLo?`<ul class="tklb">${kbLb().map(l=>`<li><button type="button" class="lb-${l.i}" data-lb="${l.i}" aria-pressed="${kbA(r.lb).includes(l.i)}" aria-label="${esc(l.t||LBN[l.i])}">${kbI('<path d="M3.5 8.5l3 3 6-7"/>')}</button><input data-lbn="${l.i}" id="lbn_${l.i}" value="${esc(l.t)}" maxlength="24" placeholder="${LBN[l.i]}، بلا اسم" aria-label="اسم التسمية ${LBN[l.i]}"></li>`).join('')}</ul>`:''}</div>
+ <div class="tkfs"><label>المسؤول<input id="tko" list="tkol" value="${esc(r.owner||'')}" maxlength="120" placeholder="افصل بين الأسماء بفاصلة" autocomplete="off"></label><datalist id="tkol">${[...new Set(R.tasks.flatMap(kbWho))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label class="${kbL(r)?'lt':''}">${kbL(r)?'الموعد، متأخرة':'الموعد'}<input type="date" id="tkdu" value="${esc(r.due||'')}"></label><label>المسجد<select id="tkmq"><option value="">بلا مسجد</option>${listM('tasks').map(m=>`<option value="${m.k}" ${m.k===r.m?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label></div>
+ <div class="tkc"><h4>${KI.n}الوصف</h4><textarea id="tkno" rows="2" placeholder="أضف وصفًا أو تفاصيل" aria-label="الوصف">${esc(r.note||'')}</textarea></div>
+ <div class="tkc"><h4>${KI.k}قائمة التحقق${k.length?`<i>${n}/${k.length}</i>`:''}</h4>${k.length?`<div class="tkp" role="progressbar" aria-label="المنجز من قائمة التحقق" aria-valuenow="${Math.round(n/k.length*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${n/k.length*100}%"></i></div><ul class="tkck">${k.map(x=>`<li class="${x.d?'d':''}"><label><input type="checkbox" data-ck="${esc(x.i)}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label><button type="button" class="icon" data-ckx="${esc(x.i)}" aria-label="حذف ${esc(x.t)}">حذف</button></li>`).join('')}</ul>`:''}<form class="tkaf" data-f="ck"><input id="tki" maxlength="200" placeholder="أضف خطوة" aria-label="خطوة جديدة" autocomplete="off" enterkeyhint="done"><button class="btn gh">إضافة</button></form></div>
+ <div class="tkc"><h4>${KI.c}التعليقات${cm.length?`<i>${cm.length}</i>`:''}</h4><form class="tkaf" data-f="cm"><textarea id="tkcm" rows="1" maxlength="1000" placeholder="اكتب تعليقًا" aria-label="تعليق جديد"></textarea><button class="btn gh">إضافة</button></form>${cm.length?`<ul class="tkcl">${[...cm].reverse().map(x=>`<li><p>${esc(x.t)}</p><small>${esc(new Date(x.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}))}</small><button type="button" class="icon" data-cmx="${esc(x.i)}">حذف</button></li>`).join('')}</ul>`:''}</div></div>
+ <div class="tkf"><button type="button" class="btn gh" data-tkcp="1">نسخ المهمة</button><button type="button" class="btn gh" data-tka="1">أرشفة</button></div></div>`;
+ for(const i in dr)$('#'+i).value=dr[i];if(fo){const x=$('#'+fo.i);if(x){if(/^(tki|tkcm)$/.test(fo.i)===false&&x.matches('input:not([type=date]),textarea'))x.value=fo.v;x.focus({preventScroll:true});try{x.setSelectionRange(fo.s,fo.s)}catch{}}}
+ if(D.open)D.querySelectorAll('textarea').forEach(kbGrow);D.querySelector('.tkb').scrollTop=sc}
+function kbOpen(id){if(!kbGet(id))return;kbW=id;kbLo=false;const D=$('#tkd');D.innerHTML='';kbDraw();if(!D.open)D.showModal();D.querySelectorAll('textarea').forEach(kbGrow);D.querySelector('.tkb').scrollTop=0;$('#tkt').focus({preventScroll:true})}
+const kbShut=()=>{const D=$('#tkd');if(D.contains(document.activeElement))document.activeElement.blur();D.close()};
+{const D=$('#tkd'),S=(p,d)=>kbSave(kbW,p,{draw:d});
+ D.addEventListener('input',e=>{if(e.target.matches('textarea'))kbGrow(e.target)});
+ D.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){if(e.target.id==='tkn'){e.preventDefault();e.target.blur()}else if(e.target.id==='tkcm'&&!e.shiftKey&&MOUSE){e.preventDefault();e.target.form.requestSubmit()}}});
+ D.addEventListener('change',e=>{const t=e.target,v=t.value.trim(),r=kbGet(kbW);if(!r)return;
+  if(t.id==='tkn'){if(v)S({title:v.replace(/\s+/g,' ')});else t.value=r.title}else if(t.id==='tko')S({owner:v});else if(t.id==='tkdu')S({due:v});else if(t.id==='tkmq')S({m:v});else if(t.id==='tkno')S({note:v});
+  else if(t.id==='tks'){const L=kbLs(v);kbMv(kbW,v,L.at(-1),null)}
+  else if(t.dataset.ck)S({chk:kbA(r.chk).map(x=>x.i===t.dataset.ck?{...x,d:t.checked?1:0}:x)},1);
+  else if(t.dataset.lbn){const C=kbLb().map(l=>l.i===t.dataset.lbn?{...l,t:v}:l);kbSave('tb-lbl',{cols:C},{add:1})}});
+ D.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,i=$(f==='ck'?'#tki':'#tkcm'),v=i.value.trim(),r=kbGet(kbW);if(!v||!r)return;i.value='';const k=f==='ck'?'chk':'cm',o=f==='ck'?{i:newId('k'),t:v,d:0}:{i:newId('c'),t:v,at:new Date().toISOString()};S({[k]:[...kbA(r[k]),o]},1).then(ok=>{const x=$('#'+i.id);if(!ok&&x&&!x.value)x.value=v})});
+ D.addEventListener('click',async e=>{const q=s=>e.target.closest(s),r=kbGet(kbW);let b;if(e.target===D||q('[data-tkx]'))return kbShut();if(!r)return;
+  if(q('[data-kbf]'))kbFin(kbW,1);
+  else if(q('[data-tkl]')){kbLo=!kbLo;kbDraw()}
+  else if(b=q('[data-lb]')){const l=b.dataset.lb,c=kbA(r.lb);S({lb:c.includes(l)?c.filter(x=>x!==l):[...c,l]},1)}
+  else if(b=q('[data-ckx]'))S({chk:kbA(r.chk).filter(x=>x.i!==b.dataset.ckx)},1);
+  else if(b=q('[data-cmx]'))S({cm:kbA(r.cm).filter(x=>x.i!==b.dataset.cmx)},1);
+  else if(q('[data-tka]')){kbShut();kbSave(r.id,{arc:1},{msg:'أُرشفت المهمة'})}
+  else if(q('[data-tkcp]')){const L=kbLs(tbSt(r)),n=L[L.findIndex(x=>x.id===r.id)+1],o={...r,id:newId('t'),title:(r.title+' (نسخة)').slice(0,200),ord:n?(kbO(r)+kbO(n))/2:kbO(r)+6e4,cm:[],chk:kbA(r.chk).map(x=>({...x,d:0}))};kbShut();kbN=o.id;kbSave(o.id,o,{add:1,msg:'نُسخت المهمة',un:async()=>{await kbJ.get(o.id);await delRec('tasks',o.id)}})}})}
+// المؤرشفة: تُستعاد إلى قائمتها أو تُحذف نهائيًا
+function kbArD(){const L=R.tasks.filter(r=>r.arc).sort((a,b)=>(b.at||'').localeCompare(a.at||''));$('#tkar').innerHTML=`<div class="tkb"><div class="tkh"><h3>المهام المؤرشفة</h3><button type="button" class="btn gh" data-x="1">إغلاق</button></div>${L.length?`<ul class="tkcl">${L.map(r=>`<li><p>${esc(r.title)}</p><small>${esc(tbNm(tbSt(r)))}</small><span><button type="button" class="icon" data-ab="${esc(r.id)}">استعادة</button><button type="button" class="icon" data-ad="${esc(r.id)}">حذف نهائي</button></span></li>`).join('')}</ul>`:'<p class="kbn">لا مهام مؤرشفة. افتح أي مهمة واختر «أرشفة» لتخفيها من اللوحة دون حذفها.</p>'}</div>`}
+function kbArc(){kbArD();$('#tkar').showModal()}
+$('#tkar').addEventListener('click',async e=>{const D=$('#tkar'),a=e.target.closest('[data-ab]'),d=e.target.closest('[data-ad]');if(e.target===D||e.target.closest('[data-x]'))return D.close();
+ if(a){a.disabled=true;await kbSave(a.dataset.ab,{arc:''},{msg:''});kbArD()}
+ if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='تأكيد الحذف؟';return}d.disabled=true;try{await delRec('tasks',d.dataset.ad)}catch(x){fail(x)}kbArD()}});
+// ---------- السحب: البطاقات والقوائم، بالفأرة مباشرة وباللمس بعد ضغط مطول ----------
+{let M=null,T=0,F=0,skip=0;const A=$('#app'),cols=()=>[...document.querySelectorAll('.kbb>.kbc')].filter(c=>c!==M.k);
+ const find=(e,x,y)=>{if(e.target.closest?.('input,textarea,select,.kbdn,.kba,form'))return null;const c=e.target.closest?.('.kbk'),k=c||e.target.closest?.('.kbhd')?.closest('.kbc');if(!k)return null;const r=k.getBoundingClientRect();return{k,c:!!c,id:c?k.dataset.tbk:k.dataset.tbd,x,y,X:x,Y:y,dx:x-r.left,dy:y-r.top,w:r.width,h:r.height,on:0}};
+ // القائمة التي تحت المؤشر أفقيًا، وإن كان أسفل منها، كما في تريلو
+ const near=()=>{let g=1e9,s=null;for(const c of cols()){const r=c.getBoundingClientRect(),d=M.X<r.left?r.left-M.X:M.X>r.right?M.X-r.right:0;if(d<g){g=d;s=c}}return s};
+ const slot=()=>{if(M.c){const c=document.querySelectorAll('.kbb>.kbc').length?near():null;if(!c)return;const u=c.querySelector('ul'),y=M.Y-M.dy+M.h/2,n=[...u.children].find(x=>x!==M.k&&x!==M.p&&(r=>r.top+r.height/2>y)(x.getBoundingClientRect()))||null;
+   if(M.p.parentNode!==u||nx(M.p)!==n)u.insertBefore(M.p,n);document.querySelectorAll('.kbc').forEach(z=>z.classList.toggle('ov',z===c))}
+  else{const x=M.X-M.dx+M.w/2,n=cols().find(c=>(r=>r.left+r.width/2<x)(c.getBoundingClientRect()))||document.querySelector('.kbal');if(nx(M.p)!==n)n.before(M.p)}};
+ const nx=p=>{let n=p.nextElementSibling;while(n===M?.k)n=n?.nextElementSibling;return n||null};
+ const go=()=>{M.on=1;kbDg=1;getSelection()?.removeAllRanges();clearTimeout(tT);tipHide();M.g=M.k.cloneNode(true);M.g.classList.add('kbz');M.g.style.width=M.w+'px';M.g.style.height=M.h+'px';M.p=document.createElement(M.c?'li':'div');M.p.className='kbh0'+(M.c?'':' c');M.p.style.height=M.h+'px';M.k.before(M.p);M.k.hidden=true;document.body.append(M.g);document.body.classList.add('kbdr');put();F=requestAnimationFrame(roll)};
+ const put=()=>{M.g.style.translate=`${M.X-M.dx}px ${M.Y-M.dy}px`;slot()};
+ const roll=()=>{if(!M?.on)return;const B=$('.kbb');if(B){const r=B.getBoundingClientRect(),v=M.X>r.right-44?9:M.X<r.left+44?-9:0;let h=0;if(v)B.scrollLeft+=v;const u=M.c&&M.p.closest('ul');if(u&&u.scrollHeight>u.clientHeight+4){const q=u.getBoundingClientRect();h=M.Y>q.bottom-40?7:M.Y<q.top+40?-7:0;u.scrollTop+=h}else if(M.c){h=M.Y>innerHeight-96?8:M.Y<90?-8:0;if(h)scrollBy(0,h)}if(v||h)put()}F=requestAnimationFrame(roll)};
+ const end=ok=>{clearTimeout(T);cancelAnimationFrame(F);const m=M;if(!m?.on){M=null;return}skip=Date.now()+400;document.body.classList.remove('kbdr');document.querySelectorAll('.kbc.ov').forEach(x=>x.classList.remove('ov'));
+  let act=null;const n=nx(m.p),p=(()=>{let x=m.p.previousElementSibling;while(x===m.k)x=x.previousElementSibling;return x})(),n0=m.k.nextElementSibling===m.p?nx(m.p):(()=>{let x=m.k.nextElementSibling;return x===m.p?x.nextElementSibling:x})(),same=m.p.parentNode===m.k.parentNode&&n===(n0||null);
+  if(ok&&!same){if(m.c){const s=m.p.closest('.kbc').dataset.tbd;act=()=>kbMv(m.id,s,p&&kbGet(p.dataset.tbk),n&&kbGet(n.dataset.tbk))}else{const C=tbCols(),me=C.find(c=>c.i===m.id),r=C.filter(c=>c!==me),i=n?.dataset.tbd?r.findIndex(c=>c.i===n.dataset.tbd):r.length;r.splice(i<0?r.length:i,0,me);act=()=>kbCols(r)}}else m.k.before(m.p);
+  const r=m.p.getBoundingClientRect(),fin=()=>{m.g.remove();m.p.replaceWith(m.k);m.k.hidden=false;kbDg=0;const B=$('.kbb');if(B)kbSx=B.scrollLeft;if(act)act();else render(true)};M=null;
+  if(RM||!r.width)return fin();m.g.classList.add('dn');m.g.style.translate=`${r.left}px ${r.top}px`;setTimeout(fin,180)};
+ A.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button&&!kbDg)M=find(e,e.clientX,e.clientY)});
+ document.addEventListener('pointermove',e=>{if(!M||e.pointerType!=='mouse')return;M.X=e.clientX;M.Y=e.clientY;if(!M.on){if(Math.hypot(M.X-M.x,M.Y-M.y)<5)return;if(!M.k.isConnected){M=null;return}go()}else put()});
  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(1)});
- A.addEventListener('touchstart',e=>{if(e.touches.length>1){end(0);return}const t=e.touches[0];M=find(e,t.clientX,t.clientY);if(M)T=setTimeout(()=>{navigator.vibrate?.(10);go()},360)},{passive:true});
+ A.addEventListener('touchstart',e=>{if(e.touches.length>1){end(0);return}if(kbDg)return;const t=e.touches[0];M=find(e,t.clientX,t.clientY);if(M)T=setTimeout(()=>{if(!M?.k.isConnected){M=null;return}navigator.vibrate?.(10);go()},360)},{passive:true});
  A.addEventListener('touchmove',e=>{if(!M)return;const t=e.touches[0];if(M.on){e.preventDefault();M.X=t.clientX;M.Y=t.clientY;put()}else if(Math.hypot(t.clientX-M.x,t.clientY-M.y)>8){clearTimeout(T);M=null}},{passive:false});
- A.addEventListener('touchend',e=>{if(M?.on)e.preventDefault();end(1);M=null},{passive:false});A.addEventListener('touchcancel',()=>{end(0);M=null});
+ A.addEventListener('touchend',e=>{if(M?.on)e.preventDefault();end(1)},{passive:false});A.addEventListener('touchcancel',()=>end(0));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M?.on)end(0)});
- A.addEventListener('contextmenu',e=>{if(e.target.closest('.kbk')&&!MOUSE)e.preventDefault()});
- A.addEventListener('click',e=>{if(Date.now()<skip&&e.target.closest('.kbk')){e.stopImmediatePropagation();e.preventDefault()}},true)}
-// الحذف من نافذة التعديل
-$('#rfrm .acts').insertAdjacentHTML('beforeend','<button type="button" class="btn dn" id="tbdel" hidden>حذف المهمة</button>');
-const tbDel=()=>{const b=$('#tbdel');b.hidden=!(rEdit?.c==='tasks'&&rEdit.id);b.textContent='حذف المهمة';delete b.dataset.sure};
-$('#tbdel').addEventListener('click',async e=>{const b=e.currentTarget;const id=rEdit.id;$('#rdlg').close();await unDel('tasks',id,b);b.disabled=false});
-$('#rfrm').addEventListener('submit',e=>{if(e.submitter?.value==='save'&&rEdit?.c==='tasks')tbS=$('#rf_stg').value},true);
-// تخصيص المراحل: تسمية وترتيب وإضافة، والمرحلة التي فيها مهام لا تُحذف
-let tbW=[],tbB='';
-async function tbEdit(){if(!await needPin())return;tbW=tbCols().map(c=>({...c}));tbB=JSON.stringify(tbW);tbDraw();$('#tbdlg').showModal()}
-const tbRead=()=>document.querySelectorAll('#tbdlg [data-tbi]').forEach(x=>tbW[+x.dataset.tbi].t=x.value.trim());
-function tbDraw(){const n=i=>recOf('board').filter(r=>tbSt(r)===i).length;
- $('#tbdlg').innerHTML=`<form method="dialog"><h3>تخصيص المراحل</h3><p class="note">المهام في آخر مرحلة تُعد منتهية، فلا تظهر متأخرة.</p><ol class="tbo">${tbW.map((c,i)=>{const k=n(c.i);return `<li><input data-tbi="${i}" value="${esc(c.t)}" required maxlength="40" aria-label="اسم المرحلة ${i+1}"><span><button type="button" class="icon" data-tbo="u${i}" aria-label="تقديم المرحلة" ${i?'':'disabled'}>↑</button><button type="button" class="icon" data-tbo="d${i}" aria-label="تأخير المرحلة" ${i<tbW.length-1?'':'disabled'}>↓</button>${k?`<small>${nW(k,'مهمة واحدة','مهمتان','مهام','مهمة')}</small>`:`<button type="button" class="icon del" data-tbo="x${i}" ${tbW.length>2?'':'disabled'}>حذف</button>`}</span></li>`}).join('')}</ol><button type="button" class="btn gh" data-tbo="a" ${tbW.length<8?'':'disabled'}>+ إضافة مرحلة</button><div class="acts"><button class="btn" value="save">حفظ المراحل</button><button class="btn gh" value="cancel" formnovalidate>إلغاء</button></div></form>`}
-$('#tbdlg').addEventListener('click',e=>{const o=e.target.closest('[data-tbo]')?.dataset.tbo;if(!o)return;tbRead();const i=+o.slice(1),w=tbW;if(o==='a')w.push({i:newId('s'),t:''});else if(o[0]==='x')w.splice(i,1);else{const j=o[0]==='u'?i-1:i+1;[w[i],w[j]]=[w[j],w[i]]}tbDraw();if(o==='a')$('#tbdlg li:last-child input').focus()});
-$('#tbdlg').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')return;e.preventDefault();tbRead();if(!tbW.every(c=>c.t))return;if(new Set(tbW.map(c=>c.t)).size<tbW.length){toast('اختر اسمًا مختلفًا لكل مرحلة');return}
- $('#tbdlg').close();if(JSON.stringify(tbW)===tbB)return;try{await saveRec('tasks',{id:'tb-cols',cols:tbW});toast('حُفظت المراحل')}catch(x){fail(x)}render(true)});
+ A.addEventListener('contextmenu',e=>{if(e.target.closest('.kbk,.kbhd')&&!MOUSE)e.preventDefault()});
+ A.addEventListener('click',e=>{if(Date.now()<skip&&e.target.closest('.kbb')){e.stopImmediatePropagation();e.preventDefault()}},true)}
 // ---------- 1 حذف فوري مع تراجع ----------
 async function unDel(c,id,b){const r=R[c].find(x=>x.id===id);if(!r)return;const w=structuredClone(r);b.disabled=true;DELB=b;
  try{await delRec(c,id);alMsg('حُذف السجل',()=>saveRec(c,w,null,FORCE))}catch(x){fail(x);render(true)}}
@@ -1337,10 +1383,10 @@ document.querySelectorAll('dialog').forEach(d=>{const sm=d.showModal.bind(d);d.s
 
 // 23 يظهر الحفظ أولًا ثم يُزامَن، ويُعاد الأصل إن فشل
 let WR=0,pend=0,PULSE=0;
-function putRec(coll,id,v){const L=R[coll],i=L.findIndex(x=>x.id===id);if(v){if(i<0)L.push(v);else L[i]=v}else if(i>=0)L.splice(i,1);PULSE=Date.now()+400;sync();render(true)}
+function putRec(coll,id,v){if(v&&coll==='tasks'&&kbP.has(id))v={...v,...kbP.get(id)};const L=R[coll],i=L.findIndex(x=>x.id===id);if(v){if(i<0)L.push(v);else L[i]=v}else if(i>=0)L.splice(i,1);PULSE=Date.now()+400;sync();render(true)}
 // قبل حفظ تعديل على سجل موجود تُقرأ نسخته الحالية من الجدول: ما عدّله جهاز آخر في حقول أخرى يبقى، وإن تغيّر الحقل نفسه يتوقف الحفظ ليراجعه المستخدم
 const FORCE={force:1},cn=x=>x==null?'':typeof x==='object'?JSON.stringify(x):String(x);
-const fName=(c,k)=>c==='photos'?'الصورة':SCH[c]?.f.find(x=>x[0]===k)?.[1]||PROFILE.find(x=>x[0]===k)?.[1]||{count:'العدد',type:'النوع',brand:'الماركة',spec:'المواصفة',ident:'الهوية',cond:'الحالة',note:'ملاحظات',item:'العنصر',place:'الموقع',m:'المسجد',cat:'الفئة'}[k]||k;
+const fName=(c,k)=>c==='photos'?'الصورة':SCH[c]?.f.find(x=>x[0]===k)?.[1]||PROFILE.find(x=>x[0]===k)?.[1]||{count:'العدد',type:'النوع',brand:'الماركة',spec:'المواصفة',ident:'الهوية',cond:'الحالة',note:'ملاحظات',item:'العنصر',place:'الموقع',m:'المسجد',cat:'الفئة',cols:'القوائم أو التسميات',ord:'الترتيب',arc:'الأرشفة'}[k]||k;
 async function srvRec(coll,id){const li=async c=>(await sPost({op:'list',coll:c})).rows||[],inP=['partners','projects','photos','pgms','prjs','alms','tasks'].includes(coll);
  if(coll==='programs'){const x=(await li('dues')).find(x=>x.id==='prog-'+id);if(!x)return null;const{kind,...y}=x;return{...y,id}}
  const[rows,du]=await Promise.all([li(inP||coll==='evals'?'programs':coll==='docs'?'dues':coll),MONEY[coll]?li('dues'):[]]),x=rows.find(x=>x.id===id);if(!x)return null;const{kind,...y}=x,a=du.find(x=>x.id==='amt-'+coll+'-'+id);
@@ -1476,7 +1522,7 @@ let prevH='',LNK=null;const SCR={};
 $('#amt').addEventListener('click',amtTap);
 // الضغط على النجوم يطلب الرمز، إلا داخل بطاقة أو رابط فيُفتح الرابط
 document.addEventListener('click',e=>{if(e.target.closest('.ms')&&!e.target.closest('a,button'))unlockStaff()});
-function render(fromData){if(!D)return;amtBtn();alBadge();const h=route(),same=h===prevH,was=same?numsOf():null,sy=scrollY;if(!same)ov.big=null;if(h!=='home'){document.body.classList.remove('onep','hsb','hbig','hsd','hsx');g4Fit();setTimeout(h3Run)}mnClose();if(same)railX=$('.rail')?.scrollLeft??railX;paint(fromData);prevH=h;
+function render(fromData){if(!D||kbDg)return;amtBtn();alBadge();const h=route(),same=h===prevH,was=same?numsOf():null,sy=scrollY;if(!same)ov.big=null;if(h!=='home'){document.body.classList.remove('onep','hsb','hbig','hsd','hsx');g4Fit();setTimeout(h3Run)}mnClose();if(same)railX=$('.rail')?.scrollLeft??railX;paint(fromData);prevH=h;
  if(h==='home'){initRail()}
  if(!document.querySelector('.sel'))initSel();
  if(h==='partners'&&!document.querySelector('.grip'))initDrag();
@@ -2522,7 +2568,7 @@ async function xlsx(file,SH){let logo=null;try{logo=new Uint8Array(await(await f
  await saveFile(file.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx',zip(F),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 const xNum=v=>v===''||v==null?'':isFinite(v)?+v:v;
 function xlRec(v,X=rpScope(),$$=!lk()){const c=cOf(v),S=SV(v),hasM=S.f.some(x=>x[0]==='m'),F=S.f.filter(x=>$$||!isMon(c,x[0])),L=recOf(v).filter(X.inS);
- return{n:S.t,t:S.t,sub:`${X.all?'كل المساجد':X.sub}، ${L.length} سجلًا، ${fD(pNow())}`,head:[...(c==='requests'?['الرقم']:[]),...(hasM?['الرمز المعتمد']:[]),...F.map(x=>x[1])],rows:L.map(r=>[...(c==='requests'?[r.no]:[]),...(hasM?[BY[r.m]?.code]:[]),...F.map(([k,,t])=>k==='m'?BY[r.m]?.name:k==='stg'?tbNm(tbSt(r)):k==='sid'?(R.staff.find(x=>x.id===r.sid)?.name||r.sid):k==='ms'?(r.ms||[]).map(x=>BY[x]?.name).join('، '):k==='pg'?pgNm(r):k==='lk'?lkTxt(r)||'غير مرتبط بمسار':k==='tk'?trkNm(trkGet(r.tk)):k==='prj'?prjs().find(x=>x.id===r.prj)?.title||'':k==='rate'?rateTxt(r[k]):t==='mls'?mlTxt(r[k],$$?r.mla:null):t==='number'?xNum(r[k]):r[k])])}}
+ return{n:S.t,t:S.t,sub:`${X.all?'كل المساجد':X.sub}، ${L.length} سجلًا، ${fD(pNow())}`,head:[...(c==='requests'?['الرقم']:[]),...(hasM?['الرمز المعتمد']:[]),...F.map(x=>x[1])],rows:L.map(r=>[...(c==='requests'?[r.no]:[]),...(hasM?[BY[r.m]?.code]:[]),...F.map(([k,,t])=>k==='m'?BY[r.m]?.name:k==='stg'?tbNm(tbSt(r)):t==='fin'?(kbF(r)?'نعم':'لا'):t==='lb'?kbLt(r).map(l=>l.t||LBN[l.i]).join('، '):t==='chk'?kbA(r.chk).map(x=>(x.d?'تم: ':'')+x.t).join('، '):t==='cm'?kbA(r.cm).map(x=>x.t).join(' | '):k==='sid'?(R.staff.find(x=>x.id===r.sid)?.name||r.sid):k==='ms'?(r.ms||[]).map(x=>BY[x]?.name).join('، '):k==='pg'?pgNm(r):k==='lk'?lkTxt(r)||'غير مرتبط بمسار':k==='tk'?trkNm(trkGet(r.tk)):k==='prj'?prjs().find(x=>x.id===r.prj)?.title||'':k==='rate'?rateTxt(r[k]):t==='mls'?mlTxt(r[k],$$?r.mla:null):t==='number'?xNum(r[k]):r[k])])}}
 function xlComps(X=rpScope()){const CC={},L=sortC(comps.filter(filled)).filter(X.inS);return{n:'سجل المكونات',t:'سجل مكونات المساجد',sub:`${X.all?'كل المساجد':X.sub}، ${L.length} مكوّنًا، ${fD(pNow())}`,head:['الرمز المعتمد','المسجد','القسم','العنصر','الموقع','رمز الأصل','العدد','النوع','الماركة','المواصفة','الهوية','الحالة','ملاحظات'],
  rows:L.map(c=>[BY[c.m]?.code,BY[c.m]?.name,c.cat,c.item,c.place,c.el&&BY[c.m]?(CC[c.m]??=codesFor(c.m))[c.el]?.t:'',xNum(c.count),c.type,c.brand,c.spec,c.ident,c.cond,c.note])}}
 function xlMosq(X){const $$=rpAmt(),M=X.M,A=M.filter(m=>mIdx(m)!=null),sub=`${X.sub}، ${fD(pNow())}`,P=pjList().filter(p=>p.m?X.K.has(p.m.k):X.all).filter(p=>p.seg.length),c1=(m,l)=>m.scores.filter(s=>s===l).length,pf=m=>profiles[m.k]||{},FP=PROFILE.filter(x=>x[0]!=='area'&&M.some(m=>pf(m)[x[0]]));
