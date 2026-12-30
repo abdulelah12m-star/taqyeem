@@ -1228,3 +1228,19 @@ body.pjo #pjp::before,.pb9{content:"";position:fixed;inset:0;z-index:59;backgrou
 #gt .gi{position:absolute;left:0;right:0;transform:translateY(-50%);display:flex;justify-content:center}#gt .gi i{width:min(12vw,68px);height:min(12vw,68px);display:grid;place-items:center;flex:none;color:#2F6B58}#gt .gi i:nth-child(3n+2){color:#E67E4C}#gt.dk .gi i{color:#8fd0b9}#gt.dk .gi i:nth-child(3n+2){color:#F89B6C}
 #gt .gi svg{width:min(8vw,44px);height:min(8vw,44px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media print{#gt{display:none}}
+/* شريط الجوال: خمس أيقونات، والباقي في «المزيد» */
+#nmo,#nms,nav .df{display:none}
+@media(max-width:600px){
+:root nav a{font-size:13px;padding-inline:0}
+:root nav>a{flex:1 1 0;overflow:hidden}:root nav>a:is([data-v=grants],[data-v=repairs],[data-v=partners],[data-v=settings]){display:none}:root #nmo{display:flex;cursor:pointer;-webkit-tap-highlight-color:transparent}:root nav>a[data-v=board]{overflow:visible}
+:root nav>a[data-v=mosques]{order:1}:root nav>a[data-v=board]{order:2}:root nav>a[data-v=projects]{order:3}:root #nmo{order:4}
+#nmo .di{transition:transform .32s cubic-bezier(.3,1.4,.5,1)}#nmo[aria-expanded=true] .di{transform:rotate(90deg)}
+:root #nms{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:44;left:10px;right:10px;margin:0 auto;max-width:520px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 76px);padding:6px;background:light-dark(#fff,#18231f);border:1px solid var(--rim);border-radius:28px;box-shadow:0 14px 40px #0003;visibility:hidden;opacity:0;transform:translateY(24px) scale(.96);transform-origin:20% 100%;transition:opacity .2s,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .3s}
+:root #nms.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+#nms a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;border-radius:22px;font-size:13px;font-weight:600;line-height:1.3;color:var(--ink);text-decoration:none;white-space:nowrap}#nms a .di{width:24px;height:24px}#nms a.on{background:light-dark(#DDEFE8,#28403a);color:var(--hi)}#nms .l{display:none}
+:root nav{left:16px;right:16px;padding:5px 10px;border-radius:99px;background:light-dark(#ffffffbd,#18231fc4);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7)}
+:root nav>.ind{display:none}:root nav>a{min-height:50px;padding:0;opacity:1;justify-content:center}:root nav>a>span,:root nav>a .s,:root nav>a .l{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}:root nav>a .s{display:none}
+:root nav svg{width:26px;height:26px}:root nav>a.on .di{display:none}:root nav>a.on .df{display:block;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.df .h{stroke:light-dark(#fff,#18231f);fill:none}
+:root nav>a:active{transform:scale(.88)}:root nav>a{transition:transform .2s,color .25s}:root #nav .kbnb{top:4px;left:calc(50% - 25px)}:root #nms{left:16px;right:16px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px)}
+}
+@media(prefers-reduced-motion:reduce){#nms,#nmo .di{transition:none!important}}
