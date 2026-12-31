@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سنة المساجد</title>
+<script>document.documentElement.dataset.theme=(()=>{try{return parent.document.documentElement.dataset.theme}catch{return"light"}})()||"light"</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--l2:#bcd6cd;--d2:#8ba39a;--cell:#ffffffb0;--e:#e8eeeb;--p:#9fd0c0;--dk:#14211d;--g:#12392f;--g2:#2f9c80;--m:#e3f1ec;--w:#fff;--ink:#14211d;--mu:#5b6b65;--dim:#a9b5b0;--ln:#d5dfdb;--am:#faba42;--co:#ff8578}
+:root[data-theme=dark]{color-scheme:dark;--g:#0c211b;--g2:#4fb698;--m:#16241f;--w:#0e1614;--ink:#eff3f1;--mu:#a3b0ab;--dim:#53635c;--ln:#2b3a35;--l2:#33463f;--d2:#5f736b;--cell:#22322c;--e:#22322c;--p:#2f6c5b}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--w);color:var(--ink);font:400 17px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}h1,h2,h3,b{font-weight:700;text-wrap:balance}
+h1{font-size:clamp(46px,8vw,92px);line-height:1.2}h2{font-size:clamp(32px,4.6vw,52px);line-height:1.25}h3{font-size:22px;line-height:1.5}
+.top{position:sticky;top:0;z-index:9;background:var(--g);display:flex;align-items:center;gap:14px;height:56px;padding:0 max(16px,calc(50vw - 600px))}
+.top img{width:30px;height:30px}.top nav{flex:1;display:flex;gap:4px}
+.top a{flex:1;height:44px;display:flex;align-items:center}.top i{display:block;width:100%;height:4px;border-radius:2px;background:#ffffff38;overflow:hidden}.top i::after{content:"";display:block;height:100%;width:calc(var(--v,0)*100%);background:var(--am)}
+a:focus-visible{outline:3px solid var(--am);outline-offset:2px;border-radius:6px}
+section{padding:0 max(16px,calc(50vw - 600px))}
+.gr{background:var(--g);color:#fff}.mi{background:var(--m)}
+.mk{background:var(--am);color:var(--dk);border-radius:10px;padding:0 .18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}
+.fig{position:sticky;top:56px;height:calc(100vh - 56px);height:calc(100svh - 56px);display:grid;align-content:center;justify-items:center}
+.st>.fig{grid-column:2;grid-row:1/span 2}.st>:not(.fig){grid-column:1}
+.sp{min-height:calc(100svh - 56px);display:grid;align-content:center;gap:22px;padding:40px 0}
+.lead{font-size:clamp(21px,2.3vw,28px);line-height:1.8;font-weight:500}
+.rd span{color:var(--dim);transition:color .25s}.gr .rd span{color:#ffffff59}.rd span.on{color:inherit}.rd .mk span{color:#14211d66}.rd .mk span.on{color:var(--dk)}
+.tag{color:var(--g2);font-weight:700;font-size:22px}.gr .tag{color:var(--am)}
+.hd{padding:112px 0 24px;display:grid;gap:14px;max-width:760px}.hd p{font-size:20px}
+/* الأبواب */
+.drs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;width:min(100%,440px)}
+.dr{position:relative;aspect-ratio:.82;display:grid;place-items:end center;color:#fff;font-weight:700;font-size:15px}
+.dr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.dr .f{fill:#6ea192}.dr .l{fill:#1c4d40;transition:fill .5s}.dr b{position:relative;padding-bottom:7px;font-size:15px}
+.dr.o .l{fill:var(--am)}.dr.o b{color:var(--dk)}.drs.dm .dr:not(.o){opacity:.45}.dr{transition:opacity .5s}
+.bd{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:#fff;color:var(--dk);border-radius:14px;padding:6px 26px;font-weight:700;font-size:clamp(28px,4vw,44px);transform:scale(.6);opacity:0;transition:.45s cubic-bezier(.2,1.3,.4,1)}.bd.on{transform:none;opacity:1}
+/* قائمة الأرقام */
+.rw{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:116px;border-bottom:1px solid var(--ln);color:var(--dim);transition:color .25s;font-size:22px;font-weight:600}.rw b{font-size:clamp(38px,5vw,60px);line-height:1.2;white-space:nowrap}.rw.on{color:var(--ink)}.mi .rw{border-color:var(--l2)}.mi .rw:not(.on){color:var(--d2)}
+.ls{padding:36vh 0 40vh}
+.ar{width:min(100%,360px)}.ar svg{display:block;width:100%;height:auto}
+.cap{display:flex;justify-content:space-between;align-items:baseline;width:min(100%,360px);gap:12px;margin-bottom:12px;font-weight:600}.cap b{font-size:36px;line-height:1.3;white-space:nowrap}
+/* الأشرطة */
+.brs{display:grid;gap:26px;max-width:860px;padding:24px 0 120px}.br p{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:18px}.br b{font-size:22px;white-space:nowrap}
+.br div{height:30px;background:var(--m);border-radius:8px;overflow:hidden}.br i{display:block;height:100%;width:0;background:var(--g2);border-radius:8px;transition:width .9s cubic-bezier(.2,.8,.2,1)}.br:first-child i{background:var(--am)}.br.on i{width:var(--w9)}
+/* السنة */
+.yr{width:100%;max-width:540px}.yr .r{display:grid;grid-template-columns:150px repeat(8,minmax(0,1fr));gap:3px;align-items:center;font-size:13px;line-height:1.2;margin-bottom:3px}.yr .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yr i{height:21px;border-radius:5px;background:var(--cell);transition:background .3s}.yr i.p{background:var(--p)}.yr i.x{background:var(--g2)}
+.ky{display:flex;gap:18px;font-size:14px;font-weight:600}.ky span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:4px;margin-inline-end:6px;background:var(--c);vertical-align:-1px}
+.yr .cap{width:100%}
+.xb{width:44px;height:44px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;margin-inline-end:-10px}.xb:focus-visible,.do a:focus-visible{outline:3px solid var(--am)}
+.do a{color:inherit;text-decoration:none;display:block}.do h3{display:flex;justify-content:space-between;gap:12px;align-items:center}.do h3 svg{flex:none;color:var(--g2)}
+.wk div{grid-template-columns:repeat(5,minmax(0,1fr))!important}.wk i{aspect-ratio:auto!important;height:26px}.wk.cl{gap:6px}
+/* إعادة البناء */
+.rb{position:relative;width:100%;max-width:600px;aspect-ratio:1000/696}.rb img{position:absolute;inset:0;width:100%;height:100%}.rb .n{clip-path:inset(0 0 0 calc(100% - var(--v,0)*100%))}.rb .n0{clip-path:inset(0 calc(var(--v,0)*100%) 0 0)}
+.nm{display:grid;gap:4px}.nm b{font-size:28px;line-height:1.5}
+/* التقويم */
+.cl{display:grid;gap:14px;width:min(100%,480px)}.mo{display:grid;grid-template-columns:74px 1fr;align-items:start;gap:10px;font-weight:600;font-size:15px}.mo div{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.mo i{aspect-ratio:1;border-radius:5px;background:var(--e);font:600 13px/1 inherit;font-style:normal;display:grid;place-items:center;font-size:12px;color:var(--mu);transition:.3s}.mo i.p{background:var(--p);color:var(--ink)}.mo i.x{background:var(--g2);color:#fff}.mo i.g{background:var(--co);color:var(--dk)}.mo i.t{outline:3px solid var(--ink);outline-offset:-1px}
+.no{border-radius:16px;background:var(--co);padding:22px 26px;font-size:20px;font-weight:600;color:var(--dk)}.no.ok{background:var(--p);color:var(--ink)}
+.do{counter-reset:a;display:grid;padding:24px 0 112px;max-width:900px}.do li{counter-increment:a;display:grid;grid-template-columns:64px 1fr;padding:26px 0;border-bottom:1px solid var(--ln)}.do li::before{content:counter(a);font-weight:700;font-size:44px;line-height:1;color:var(--g2)}.do p{color:var(--mu)}
+.q{display:grid;padding:16px 0 112px;max-width:900px}.q li{font-size:clamp(21px,2.6vw,28px);line-height:1.6;font-weight:600;padding:24px 0;border-bottom:1px solid var(--ln)}
+.end{padding-block:120px;display:grid;gap:26px}.end>*{max-width:860px}
+.src{padding-block:48px;font-size:15px;color:var(--mu)}.src h3{color:var(--ink);font-size:18px}
+@media(max-width:899px){body{font-size:16px}.st{display:block}
+.fig{height:auto;min-height:44svh;z-index:2;padding:16px 0;margin:0 -16px;padding-inline:16px;border-bottom:1px solid var(--ln);background:var(--b,var(--w))}.gr .fig{--b:var(--g);border-color:#ffffff30}.mi .fig{--b:var(--m);border-color:var(--l2)}
+.sp{min-height:62svh;padding:36px 0}#s0>.sp{min-height:42svh}.drs{width:min(100%,250px);gap:7px 9px}.dr b,.dr{font-size:13px;padding-bottom:2px}
+.hd{padding-top:72px}.ls{padding:8vh 0 26vh}.rw{min-height:92px;font-size:18px}.ar{width:190px}.cap{margin-bottom:4px}.cap b{font-size:28px}
+.yr .r{grid-template-columns:92px repeat(8,minmax(0,1fr));gap:2px;margin-bottom:2px;font-size:11px}.yr i{height:11px;border-radius:3px}
+.cl{gap:6px}.mo{grid-template-columns:52px 1fr;font-size:13px}.mo div{grid-template-columns:repeat(16,minmax(0,1fr));gap:2px}.mo i{border-radius:3px;font-size:0}
+.wk i{height:15px!important}.rb{max-width:400px}.do li{grid-template-columns:44px 1fr}.do li::before{font-size:34px}.end{padding-block:80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="top"><img src="logo_mark.svg" alt=""><nav id="nv" aria-label="أقسام التقرير"></nav><button type="button" class="xb" id="x" aria-label="إغلاق"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
+<main id="mn"></main>
+<script>
+{
+// البيانات من المنصة: parent.syData(). إذا فُتحت الصفحة وحدها تنتقل إلى صفحة التقارير
+const d=(()=>{try{return parent!==self&&parent.syData()}catch{return null}})();
+if(!d)location.replace('./#report?k=story');else{
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=d.M,W=M.filter(m=>/[px]/.test(m.h)),IX=d.ix,R=d.rb,N=d.nx,mk=s=>`<span class="mk">${s}</span>`;
+$('mn').innerHTML=`
+<section class="gr st" id="s0" data-t="المقدمة"><div class="sp"><p>${E(d.dt)}</p><h1>سنةٌ ${mk('للمساجد')}</h1></div>
+ <div class="fig"><div class="drs" id="drs"></div></div>
+ <div><div class="sp"><h2>${E(d.t0)}</h2><p class="lead rd">${E(d.t1)}</p></div>
+ <div class="sp" id="op"><p class="lead rd">في ${d.y} يدخل العمل ${mk(E(d.t2))} منها. ${E(d.t3)}</p></div></div></section>
+${IX.length?`<section id="s1" data-t="الحال اليوم"><div class="hd"><p class="tag">أولًا</p><h2>كيف حال مساجدنا اليوم؟</h2><p>${E(d.t4)}</p></div>
+ <div class="st"><div class="fig"><p class="cap"><span id="ixn"></span><b id="ixv"></b></p><div class="ar"><svg viewBox="0 0 300 330" role="img" aria-label="مؤشر حالة المسجد"><defs><clipPath id="cp"><path d="M20 330V150C20 105 55 92 95 62C130 36 145 18 150 6C155 18 170 36 205 62C245 92 280 105 280 150V330Z"/></clipPath></defs><g clip-path="url(#cp)"><rect width="300" height="330" style="fill:var(--m)"/><rect id="lv" width="300" height="330" fill="#2f9c80"/></g><path d="M20 328V150C20 105 55 92 95 62C130 36 145 18 150 6C155 18 170 36 205 62C245 92 280 105 280 150V328Z" fill="none" stroke="currentColor" stroke-width="4"/></svg></div></div><ol class="ls" id="ix">${IX.map(m=>`<li class="rw"><span>${E(m.n)}</span><b>${m.i}%</b></li>`).join('')}</ol></div>
+ ${d.ax.length?`<div class="hd"><h2>والنقص يتكرر في الأماكن نفسها</h2></div><div class="brs" id="ax">${d.ax.map(x=>`<div class="br"><p><span>${E(x.a)}</span><b>${x.n} من ${x.t}</b></p><div><i style="--w9:${x.n/x.t*100}%"></i></div></div>`).join('')}</div>`:''}</section>`:''}
+${W.length?`<section class="mi" id="s2" data-t="السنة"><div class="hd"><p class="tag">ثانيًا</p><h2>كيف تمضي السنة؟</h2><p>${E(d.t5)}</p></div>
+ <div class="st"><div class="fig"><div class="yr"><p class="cap"><span id="yq"></span><b id="yv"></b></p><div id="yg">${[...W].sort((a,b)=>(a.h.indexOf('x')+9)%9-(b.h.indexOf('x')+9)%9).map(m=>`<div class="r"><span>${E(m.sn)}</span>${[...m.h].map((c,j)=>`<i data-j="${j}" data-c="${c}"></i>`).join('')}</div>`).join('')}</div><p class="ky"><span style="--c:var(--p)">تحضير</span><span style="--c:var(--g2)">تنفيذ</span></p></div></div><ol class="ls" id="qt">${d.q.map(q=>`<li class="rw"><span>${q.q}</span><b>${E(q.t)}</b></li>`).join('')}</ol></div></section>`:''}
+${R.length?`<section class="gr" id="s3" data-t="إعادة البناء"><div class="hd"><p class="tag">ثالثًا</p><h2>${E(d.t6)}</h2></div>
+ <div class="st"><div class="fig"><div class="rb" id="rb"></div></div><div id="rbs">${R.map(r=>`<div class="sp"><div class="nm"><b>${E(r.n)}</b><span>${E(r.r)}، ${r.a.toLocaleString('en')} م²</span></div><p class="lead">${E(r.t)}</p></div>`).join('')}</div></div></section>`:''}
+${N?`<section id="s4" data-t="الأقرب موعدًا"><div class="st"><div class="fig"><div class="cl ${N.wk?'wk':''}" id="cl">${N.mo.map(m=>`<div class="mo"><span>${m.n}</span><div>${m.d.map(x=>`<i data-d="${x.k}" data-e="${x.e}" data-c="${x.c}">${x.l}</i>`).join('')}</div></div>`).join('')}</div></div><div>
+ <div class="sp"><p class="tag">الأقرب موعدًا</p><h2>${E(N.n)}</h2><p class="lead rd">${E(N.t)}</p></div>
+ <div class="sp" id="lt">${N.due?`<p class="lead rd">حان موعد البدء، ولم يُسجَّل في المنصة أنه بدأ. كل يوم يتأخر فيه البدء يؤخر ما بعده.</p>`:''}<p class="no ${N.due?'':'ok'}">${E(N.b)}</p></div></div></div></section>`:''}
+${d.st.length?`<section class="mi" id="s5" data-t="الخطوات"><div class="hd"><h2>من الأرقام إلى العمل</h2></div><ol class="do" style="--ln:var(--l2)">${d.st.map(x=>`<li><a href="#" data-h="${E(x.h)}"><h3>${E(x.t)}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></h3><p>${E(x.s)}</p></a></li>`).join('')}</ol></section>`:''}
+${d.qs.length?`<section id="s6" data-t="الأسئلة"><div class="hd"><h2>أسئلة لم تُحسم بعد</h2></div><ul class="q">${d.qs.map(x=>`<li>${E(x)}</li>`).join('')}</ul></section>`:''}
+<section class="gr end" id="s7" data-t="الخاتمة"><h2>الخاتمة</h2><p class="lead rd">${E(d.t7)} ${mk(E(d.t8))}</p></section>
+<section class="src"><h3>المصادر</h3><p>${E(d.src)}</p></section>`;
+for(const e of document.querySelectorAll('.rd')){const w=n=>{for(const c of[...n.childNodes])if(c.nodeType===3){const f=document.createDocumentFragment();for(const t of c.data.split(/(\s+)/))if(t.trim()){const s=document.createElement('span');s.textContent=t;s.className='w';f.append(s)}else f.append(t);c.replaceWith(f)}else w(c)};w(e)}
+const S=[...document.querySelectorAll('section[data-t]')];$('nv').innerHTML=S.map(s=>`<a href="#${s.id}" aria-label="${s.dataset.t}" title="${s.dataset.t}"><i></i></a>`).join('');
+$('nv').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.hash.slice(1)).scrollIntoView()}});
+const shut=()=>parent.syClose();$('x').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-h]');if(a){e.preventDefault();parent.syClose(a.dataset.h)}});
+const arch='<svg viewBox="0 0 82 100" aria-hidden="true"><path class="f" d="M0 100V44C0 30 11 26 22 17C34 8 39 5 41 0C43 5 48 8 60 17C71 26 82 30 82 44V100Z"/><path class="l" d="M10 100V48C10 38 19 33 28 25C36 19 40 15 41 11C42 15 46 19 54 25C63 33 72 38 72 48V100Z"/></svg>';
+$('drs').innerHTML=M.map((m,i)=>`<div class="dr" title="${E(m.n)}">${arch}<b>${i+1}</b></div>`).join('')+`<div class="bd" id="bd">${W.length} من ${M.length}</div>`;if(M.length>30)$('drs').style.gridTemplateColumns='repeat(6,minmax(0,1fr))';
+const Y=[...document.querySelectorAll('#yg i')],C=[...document.querySelectorAll('#cl i')],rb=$('rb');
+const im=i=>`<img class="n0" src="${R[i].i0}" alt="المسجد القائم"><img class="n" src="${R[i].i1}" alt="المسجد أثناء إعادة البناء">`;for(const r of R)new Image().src=r.i1;
+const L=[...document.querySelectorAll('.rd')].map(e=>[e,[...e.querySelectorAll('.w')]]),set=(e,c,v)=>e.classList.toggle(c,v);
+let cur=-1;const last=(r,y)=>{let b=0;r.forEach((e,i)=>{if(e.getBoundingClientRect().top<y)b=i});return b},pick=(id,H,mob)=>{const r=[...$(id).children],b=last(r,H*(mob?.74:.52));r.forEach((e,i)=>set(e,'on',i===b));return b};
+function draw(){const H=innerHeight,mob=innerWidth<900,DH=document.documentElement.scrollHeight;
+S.forEach((s,i)=>{const r=s.getBoundingClientRect();$('nv').children[i].firstChild.style.setProperty('--v',cl((H*.6-r.top)/r.height))});if(scrollY+H>DH-4)$('nv').lastChild.firstChild.style.setProperty('--v',1);
+for(const[e,w]of L){const r=e.getBoundingClientRect(),p=RM||scrollY+H>DH-120?1:cl((H*.92-r.top)/(H*(mob?.3:.42)+r.height*.4));w.forEach((s,i)=>set(s,'on',i<p*w.length+.01&&p>0))}
+const op=cl((H*.8-$('op').getBoundingClientRect().top)/(H*.6));let c=0;$('drs').querySelectorAll('.dr').forEach((e,i)=>set(e,'o',/[px]/.test(M[i].h)&&++c<=op*W.length*1.25));set($('drs'),'dm',op>.8);set($('bd'),'on',op>.92);
+if(IX.length){const a=IX[pick('ix',H,mob)],lv=$('lv');$('ixn').textContent=a.n;$('ixv').textContent=a.i+'%';lv.style.transition='transform .6s cubic-bezier(.2,.8,.2,1),fill .4s';lv.style.transform=`translateY(${(100-a.i)*3.24}px)`;lv.style.fill=a.i<35?'#ff8578':a.i<60?'#faba42':'#2f9c80'}
+document.querySelectorAll('.br').forEach(b=>{if(b.getBoundingClientRect().top<H*.88)set(b,'on',true)});
+if(W.length){const q=pick('qt',H,mob);$('yq').textContent=d.q[q].q;$('yv').textContent=d.q[q].n+' في التنفيذ';Y.forEach(i=>{const s=+i.dataset.j<q*2+2;set(i,'p',s&&i.dataset.c==='p');set(i,'x',s&&i.dataset.c==='x')})}
+if(R.length){const bs=[...$('rbs').children],y=H*(mob?.8:.6),b=last(bs,y);if(b!==cur){cur=b;rb.innerHTML=im(b)}const r=bs[b].getBoundingClientRect();rb.style.setProperty('--v',cl((y-r.top-H*.08)/(r.height*.62)))}
+if(N){const k=cl((H-$('s4').getBoundingClientRect().top)/(H*1.1)),gone=$('lt').getBoundingClientRect().top<H*.62;C.forEach((i,n)=>{const v=n<k*C.length,a=i.dataset.d,e=i.dataset.e;set(i,'p',v&&i.dataset.c==='p');set(i,'x',v&&i.dataset.c==='x');set(i,'g',!!N.due&&gone&&e<d.k&&i.dataset.c!=='-');set(i,'t',gone&&a<=d.k&&d.k<=e)})}}
+let f=0;const rq=()=>{f||=requestAnimationFrame(()=>{f=0;draw()})};addEventListener('scroll',rq,{passive:true});addEventListener('resize',rq);draw();document.fonts?.ready.then(rq);
+}}
+</script></body></html>
