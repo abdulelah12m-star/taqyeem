@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=58">
+<link rel="stylesheet" href="dash.css?v=59">
 <link rel="preload" href="logo_white.png" as="image">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1570,7 +1570,7 @@ let prevH='',LNK=null;const SCR={};
 $('#amt').addEventListener('click',amtTap);
 // الضغط على النجوم يطلب الرمز، إلا داخل بطاقة أو رابط فيُفتح الرابط
 document.addEventListener('click',e=>{if(e.target.closest('.ms')&&!e.target.closest('a,button'))unlockStaff()});
-function render(fromData){if(!D||kbDg)return;amtBtn();alBadge();const h=route(),same=h===prevH,was=same?numsOf():null,sy=scrollY;if(!same)ov.big=null;if(h!=='home'){document.body.classList.remove('onep','hsb','hbig','hsd','hsx');g4Fit();setTimeout(h3Run)}mnClose();if(same)railX=$('.rail')?.scrollLeft??railX;const mvM=same&&(VW[h]||/^(board|cards|projects)$/.test(h))?mvPre():null,mvC=mvM&&h==='board'?mvCt():null;paint(fromData);prevH=h;
+function render(fromData){if(!D||kbDg)return;amtBtn();alBadge();const h=route(),same=h===prevH,was=same?numsOf():null,sy=scrollY;if(!same)ov.big=null;if(h!=='home'){document.body.classList.remove('onep','hsb','hbig','hsd','hsx');g4Fit();setTimeout(h3Run)}mnClose();if(same)railX=$('.rail')?.scrollLeft??railX;const mvM=same&&(VW[h]||/^(board|cards|projects)$/.test(h))?mvPre():null,mvC=mvM&&h==='board'?mvCt():null;paint(fromData);prevH=h;if(h==='calendar')cdRun();else cd9.p=null;
  if(h==='home'){initRail()}
  if(!document.querySelector('.sel'))initSel();
  if(h==='partners'&&!document.querySelector('.grip'))initDrag();
@@ -2326,20 +2326,20 @@ function calSide(L){const T=pNow(),s=cal.sel,d=pD(s),D1=L.filter(e=>e.k===s),W=c
  <section class="panel cld"><h3>${W.length||!nxt?'الأيام السبعة القادمة':'أقرب موعد قادم'}</h3>${(W.length?W:nxt?[nxt]:[]).map(([k,a])=>`<div class="clw"><button type="button" class="cldt" data-calk="${k}"><b>${fD(pD(k),0)}</b><small>${inD(k)}</small></button><div>${calGrp(a).map(calRow).join('')}</div></div>`).join('')||'<p class="clz">لا مواعيد مسجلة.</p>'}</section>`}
 function calGrid(L){const a=new Date(cal.y,cal.m,1),n=new Date(cal.y,cal.m+1,0).getDate(),T=dK(pNow()),by={};L.forEach(e=>(by[e.k]??=[]).push(e));
  return `<div class="clh" aria-hidden="true">${WD.map(w=>`<span><u>${w}</u><s>${WS[w]}</s></span>`).join('')}</div><div class="clm">${'<span></span>'.repeat(a.getDay())}${[...Array(n)].map((_,i)=>{const d=new Date(cal.y,cal.m,i+1),k=dK(d),g=calGrp(by[k]||[]),c=(by[k]||[]).length;
-  return `<button type="button" data-calk="${k}" class="${k===T?'td':''} ${k===cal.sel?'on':''}" aria-pressed="${k===cal.sel}" aria-label="${WD[d.getDay()]} ${fD(d)}${c?`، ${c===1?'موعد واحد':c===2?'موعدان':c+' مواعيد'}`:''}"><b>${i+1}</b>${g.slice(0,g.length>2?1:2).map(x=>`<em style="--c:${CT[x[0].t][1]}">${x.length>1?x.length+' ':''}${esc(CSH[x[0].l]||x[0].l)}</em>`).join('')}${g.length>2?`<em class="mr">+${g.length-1} أخرى</em>`:''}<span class="dts">${[...new Set(g.map(x=>x[0].t))].map(t=>`<i class="mk-${t}" style="background:${CT[t][1]}"></i>`).join('')}</span></button>`}).join('')}</div>`}
+  return `<button type="button" data-calk="${k}" class="${k===T?'td':''} ${k===cal.sel&&!cal.r?'on':''}${rgC(k)}" aria-pressed="${k===cal.sel}" aria-label="${WD[d.getDay()]} ${fD(d)}${c?`، ${c===1?'موعد واحد':c===2?'موعدان':c+' مواعيد'}`:''}"><b>${i+1}</b>${g.slice(0,g.length>2?1:2).map(x=>`<em style="--c:${CT[x[0].t][1]}">${x.length>1?x.length+' ':''}${esc(CSH[x[0].l]||x[0].l)}</em>`).join('')}${g.length>2?`<em class="mr">+${g.length-1} أخرى</em>`:''}<span class="dts">${[...new Set(g.map(x=>x[0].t))].map(t=>`<i class="mk-${t}" style="background:${CT[t][1]}"></i>`).join('')}</span></button>`}).join('')}</div>`}
 function vCal(){const T=pNow();if(cal.sel==null){cal.sel=dK(T);cal.y=T.getFullYear();cal.m=T.getMonth()}
  const A=calEv(),L=A.filter(e=>!cal.off.has(e.t)),ts=Object.keys(CT).filter(t=>A.some(e=>e.t===t)),wait=!pjReady();
  return `<h2>المواعيد</h2>${qaHTML()}
- <div class="clp"><section class="panel cl0"><header><h3>${PMN[cal.m]} ${cal.y}</h3><div><button type="button" class="btn gh" data-calt="1">اليوم</button><button type="button" class="clb" data-caln="-1" aria-label="الشهر السابق">${I(IC.rt)}</button><button type="button" class="clb" data-caln="1" aria-label="الشهر التالي">${I(IC.lt)}</button></div></header>
+ <div class="clp"><section class="panel cl0"><header><h3>${PMN[cal.m]} ${cal.y}</h3><div><button type="button" class="btn gh" data-calt="1">اليوم</button><button type="button" class="btn gh" data-rgm="1" aria-pressed="${!!cal.rm}">مدة</button><button type="button" class="clb" data-caln="-1" aria-label="الشهر السابق">${I(IC.rt)}</button><button type="button" class="clb" data-caln="1" aria-label="الشهر التالي">${I(IC.lt)}</button></div></header>
  ${ts.length>1?`<div class="clf" role="group" aria-label="أنواع المواعيد">${ts.map(t=>`<button type="button" data-calf="${t}" aria-pressed="${!cal.off.has(t)}"><i class="mk-${t}" style="background:${CT[t][1]}"></i>${CT[t][0]}</button>`).join('')}</div>`:''}
- ${calGrid(L)}${wait?`<p class="note" role="status">${LERR?'تعذّر تحميل السجلات، والمعروض مواعيد الخطة فقط.':'جارٍ تحميل الزيارات والعقود…'}</p>`:''}</section><div class="cls">${calSide(L)}</div></div>`}
+ ${calGrid(L)}${wait?`<p class="note" role="status">${LERR?'تعذّر تحميل السجلات، والمعروض مواعيد الخطة فقط.':'جارٍ تحميل الزيارات والعقود…'}</p>`:''}</section><div class="cls">${cdHTML(L)}${rgSide(L)}${cal.r||cal.rm?'':calSide(L)}</div></div>`}
 $('#app').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
  if(s.calp){pj.vw='c';pj.it=/^(op|mt|edu|dwa|ift|eid|sqy|atr)-/.exec(s.calp)?.[1]||'fix';pj.sel=s.calp;pj.st=pj.g=pj.q='';location.hash='projects';return}
  if(s.cala){if(!await needPin())return;openRec(s.cala,null,'');$('#rf_date').value=cal.sel;return}
  let foc=null;
- if(s.calk){const d=pD(s.calk);cal.sel=s.calk;cal.y=d.getFullYear();cal.m=d.getMonth();foc=`.clm [data-calk="${s.calk}"]`}
- else if(s.caln){const d=new Date(cal.y,cal.m+ +s.caln,1);cal.y=d.getFullYear();cal.m=d.getMonth();foc=`[data-caln="${s.caln}"]`}
- else if(s.calt){cal.sel=null;foc='[data-calt]'}
+ if(s.calk){const d=pD(s.calk);if(cal.rm)calPick(s.calk);else{cal.r=null;cal.sel=s.calk}cal.y=d.getFullYear();cal.m=d.getMonth();foc=`.clm [data-calk="${s.calk}"]`}
+ else if(s.caln){calMo(cdT()+ +s.caln);$(`[data-caln="${s.caln}"]`)?.focus({preventScroll:true});return}
+ else if(s.calt){cal.sel=null;cal.r=null;cal.rm=0;foc='[data-calt]'}
  else if(s.calf){cal.off.has(s.calf)?cal.off.delete(s.calf):cal.off.add(s.calf);foc=`[data-calf="${s.calf}"]`}
  else return;
  render();$(foc)?.focus({preventScroll:true})});
@@ -3319,6 +3319,40 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest('#msd '+
 // ---------- شريط التأخر على بطاقات اللوحة ----------
 const kbAt=r=>r.A?.t==='req'?R.requests.find(x=>'req-'+x.id===r.src)?.at:r.src?'':r.at,kbStl=r=>{const t=Date.parse(kbAt(r));return kbF(r)||!t?0:Math.floor((Date.now()-t)/DAY)};
 const kbTop=r=>kbL(r)?`<div class="kbtp">${brI(AIC.late)}متأخرة ${nDay(dd(pNow(),pD(r.due)))}</div>`:'',kbSl=r=>kbStl(r)>=14?`<div class="kbsl">بلا تحديث منذ ${nDay(kbStl(r))}</div>`:'';
+// ---------- قرص الأشهر ومدة الأيام ----------
+const cd9={p:null,raf:0,v:0,dg:null,ev:new Set()},cdT=()=>cal.y*12+cal.m,rgO=()=>cal.r&&cal.r[1]?[...cal.r].sort():null,rgN=(a,b)=>Math.round((pD(b)-pD(a))/DAY)+1,nDy=n=>n===1?'يوم واحد':n===2?'يومان':n<=10?n+' أيام':n+' يومًا';
+const cdHTML=L=>{cd9.ev=new Set(L.map(e=>e.k.slice(0,7)));return `<section class="panel cdl" id="cdl" role="slider" tabindex="0" aria-label="الشهر" aria-valuemin="0" aria-valuemax="99999" aria-valuenow="${cdT()}" aria-valuetext="${PMN[cal.m]} ${cal.y}"><i class="cdk"></i><div class="cdn"></div><div class="cdi"><b>${PMN[cal.m]}</b><span>${cal.y}</span><small>${cdS(L)}</small></div></section>`};
+const cdS=L=>{const r=rgO(),k=`${cal.y}-${String(cal.m+1).padStart(2,'0')}`,n=r?L.filter(e=>e.k>=r[0]&&e.k<=r[1]).length:L.filter(e=>e.k.startsWith(k)).length;return `${r?`<u>${rgT(r)}</u>`:''}<em>${r?nDy(rgN(...r))+'، ':''}${n?n===1?'موعد واحد':n===2?'موعدان':n<=10?n+' مواعيد':n+' موعدًا':'لا مواعيد'}</em>`};
+const rgT=([a,b])=>{const x=pD(a),y=pD(b);return a.slice(0,7)===b.slice(0,7)?`${x.getDate()} إلى ${fD(y,0)}`:`${fD(x,0)} إلى ${fD(y,0)}`};
+function cdDraw(){const e=$('#cdl');if(!e)return;const H=e.clientHeight,R=190,ED=34,cx=ED-R,cy=H/2,p=cd9.p,at=(r,t)=>[cx+r*Math.cos(t),cy+r*Math.sin(t)],S=.27;let h='';
+ for(let i=Math.floor(p)-4;i<=p+5;i++){const t=(i-p)*S;for(let j=0;j<5;j++){const u=t+j*S/5;if(Math.abs(u)>1)continue;const[x,y]=at(R-7,u);h+=`<s style="translate:${x}px ${y}px;rotate:${u}rad"></s>`}
+  if(Math.abs(t)>1)continue;const m=((i%12)+12)%12,yy=Math.floor(i/12),d=Math.min(1,Math.abs(i-p)),f=1-d,[x,y]=at(R+22+f*16,t),[a,b]=at(R,t),k=`${yy}-${String(m+1).padStart(2,'0')}`;
+  h+=`${cd9.ev.has(k)||d<.5?`<u class="${d<.5?'on':''}" style="translate:${a}px ${b}px"></u>`:''}<button type="button" tabindex="-1" data-cdm="${i}" aria-label="${PMN[m]} ${yy}" style="translate:${x}px ${y}px;rotate:${t}rad;font-size:${20+f*26}px;opacity:${Math.max(.25,1-Math.abs(i-p)*.27)}">${String(m+1).padStart(2,'0')}</button>`}
+ e.querySelector('.cdn').innerHTML=h}
+function cdRun(){cancelAnimationFrame(cd9.raf);if(!$('#cdl'))return;if(cd9.p==null){cd9.p=cdT()-(RM?0:2)}let t0=performance.now();const f=t=>{if(cd9.dg)return;const dt=Math.min(.04,(t-t0)/1000);t0=t;const T=cdT();cd9.v+=((T-cd9.p)*120-cd9.v*19)*dt;cd9.p+=cd9.v*dt;if(RM||Math.abs(T-cd9.p)<.002&&Math.abs(cd9.v)<.01){cd9.p=T;cd9.v=0;cdDraw();return}cdDraw();cd9.raf=requestAnimationFrame(f)};cd9.raf=requestAnimationFrame(f)}
+// الانتقال بين الأشهر: الأرقام القديمة تصعد وتتلاشى والجديدة تدخل مكانها
+function calMo(i){const d=i-cdT();if(!d){cdRun();return}const g=$('.clm'),o=g?.cloneNode(true),fc=document.activeElement?.id==='cdl',ti=$('.cl0 h3')?.textContent;cal.y=Math.floor(i/12);cal.m=((i%12)+12)%12;render();if(fc)$('#cdl')?.focus({preventScroll:true});calFx(o,ti,d>0?1:-1)}
+function calFx(o,ti,s){const g=$('.clm'),h=$('.cl0 h3');if(RM||!g||!o)return;const T={duration:420,easing:EASE,fill:'both'};o.classList.add('clo');o.setAttribute('aria-hidden','true');o.inert=true;g.before(o);
+ [...g.children].forEach((c,i)=>c.animate([{opacity:0,filter:'blur(6px)',transform:`translateY(${22*s}px)`},{opacity:1,filter:'none',transform:'none'}],{...T,delay:(i/7|0)*28,fill:'backwards'}));
+ Promise.all([...o.children].map((c,i)=>c.animate([{opacity:1,filter:'none',transform:'none'},{opacity:0,filter:'blur(6px)',transform:`translateY(${-22*s}px)`}],{...T,duration:260,delay:(i/7|0)*18}).finished)).catch(()=>0).then(()=>o.remove());
+ if(ti&&ti!==h.textContent){const n=h.textContent;h.innerHTML=`<span class="cr9"><i>${esc(ti)}</i><b>${esc(n)}</b></span>`;const[a,b]=h.firstChild.children;a.animate([{transform:'none'},{transform:`translateY(${-105*s}%)`}],T);b.animate([{transform:`translateY(${105*s}%)`},{transform:'none'}],T).onfinish=()=>{if(h.isConnected)h.textContent=n}}}
+// تحديد مدة: أول يوم ثم آخر يوم، أو سحب بالمؤشر على الأيام
+function calPick(k){if(!cal.r||cal.r[1])cal.r=[k,''];else{cal.r=[cal.r[0],k].sort();cal.rm=0}cal.sel=cal.r[0]}
+const rgPaint=(a,b)=>{const[x,y]=[a,b].sort();document.querySelectorAll('.clm [data-calk]').forEach(e=>{const k=e.dataset.calk;e.classList.toggle('rg9',k>=x&&k<=y);e.classList.toggle('ra9',k===x);e.classList.toggle('rz9',k===y)})};
+const rgC=k=>{const r=rgO()||(cal.r&&[cal.r[0],cal.r[0]]);return r&&k>=r[0]&&k<=r[1]?` rg9 ${k===r[0]?'ra9':''} ${k===r[1]?'rz9':''}`:''};
+function rgSide(L){if(cal.rm&&!cal.r?.[0])return `<section class="panel cld rgp" aria-live="polite"><h3>اختر أول يوم في المدة</h3></section>`;if(cal.r&&!cal.r[1])return `<section class="panel cld rgp" aria-live="polite"><h3>من ${fD(pD(cal.r[0]),0)}</h3><p class="note">اختر آخر يوم</p></section>`;
+ const r=rgO();if(!r)return '';const X=L.filter(e=>e.k>=r[0]&&e.k<=r[1]),C=Object.keys(CT).map(t=>[t,X.filter(e=>e.t===t).length]).filter(x=>x[1]);
+ return `<section class="panel cld rgp" aria-live="polite"><h3>${rgT(r)}</h3><p class="note">${nDy(rgN(...r))}</p>${C.length?`<div class="rgc">${C.map(([t,n])=>`<span><i class="mk-${t}" style="background:${CT[t][1]}"></i>${CT[t][0]} <b>${n}</b></span>`).join('')}</div>`:''}<div class="rgl">${calDays(L,...r).map(([k,a])=>`<div class="clw"><button type="button" class="cldt" data-calk="${k}"><b>${fD(pD(k),0)}</b><small>${WD[pD(k).getDay()]}</small></button><div>${calGrp(a).map(calRow).join('')}</div></div>`).join('')||'<p class="clz">لا مواعيد في هذه المدة.</p>'}</div><div class="acts">${X.length?'<button type="button" class="btn" data-rgc="1">نسخ المواعيد</button>':''}<button type="button" class="btn gh" data-rgx="1">إلغاء المدة</button></div></section>`}
+{let dn=null,mv=0,last=0;const A=$('#app');
+A.addEventListener('pointerdown',e=>{const D=e.target.closest('#cdl');if(D){cd9.dg={y:e.clientY,p:cd9.p??cdT(),m:0};cd9.v=0;return}if(e.pointerType!=='mouse'||e.button)return;const b=e.target.closest('.clm [data-calk]');if(b){dn=b.dataset.calk;mv=0}});
+addEventListener('pointermove',e=>{const g=cd9.dg;if(g){const d=g.y-e.clientY;if(Math.abs(d)>4)g.m=1;if(g.m){cd9.p=g.p+d/54;cdDraw()}return}
+ const k=e.target.closest?.('.clm [data-calk]')?.dataset.calk;if(!k)return;if(dn&&k!==dn)mv=k;if(dn&&mv){mv=k;rgPaint(dn,k)}else if(cal.rm&&cal.r&&!cal.r[1])rgPaint(cal.r[0],k)});
+addEventListener('pointerup',()=>{const g=cd9.dg;if(g){cd9.dg=null;if(g.m){last=Date.now();calMo(Math.round(cd9.p))}return}if(dn&&mv){last=Date.now();cal.r=[dn,mv].sort();cal.rm=0;cal.sel=cal.r[0];render()}dn=null;mv=0});
+addEventListener('pointercancel',()=>{if(cd9.dg){cd9.dg=null;cdRun()}dn=null});
+A.addEventListener('click',async e=>{if(Date.now()-last<60){e.stopImmediatePropagation();return}const b=e.target.closest('[data-cdm],[data-rgm],[data-rgx],[data-rgc]');if(!b)return;const s=b.dataset;
+ if(s.cdm){calMo(+s.cdm);return}if(s.rgm){cal.rm=cal.rm?0:1;cal.r=null;render();$('[data-rgm]')?.focus({preventScroll:true});return}if(s.rgx){cal.r=null;cal.rm=0;render();$('[data-rgm]')?.focus({preventScroll:true});return}
+ const r=rgO(),t=`مواعيد ${rgT(r)}\n\n`+calDays(calOn(),...r).map(([k,a])=>`${WD[pD(k).getDay()]} ${fD(pD(k),0)}\n${a.map(x=>`- ${x.l}: ${x.n}`).join('\n')}`).join('\n\n');try{await navigator.clipboard.writeText(t);mvCopy(b,'نُسخت')}catch{toast('تعذّر النسخ من هذا المتصفح')}},true);
+A.addEventListener('keydown',e=>{if(e.target.id!=='cdl')return;const d={ArrowDown:1,ArrowUp:-1,ArrowLeft:1,ArrowRight:-1,PageDown:12,PageUp:-12}[e.key];if(!d)return;e.preventDefault();calMo(cdT()+d)})}
 // ---------- boot ----------
 fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);applyEv();setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
 }
