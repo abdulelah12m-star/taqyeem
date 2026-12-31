@@ -840,7 +840,7 @@ const SCH={
    ['ry','سنة التقييم','number'],['rate','التقييم الربعي (من 5)','rate'],['note','ملاحظات','area']],
   cols:['name','cat','spec','no','end','value','status'],st:'status',sort:'name'},
  projects:{t:'المشاريع',one:'المشروع',lead:'',f:[['status','الحالة','sel',0,['لم يبدأ','تحضير','قيد التنفيذ','متوقف','مكتمل']],['prog','نسبة الإنجاز %','number'],['ps','البدء المخطط','date'],['pe','الانتهاء المخطط','date'],['as','تاريخ البدء الفعلي','date'],['fe','الانتهاء المتوقع (إن اختلف عن الخطة)','date'],['ae','تاريخ الانتهاء الفعلي','date'],
-   ['next','الموعد القادم','date'],['nextt','وصف الموعد القادم','text'],['con','المقاول','text'],['note','ملاحظات','area']],cols:['status','prog'],st:'status',sort:'status'},
+   ['next','الموعد القادم','date'],['nextt','وصف الموعد القادم','text'],['eng','المكتب الهندسي','text'],['con','المقاول','text'],['note','ملاحظات','area']],cols:['status','prog'],st:'status',sort:'status'},
  docs:{t:'مستندات المسجد',one:'مستند',lead:'',f:[['m','المسجد','mosque',1],['type','النوع','sel',1,['الصك','المخططات','العقود','التقارير','الضمانات','أخرى']],['title','اسم المستند','text'],['url','رابط الملف','url',1],['dd','تاريخ المستند','date'],['note','ملاحظات','area']],cols:['m','type','title','dd'],st:'type',sort:'dd'},
  prjs:{t:'مشاريع المسارات',one:'مشروع',lead:'',f:[['title','اسم المشروع','text',1],['tk','المسار','tk',1],['ms','المساجد المشمولة','mosques'],['start','تاريخ البداية','date'],['end','تاريخ النهاية','date'],['status','الحالة','sel',0,['مخطط','قيد التنفيذ','مكتمل','متوقف']],['budget','ميزانية المشروع (ريال)','number'],['owner','المسؤول','text'],['note','ملاحظات','area']],cols:['title','tk','ms','status'],st:'status',sort:'start'},
  pgms:{t:'قائمة المسارات',one:'مسار',lead:'',f:[['title','اسم المسار','text',1],['asp','الجانب','sel',1,['الصيانة','التشغيل','التعليم','الدعوة','التفطير','الأعياد','السقيا','التعطير']],['A','المستوى لتصنيف A','sel',0,PFQ0],['B','المستوى لتصنيف B','sel',0,PFQ0],['C','المستوى لتصنيف C','sel',0,PFQ0],['cost','التكلفة السنوية المقدرة للمسجد الواحد (ريال)','number'],['note','ملاحظات','area']],cols:['title','asp'],st:'asp',sort:'title'},
@@ -956,7 +956,7 @@ const FGR={tasks:TB_FGR,visits:[['','m date type visitor'],['التقييم وا
  initiatives:[['','title owner status progress desc'],['المدة','start end'],['الميزانية','budget spent'],['النطاق والأثر','ms kpi']],
  dues:[['','sid month type amount'],['الصرف','status paid']],
  partners:[['','name spec cat status'],['التواصل','cname cphone cemail cemerg'],['العقد','no value start end pay resp pdf'],['النطاق','scope ms'],['التقييم','ry rate']],
- projects:[['الحالة','status prog con'],['المدة','ps pe as ae fe'],['الموعد القادم','next nextt']],
+ projects:[['الحالة','status prog eng con'],['المدة','ps pe as ae fe'],['الموعد القادم','next nextt']],
  prjs:[['','title tk owner budget status'],['المدة','start end'],['النطاق','ms']],
  pgms:[['','title cost asp'],['المستوى لكل تصنيف','A B C']],
  programs:[['','year budget'],['الأرباع','q1 q2 q3 q4'],['الصرف','spent']]};
@@ -1920,12 +1920,14 @@ const PG={rb:'هدم وإعادة بناء',rp:'إصلاحات وتأهيل',un:
 const PS={late:'متأخرة',run:'جارية',due:'حان موعدها',next:'قادمة',stop:'متوقفة',done:'مكتملة',none:'بلا تواريخ'};
 const PS1={late:'متأخر',run:'جارٍ',due:'حان موعده',next:'قادم',stop:'متوقف',done:'مكتمل',none:'بلا تواريخ'};
 const pjReady=()=>mode!=='wait'&&(mode!=='sheets'||PJL);
+// عقود المخططات والتصميم والإشراف للمكتب الهندسي، وما عداها للمقاول
+const ctEng=c=>/مخططات|تصميم|إشراف|استشار/.test(c.type||'')||(!c.type||c.type==='أخرى')&&/هندس|استشار/.test(c.contractor||''),ctNm=L=>[...new Set(L.map(c=>c.contractor).filter(Boolean))].join('، ');
 function pjList(){const T=pNow(),L=[];
  for(const m of planM()){const un=m.track==='تحت التنفيذ',seg=[];if(!m.w&&!un)continue;const h=m.h8||[];
   if(m.plan)seg.push(...planSeg(m));else h.forEach((x,i)=>{if(x!=='تحضير'&&x!=='تنفيذ')return;const l=seg[seg.length-1];if(l&&l.t===x&&l.i===i-1){l.i=i;l.b=hB(i+1)}else seg.push({t:x,i,a:hB(i),b:hB(i+1)})});
   const r=R.projects.find(x=>x.id==='prj-'+m.k)||{},ct=recOf('mcontracts',m.k).filter(c=>c.status!=='ملغى');
   if(!seg.length&&pD(r.ps)&&pD(r.pe))seg.push({t:'تنفيذ',a:pD(r.ps),b:nx1(pD(r.pe))});
-  L.push({id:'prj-'+m.k,m,name:m.name,g:un?'un':isRb(m)?'rb':'rp',seg,r,st0:r.status,prog:num(r.prog),as:pD(r.as),ae:pD(r.ae),fe:pD(r.fe),con:r.con||ct.map(c=>c.contractor).filter(Boolean).join('، '),cost:m.w?m.cost:null})}
+  L.push({id:'prj-'+m.k,m,name:m.name,g:un?'un':isRb(m)?'rb':'rp',seg,r,st0:r.status,prog:num(r.prog),as:pD(r.as),ae:pD(r.ae),fe:pD(r.fe),con:r.con||ctNm(ct.filter(c=>!ctEng(c))),eng:r.eng||ctNm(ct.filter(ctEng)),cost:m.w?m.cost:null})}
  for(const r of R.initiatives){const a=pD(r.start),b=pD(r.end),run=r.status==='قيد التنفيذ',dn=r.status==='مكتمل';L.push({id:r.id,ini:1,name:r.title,g:trkOf('initiatives',r)==='build'?'build':'dev',seg:a&&b?[{t:'تنفيذ',a,b:nx1(b)}]:[],r,st0:r.status,prog:num(r.progress),as:run||dn?a:null,ae:dn?b:null,fe:null,con:r.owner,cost:+r.budget||0})}
  for(const p of L){p.ps=p.seg[0]?.a||null;p.pe=p.seg.length?p.seg[p.seg.length-1].b:null;const last=p.pe&&new Date(p.pe-DAY);p.last=last;
   if(p.st0==='مكتمل'||p.ae){p.st='done';p.late=p.ae&&last?Math.max(0,dd(p.ae,last)):0;p.le=p.ae}
@@ -1961,7 +1963,7 @@ function pjPanel(){if(/^(op|mt|edu|dwa|ift|eid|sqy|atr)-/.test(pj.sel||''))retur
  ${p.m?`<div class="siteb">${siteHTML(p.m.k,1)}</div>`:''}
  <div class="pjj"><div><span>نسبة الإنجاز</span>${dn||p.prog!=null?`<b>${dn?100:Math.min(100,p.prog)}%</b>`:nil('لم تُدخل بعد')}</div><div class="pjz"><i style="width:${dn?100:Math.min(100,p.prog||0)}%"></i>${p.el&&!dn?`<u style="right:${p.el*100}%"></u>`:''}</div>${p.el&&!dn?`<small>انقضى ${Math.round(p.el*100)}% من المدة المخططة</small>`:''}</div>
  ${sgHTML(p)||steps}
- <dl>${row('الموعد القادم',next)}${row('البدء المخطط',p.ps?fD(p.ps):nil())}${row('البدء الفعلي',p.as?fD(p.as):p.st==='next'?'<em>لم يبدأ</em>':nil())}${row('الانتهاء المخطط',p.last?fD(p.last):nil())}${p.ae?row('الانتهاء الفعلي',fD(p.ae)):p.fe?row('الانتهاء المتوقع',fD(p.fe)):''}${row(p.ini?'المسؤول':'المقاول',p.con?esc(p.con):nil('لم يُحدد بعد'))}${row('الميزانية',p.cost==null?'<em>خارج خطة 2027م</em>':ms(p.cost)+(lk()?'':' ريال'))}${r.at?row('آخر تحديث',fD(new Date(r.at))):''}</dl>
+ <dl>${row('الموعد القادم',next)}${row('البدء المخطط',p.ps?fD(p.ps):nil())}${row('البدء الفعلي',p.as?fD(p.as):p.st==='next'?'<em>لم يبدأ</em>':nil())}${row('الانتهاء المخطط',p.last?fD(p.last):nil())}${p.ae?row('الانتهاء الفعلي',fD(p.ae)):p.fe?row('الانتهاء المتوقع',fD(p.fe)):''}${p.ini?'':row('المكتب الهندسي',p.eng?esc(p.eng):nil('لم يُحدد بعد'))}${row(p.ini?'المسؤول':'المقاول',p.con?esc(p.con):nil('لم يُحدد بعد'))}${row('الميزانية',p.cost==null?'<em>خارج خطة 2027م</em>':ms(p.cost)+(lk()?'':' ريال'))}${r.at?row('آخر تحديث',fD(new Date(r.at))):''}</dl>
  ${r.note||r.desc?`<p class="note">${esc(r.note||r.desc)}</p>`:''}
  ${p.m?.works?.length?`<details><summary>الأعمال المطلوبة <span>${p.m.works.length}</span></summary><ul>${p.m.works.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:''}
  <div class="pja"><button type="button" class="btn" ${p.ini?`data-red="${p.g==='build'?'builds':'initiatives'}|${esc(p.id)}"`:`data-pjed="${p.m.k}"`}>تحديث التقدم</button>${p.m?`<button type="button" class="btn gh" data-radd="mreq|${p.m.k}">إضافة طلب صيانة</button><a href="#j-${esc(p.id)}">العقود والميزانية</a><a href="#mosque-${p.m.k}">بطاقة المسجد</a>`:''}</div></aside>`}
@@ -2539,7 +2541,7 @@ function rpMosq(X){const{one,all,M,K,inS}=X,A=M.filter(m=>mIdx(m)!=null),$$=rpAm
   if(A.length)add('axes','التقييم الفني',rpBar(lv)+rpSite(m));
   if(m.evs?.length){const Ch=evCh(m.s0,m.scores);add('ev','قبل الإصلاح وبعده',`<div class="rev"><div><span>قبل</span><b>${ixS(m.s0)??'—'}%</b></div>${di('chevron-left')}<div><span>الآن</span><b>${ixS(m.scores)??'—'}%</b></div><p>آخر تقييم ${dt(m.evs.at(-1).date)}${m.evs.at(-1).by?GP+esc(m.evs.at(-1).by):''}</p></div>`+rpT(['المحور','قبل','الآن'],Ch.map(x=>[esc(x.n),scT(x.a),scT(x.b)])))}
   if(m.works.length)add('works','الأعمال المطلوبة',`<ul class="rpw">${m.works.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${m.notes.length?`<p>${m.notes.map(x=>ip(esc(x))).join(GP)}</p>`:''}`);
-  const p=P[0];add('sched','البرنامج الزمني',p?.seg.length?rpGantt([p])+rpKV([...p.seg.map(s=>[s.t,`${fD(s.a)} – ${fD(new Date(s.b-DAY))}`]),['الوضع الحالي',esc(pjTxt(p))],['نسبة الإنجاز',p.prog!=null?p.prog+'%':''],['المقاول',esc(p.con||'')]]):'');
+  const p=P[0];add('sched','البرنامج الزمني',p?.seg.length?rpGantt([p])+rpKV([...p.seg.map(s=>[s.t,`${fD(s.a)} – ${fD(new Date(s.b-DAY))}`]),['الوضع الحالي',esc(pjTxt(p))],['نسبة الإنجاز',p.prog!=null?p.prog+'%':''],['المكتب الهندسي',esc(p.eng||'')],['المقاول',esc(p.con||'')]]):'');
   comp=rpT(['المكوّن','الموقع','العدد','الحالة','ملاحظات'],C.map(c=>[`<b>${esc(c.item)}</b>`,esc(c.place),c.count===''?'':fmt(c.count),rpTag(c.cond),esc(c.note)]))}
  else{
   add('sum','الملخص',rpTiles([['arch',M.length,'مسجدًا وجامعًا'],['gauge',avg,'متوسط مؤشر الحالة'],['wrench',tot[1]+tot[2],'محور حرج أو ضعيف'],$$?['banknote',mon(sum(M,m=>m.cost)),'تكلفة الإصلاحات','ريال']:['calendar-check',P.filter(p=>p.seg.length).length,'مشروع مجدول'],['clipboard-check',A.length,'مسجد مقيَّم'],['layers',fmt(sum(M,mArea)),'إجمالي المساحة','م²'],['hammer',M.filter(isRb).length,'هدم وإعادة بناء'],$$?['calendar-check',P.filter(p=>p.seg.length).length,'مشروع مجدول']:['building-2',new Set(M.map(m=>m.city||m.region)).size,'مدينة ومحافظة']])+(A.length?rpBar(lv):''));
@@ -2624,7 +2626,7 @@ function xlMosq(X){const $$=rpAmt(),M=X.M,A=M.filter(m=>mIdx(m)!=null),sub=`${X.
  return[{n:'المساجد',t:X.one?X.one.name:'قائمة المساجد',sub,head:['المسجد','الرمز المعتمد','المنطقة','المدينة','الحي','الفئة','نوع العمل','المساحة م²','مؤشر الحالة %','محاور حرجة','محاور ضعيفة',...($$?['برنامج المنح (ريال)','برنامج الإصلاحات (ريال)']:[]),'أبرز الاحتياجات'],rows:M.map(m=>{const e=mIdx(m)!=null;return[m.name,m.code||'',m.region||'',m.city||'',m.hood||'',m.cls,payOnly(m)?'رواتب فقط':m.group,xNum(mArea(m)),e?Math.round(mIdx(m)):'',e?c1(m,1):'',e?c1(m,2):'',...($$?[gnV(GM[m.k]),m.w?m.cost:'']:[]),m.needs||'']})},
  FP.length&&{n:'الملفات التعريفية',t:'الملفات التعريفية',sub,head:['المسجد','الرمز المعتمد',...FP.map(x=>x[1])],rows:M.filter(m=>FP.some(([k])=>pf(m)[k])).map(m=>[m.name,m.code||'',...FP.map(([k,,t])=>t==='number'?xNum(pf(m)[k]):pf(m)[k]||'')])},
  A.length&&{n:'خريطة الحالة',t:'خريطة الحالة',sub:sub+'، 1 حرجة، 2 ضعيفة، 3 متوسطة، 4 جيدة، 5 ممتازة',head:['المسجد','المؤشر %',...D.axes],hh:64,w:[34,11,...D.axes.map(()=>12)],sc:2,rows:[...A].sort((a,b)=>mIdx(a)-mIdx(b)).map(m=>[m.name,Math.round(mIdx(m)),...m.scores])},
- P.length&&{n:'البرنامج الزمني',t:'البرنامج الزمني',sub,head:['المشروع','النوع','بداية التحضير','نهاية التحضير','بداية التنفيذ','نهاية التنفيذ','الوضع','نسبة الإنجاز %','المقاول'],rows:P.sort((a,b)=>a.ps-b.ps).map(p=>{const f=t=>{const s=p.seg.find(x=>x.t===t);return s?[dK(s.a),dK(new Date(s.b-DAY))]:['','']};return[p.name,PG[p.g],...f('تحضير'),...f('تنفيذ'),pjTxt(p),p.prog??'',p.con||'']})},
+ P.length&&{n:'البرنامج الزمني',t:'البرنامج الزمني',sub,head:['المشروع','النوع','بداية التحضير','نهاية التحضير','بداية التنفيذ','نهاية التنفيذ','الوضع','نسبة الإنجاز %','المكتب الهندسي','المقاول'],rows:P.sort((a,b)=>a.ps-b.ps).map(p=>{const f=t=>{const s=p.seg.find(x=>x.t===t);return s?[dK(s.a),dK(new Date(s.b-DAY))]:['','']};return[p.name,PG[p.g],...f('تحضير'),...f('تنفيذ'),pjTxt(p),p.prog??'',p.eng||'',p.con||'']})},
  X.one&&comps.some(c=>filled(c)&&X.inS(c))&&xlComps(X),...['visits','mreq','opreq','mcontracts','opcontracts','actcontracts','devcontracts','buildcontracts','activities','prjs'].map(v=>xlRec(v,X,$$))].filter(s=>s&&s.rows.length)}
 async function xlReport(){const X=rpScope();await xlsx(rpTitle(),rp.k==='mosques'?xlMosq(X):[rp.k==='registry'?xlComps(X):xlRec(rp.k,X,rpAmt())])}
 const XLA={all:true,inS:()=>true};
@@ -2663,7 +2665,7 @@ function apRef(k){const[,t,x]=/^([a-z]+)-(.*)$/s.exec(k)||[],b=/-\d{4}-\d\d-\d\d
  if(t==='ml'){const y=mlAll('').find(y=>k===`ml-${y.r.id}-${y.i}-${y.st}`);return y&&{x:y,c:MLC(y.r),v:MLC(y.r)==='contracts'?ctV(y.r):'activities',r:y.r,n:y.p?'دفعة':'معلم',ms:mlKs(y.r)}}return null}
 const apKeys=()=>[...new Set(alerts(1).join('').matchAll(/data-ak="([^"]+)"/g))].map(m=>m[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'));
 function apHTML(k){const A=AKA.get(k),z=apRef(k);if(!A||!z)return '';const K=apKeys(),i=K.indexOf(k),row=(l,v)=>v?`<div><dt>${l}</dt><dd>${v}</dd></div>`:'',M=z.ms.map(m=>BY[m]).filter(Boolean),r=z.r;let D1='';
- if(z.p){const p=z.p;D1=row('الحالة',esc(pjTxt(p)))+p.seg.map(s=>row(s.t,planTxt(s).replace(/^[^:]+: /,''))).join('')+row('المقاول',esc(p.con)||'<em>لم يُحدد بعد</em>')+(p.prog!=null?row('نسبة الإنجاز',p.prog+'%'):'')+(p.cost?row('التكلفة التقديرية',ms(p.cost)+(lk()?'':' ريال')):'')+row('ملاحظات',esc(p.r.note||''))}
+ if(z.p){const p=z.p;D1=row('الحالة',esc(pjTxt(p)))+p.seg.map(s=>row(s.t,planTxt(s).replace(/^[^:]+: /,''))).join('')+(p.ini?'':row('المكتب الهندسي',esc(p.eng)||'<em>لم يُحدد بعد</em>'))+row('المقاول',esc(p.con)||'<em>لم يُحدد بعد</em>')+(p.prog!=null?row('نسبة الإنجاز',p.prog+'%'):'')+(p.cost?row('التكلفة التقديرية',ms(p.cost)+(lk()?'':' ريال')):'')+row('ملاحظات',esc(p.r.note||''))}
  else{if(z.x)D1=row(z.n,esc(z.x.t))+row('الموعد',fD(pD(z.x.d)))+row('المتطلب',esc(z.x.q||''))+(z.x.p?row('المبلغ',ms(z.x.amt)+(lk()?'':' ريال')):'');
   D1+=SV(z.v).f.filter(([f,,t])=>!['m','ms','mls','rate'].includes(f)&&!['cname','cphone','cemail','cemerg'].includes(f)&&t!=='url'&&r[f]!==''&&r[f]!=null).map(([f,l,t])=>row(esc(l.replace(/ \(.*/,'')),t==='date'?fD(pD(r[f])):cellV(z.c,r,f)+(!lk()&&MONEY[z.c]?.includes(f)?' ريال':''))).join('')}
  const m=M.length===1&&M[0],ph=m&&phOf(m.k),lv=m&&lastV(m.k),t=A.t||r?.title||m?.name||'';
