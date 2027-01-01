@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=65">
+<link rel="stylesheet" href="dash.css?v=66">
 <link rel="preload" href="logo_white.png" as="image">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -886,7 +886,7 @@ function recTable(v,list,showM,groups,gv){const c=cOf(v);
  if(!list.length)return `<div class="empty">لا توجد سجلات بعد.</div>`;
  let cols=showM?SCH[c].cols:(SCH[c].mcols||SCH[c].cols).filter(k=>k!=='m');if(groups?.hide)cols=cols.filter(k=>k!==groups.hide);
  const nar=innerWidth<1100,vm=showM?lvG('r'):'';if(vm==='c'&&!nar)return recCards(v,list,groups);const tb=vm==='t'&&nar,pin=tb&&['title','name','sid','m'].find(k=>cols.includes(k));if(pin)cols=[pin,...cols.filter(k=>k!==pin)];
- return `<div class="rcw ${tb?'ib-tw':''}"><table class="t ${tb?'ib-tb pin':'stack rct'}"><thead><tr>${cols.map(k=>{const l=k==='no'?'الرقم':k==='m'?'المسجد':esc(FL(c,k)?.[1]||k);return `<th class="h-${k} ${k===pin?'pc':''}">${gv&&!nar&&GB8[c]?.includes(k)?`<button type="button" class="gh8" data-gc="${gv}|${k}" title="اسحبه إلى الشريط للتجميع">${l}</button>`:l}</th>`}).join('')}<th></th></tr></thead><tbody>${(groups||[['',list]]).map(([g,rows])=>(g?`<tr class="sgr"><td colspan="${cols.length+1}">${g}</td></tr>`:'')+rows.map(r=>`<tr class="${xr===v+'|'+r.id?'xro':''}">${cols.map(k=>`<td class="c-${k} ${k===pin?'pc':''}">${cellV(c,r,k)}${k==='title'&&['contracts','requests'].includes(c)?`<small class="lkl">${lkHtml(r)}</small>${c==='contracts'?mlDots(r):''}`:''}</td>`).join('')}<td class="rca">${bar8(v,r)}</td></tr>${xr===v+'|'+r.id?xrRow(v,c,r,cols):''}`).join('')).join('')}</tbody></table></div>`}
+ return `<div class="rcw ${tb?'ib-tw':''}"><table class="t ${tb?'ib-tb pin':'stack rct'}"><thead><tr>${cols.map(k=>{const l=k==='no'?'الرقم':k==='m'?'المسجد':esc(FL(c,k)?.[1]||k);return `<th class="h-${k} ${k===pin?'pc':''}">${gv&&!nar&&GB8[c]?.includes(k)?`<button type="button" class="gh8" data-gc="${gv}|${k}" title="اسحبه إلى الشريط للتجميع">${l}</button>`:l}</th>`}).join('')}<th></th></tr></thead><tbody>${(groups||[['',list]]).map(([g,rows])=>(g?`<tr class="sgr"><td colspan="${cols.length+1}">${g}</td></tr>`:'')+rows.map(r=>`<tr class="${xr===v+'|'+r.id?'xro':''}">${cols.map(k=>`<td class="c-${k} ${k===pin?'pc':''} ${tb?'':hrR(c,k,cols)}">${cellV(c,r,k)}${k==='title'&&['contracts','requests'].includes(c)?`<small class="lkl">${lkHtml(r)}</small>${c==='contracts'?mlDots(r):''}`:''}</td>`).join('')}<td class="rca">${bar8(v,r)}</td></tr>${xr===v+'|'+r.id?xrRow(v,c,r,cols):''}`).join('')).join('')}</tbody></table></div>`}
 // صفحة بلا سجلات: ماذا ستعرض بعد أول إضافة، بدل الأصفار والجداول الفارغة
 const EMP={
  visits:['clipboard-check','سجّل أول زيارة ليتكوّن سجل المتابعة',['نتيجة كل زيارة وملاحظاتها والإجراءات المطلوبة','تنبيه حين يحل موعد الزيارة القادمة','ظهور الزيارات في صفحة المواعيد']],
@@ -3620,6 +3620,8 @@ function hrPart(){const k=route();if(!k.startsWith('partner-'))return;const t=$(
 // 9 الموعد القادم يقود نافذة المشروع
 function hrWin(p,nx,a){const d=nx||a?.[0];if(!d)return '';const n=dd(d,pNow());return `<div class="hr-w"><small>${esc(nx?p.r.nextt||'الموعد القادم':a[1]+' حسب الخطة')}</small><div><b>${fD(d,0)}</b><em class="${n<0?'bad':''}">${inD(dK(d))}</em></div><dl>${[['البدء المخطط',p.ps?fD(p.ps):'—'],['الانتهاء المخطط',p.last?fD(p.last):'—']].map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`}
 new MutationObserver(()=>{hrTools();hrSec();hrPart()}).observe($('#app'),{childList:true,subtree:true});
+const HRL={visits:['m','type'],staff:['name'],dues:['sid'],partners:['name'],evals:['m','date']},HRS={requests:['m'],contracts:['contractor'],visits:['type'],staff:['role','m'],activities:['m'],partners:['cat'],prjs:['ms'],initiatives:['owner']};
+const hrR=(c,k,C)=>{const l=(HRL[c]||['title']).find(x=>C.includes(x));return k===l?'hr-l':!l?'':HRS[c]?.includes(k)?'hr-s'+(['contractor','ms','owner'].includes(k)?' hr-n':''):k==='status'&&c==='visits'?'hr-b hr-n':['status','priority','result'].includes(k)?'hr-b':k==='no'?'hr-m hr-x':'hr-m'};
 // ---------- boot ----------
 fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);applyEv();setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
 }
