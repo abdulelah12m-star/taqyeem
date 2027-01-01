@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=66">
+<link rel="stylesheet" href="dash.css?v=67">
 <link rel="preload" href="logo_white.png" as="image">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1459,7 +1459,7 @@ async function delRec(coll,id){if(!await needPin())throw{code:'pin'};await colla
 // 2 الحذف بتأكيد في مكانه
 let HOK=null;
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.del'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('.del,[data-rdel],[data-del]');if(b&&HOK!==b){e.preventDefault();e.stopImmediatePropagation();hrDel(b)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.del,[data-rdel],[data-del]');if(b&&HOK!==b){e.preventDefault();e.stopImmediatePropagation();askDel(b)}},true);
 
 // 12 أرقام تتدحرج، و6 نبضة تؤكد
 const NS='.big .v,.tile .v,.cat b,.pm b,.tools .note,.ch .v,[data-sum].note';
@@ -3577,27 +3577,19 @@ dwN.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 const DWS='#subnav .in,#app :is(.qf,.lvs,.pji,.mwc,.cpa>div,.xch,.gs8,.yms,.in2)';
 function dwFade(e){const w=e.scrollWidth-e.clientWidth,x=Math.abs(e.scrollLeft),on=w>4&&/auto|scroll/.test(getComputedStyle(e).overflowX);e.classList.toggle('dw-f',on);if(on){e.style.setProperty('--fs',Math.min(28,x)+'px');e.style.setProperty('--fe',Math.min(28,Math.max(0,w-x))+'px')}}
 {let q=0;const go=()=>{q=0;dwBar();document.querySelectorAll(DWS).forEach(dwFade)},ask=()=>{if(!q)q=requestAnimationFrame(go)};document.addEventListener('scroll',e=>{if(e.target===document)dwBar();else if(e.target.matches?.(DWS))dwFade(e.target)},{capture:true,passive:true});addEventListener('resize',ask);for(const e of[$('#app'),$('#subnav')])new MutationObserver(ask).observe(e,{childList:true,subtree:true});document.fonts?.ready.then(ask)}
-// ---------- زر رئيسي واحد، أقسام تنفصل، حذف بعدّاد، تعديل في مكانه، رسائل في مكانها ----------
+// ---------- زر رئيسي واحد، أقسام تنفصل، تعديل في مكانه، رسائل في مكانها ----------
 // 2 زر ممتلئ واحد في كل صفحة سجلات، والأدوات الأقل استعمالًا تحت «المزيد» على الجوال
 let hrO=0;
 function hrTools(){const t=$('#app .tools:has([data-rcsv])');if(!t||t.dataset.hr)return;t.dataset.hr=1;[...t.querySelectorAll(':scope>.btn:not(.gh)')].slice(1).forEach(b=>b.classList.add('gh','hr-2'));
  const b=document.createElement('button');b.type='button';b.className='btn gh hr-o';b.dataset.hro=1;b.innerHTML='<span>المزيد</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';t.querySelector('input[type=search]')?.after(b);hrSt()}
-function hrSt(){const A=$('#app');A.classList.toggle('hr-c',!hrO);A.querySelector('.hr-o')?.setAttribute('aria-expanded',!!hrO)}
+function hrSt(){const A=$('#app');A.classList.toggle('hr-mo',!hrO);A.querySelector('.hr-o')?.setAttribute('aria-expanded',!!hrO)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hro]')){hrO=hrO?0:1;hrSt();if(hrO){let i=0;for(const x of document.querySelectorAll('#app .tools:has(.hr-o)>:is([data-rpk],[data-rcsv],.ib-v,.note,[data-tour])'))mvOn(x,[{opacity:0,transform:'scale(.7) translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,delay:i++*55})}}});
-// 4 الحذف: ضغطة واحدة ثم عدّ تنازلي يمكن إيقافه. لا يُحذف شيء قبل نهاية العد، وإن تغيّرت الصفحة يُلغى
-const HRN=5;let hrD=null;
-function hrOff(msg){const d=hrD;if(!d)return;hrD=null;clearInterval(d.t);d.w.remove();d.h.classList.remove('hr-h');d.r?.classList.remove('hr-g');if(msg)toast(msg)}
-async function hrDel(b){if(hrD)hrOff();if(!await needPin())return;if(!b.isConnected){const a=['rdel','del'].find(k=>b.dataset[k]);b=a&&document.querySelector(`[data-${a}="${CSS.escape(b.dataset[a])}"]`);if(!b)return}
- const h=b.closest('.ab8')||b,w=document.createElement('button'),r=b.closest('tr,li');w.type='button';w.className='hr-d';w.innerHTML=`<span>تراجع</span><i>${HRN}</i>`;w.setAttribute('aria-label','تراجع عن الحذف');h.classList.add('hr-h');h.after(w);r?.classList.add('hr-g');w.focus({preventScroll:true});let n=HRN;
- const d=hrD={w,h,r,t:setInterval(()=>{if(hrD!==d)return;if(!b.isConnected||document.hidden){hrOff('أُلغي الحذف، ولم يُحذف السجل');return}if(--n){const i=w.querySelector('i');i.textContent=n;if(!RM)i.animate([{transform:'translateY(-60%)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});return}
-  hrOff();HOK=b;DELB=b;b.dataset.sure=1;b.click();HOK=null},1000)};w.onclick=e=>{e.preventDefault();e.stopPropagation();hrOff();b.focus({preventScroll:true})}}
-addEventListener('hashchange',()=>hrOff('أُلغي الحذف، ولم يُحذف السجل'));
 // 5 نسبة الإنجاز تُعدّل في مكانها
 const HRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',hrP=p=>p.st==='done'?'':`<button type="button" class="hr-e" data-hrp="${esc(p.id)}" aria-label="تعديل نسبة الإنجاز">${HRE}</button>`;
-document.addEventListener('click',async e=>{const f=e.target.closest('.hr-p');if(f){e.stopPropagation();const q=e.target.closest('[data-hrq]');if(q){f.hrv.value=q.dataset.hrq;f.requestSubmit()}else if(e.target.closest('[data-hrx]')){f.previousElementSibling.hidden=false;f.remove()}return}
- const b=e.target.closest('[data-hrp]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.hrp,sel=b.closest('.pjx')?'.pjx':'.gl9';if(!await needPin())return;const B=b.isConnected?b:document.querySelector(`${sel} [data-hrp="${CSS.escape(id)}"]`),p=pjList().find(x=>x.id===id);if(!B||!p||document.querySelector('.hr-p'))return;
- const w=B.closest('.glp,.pjj>div'),F=document.createElement('form');F.className='hr-p';F.dataset.id=id;F.innerHTML=`<div><label><input name="hrv" type="number" min="0" max="100" step="1" inputmode="numeric" required value="${p.prog??''}" aria-label="نسبة الإنجاز"><span>%</span></label><button class="btn" aria-label="حفظ النسبة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="icon" data-hrx="1">إلغاء</button></div><div>${[25,50,75].map(n=>`<button type="button" data-hrq="${n}">${n}%</button>`).join('')}</div>`;w.hidden=true;w.after(F);F.hrv.focus();F.hrv.select()},true);
-document.addEventListener('submit',e=>{const F=e.target;if(!F.matches('.hr-p'))return;e.preventDefault();e.stopPropagation();const p=pjList().find(x=>x.id===F.dataset.id);if(!p)return;const k=p.ini?'progress':'prog',was=p.r[k]??'',v=String(Math.round(Math.max(0,Math.min(100,+F.hrv.value)))),c=pcOf(p),y=$('.pjx')?.scrollTop,back=()=>{const x=$('.pjx');if(x&&y!=null)x.scrollTop=y};F.previousElementSibling.hidden=false;F.remove();if(v===String(was))return;
+document.addEventListener('click',async e=>{const f=e.target.closest('.hr-pe');if(f){e.stopPropagation();const q=e.target.closest('[data-hrq]');if(q){f.hrv.value=q.dataset.hrq;f.requestSubmit()}else if(e.target.closest('[data-hrx]')){f.previousElementSibling.hidden=false;f.remove()}return}
+ const b=e.target.closest('[data-hrp]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.hrp,sel=b.closest('.pjx')?'.pjx':'.gl9';if(!await needPin())return;const B=b.isConnected?b:document.querySelector(`${sel} [data-hrp="${CSS.escape(id)}"]`),p=pjList().find(x=>x.id===id);if(!B||!p||document.querySelector('.hr-pe'))return;
+ const w=B.closest('.glp,.pjj>div'),F=document.createElement('form');F.className='hr-pe';F.dataset.id=id;F.innerHTML=`<div><label><input name="hrv" type="number" min="0" max="100" step="1" inputmode="numeric" required value="${p.prog??''}" aria-label="نسبة الإنجاز"><span>%</span></label><button class="btn" aria-label="حفظ النسبة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="icon" data-hrx="1">إلغاء</button></div><div>${[25,50,75].map(n=>`<button type="button" data-hrq="${n}">${n}%</button>`).join('')}</div>`;w.hidden=true;w.after(F);F.hrv.focus();F.hrv.select()},true);
+document.addEventListener('submit',e=>{const F=e.target;if(!F.matches('.hr-pe'))return;e.preventDefault();e.stopPropagation();const p=pjList().find(x=>x.id===F.dataset.id);if(!p)return;const k=p.ini?'progress':'prog',was=p.r[k]??'',v=String(Math.round(Math.max(0,Math.min(100,+F.hrv.value)))),c=pcOf(p),y=$('.pjx')?.scrollTop,back=()=>{const x=$('.pjx');if(x&&y!=null)x.scrollTop=y};F.previousElementSibling.hidden=false;F.remove();if(v===String(was))return;
  dwSave(c,{...p.r,id:p.id,[k]:v},null,()=>{back();alMsg(`نسبة الإنجاز الآن ${v}%`,async()=>{const r=R[c==='projects'?'projects':c].find(x=>x.id===p.id)||p.r;await saveRec(c,{...r,id:p.id,[k]:was});render(true)})});requestAnimationFrame(()=>requestAnimationFrame(back))},true);
 
 // 3 أيقونة لكل قسم، وفتح قسم يطوي الذي قبله
