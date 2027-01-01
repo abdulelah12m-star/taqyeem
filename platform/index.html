@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=62">
+<link rel="stylesheet" href="dash.css?v=63">
 <link rel="preload" href="logo_white.png" as="image">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -748,7 +748,7 @@ function vMosque(k){
  <div class="ch"><div><div class="c">${J([`بطاقة مسجد ${i+1} من ${D.mosques.length}`,esc(m.code)||'بلا رمز معتمد',payOnly(m)?clsT(m.cls,' – '):esc(m.group)])}</div><div class="n">${esc(m.name)}</div><div class="l">${esc(m.loc)}</div></div>
  <div class="rs">${payOnly(m)?'':`<div class="bud"><div class="v">${m.w?ms(m.cost):m.out?'—':'0'}</div><div class="l">${m.out?NOPLAN:'التكلفة التقديرية (ريال)'}</div></div>`}${url?`<a class="qr" href="${esc(url)}" target="_blank" rel="noopener">${m.url?`<img src="qr/${esc(k)}.png" alt="الموقع على الخريطة">`:'الموقع على الخريطة'}</a>`:''}</div></div>
  <div class="tiles t4" style="margin-top:12px"><div class="tile" title="${esc(D.clsDef[m.cls].goal||'')}"><div class="v">${esc(m.cls)} <span style="font-size:15px">${esc(D.clsDef[m.cls].name||'')}</span></div><div class="l">تصنيف المسجد</div></div><div class="tile"><div class="v">${mArea(m)?fmt(mArea(m)):'—'}</div><div class="l">مساحة المسجد م²</div></div>${payOnly(m)?'':`<div class="tile"><div class="v">${mIdx(m)==null?'—':Math.round(mIdx(m))+'%'}</div><div class="l">مؤشر الحالة</div></div><div class="tile"><div class="v" data-rec>${list.length}</div><div class="l">مكوّن مسجّل</div></div><div class="tile"><div class="v" data-rec>${fmt(sum(list,c=>+c.count||0))}</div><div class="l">إجمالي القطع</div></div>`}</div>
- ${glHTML(m)}${cpHTML(m)}
+ ${mpTop(m)}${cpHTML(m)}
  ${phSec(m)}
  ${mStaff(k)}
  ${mDocs(k)}
@@ -777,7 +777,7 @@ function axSplit(m){const L=D.axes.map((a,j)=>[a,m.scores[j]]),W=L.filter(x=>x[1
 function mRepairs(m,k){const recs=`${recSec('mcontracts',k)}${recSec('mreq',k)}${recSec('visits',k)}`;
  if(m.out)return `<div class="box" style="border-color:var(--g)">هذا المسجد خارج خطة الإصلاحات لعام 2027م، فلا تقييم فني له ولا تكلفة ضمنها. ويمكن تسجيل طلبات الصيانة وعقودها وزياراته هنا.</div>${recs}`;
  return ` <div class="sec">الجانب الفني</div><h3 style="font-size:15px">${esc(m.tech)}</h3>
- <div class="panel siteb mq">${siteHTML(k,1)}</div>${axSplit(m)}
+ ${axSplit(m)}
  ${evSec(k)}
  <h3 style="font-size:15px;margin-top:16px">البرنامج الزمني 2027م</h3><div class="qs">${m.q.map((s,j)=>`<div class="${/تنفيذ/.test(s)?'qe':/تحضير/.test(s)?'qp':''}">${QN[j]}<br>${esc(s)}</div>`).join('')}</div>${m.plan?`<p class="note">${planSeg(m).map(s=>esc(planTxt(s))).map(ip).join(GP)}</p>`:''}
  <div class="sec">الأعمال المطلوبة</div><div class="wl">${m.works.map(w=>`<div><i></i>${esc(w)}</div>`).join('')}</div>
@@ -3506,6 +3506,26 @@ function enBtns(h){const t=$('#app .tools'),add=(x,e)=>{const d=document.createE
  if(h==='board'&&t)t.firstElementChild.insertAdjacentHTML('afterend','<a class="btn gh" href="#session">جلسة متابعة</a>');
  if(h==='visits'){if(t)t.insertAdjacentHTML('afterbegin','<button type="button" class="btn" data-vz="">نتيجة زيارة</button>')}
  if(h.startsWith('mosque-'))$('#app .mtop')?.insertAdjacentHTML('beforeend',`<button type="button" class="btn" data-vz="${h.slice(7)}">نتيجة زيارة</button>`)}
+// ---------- مجسم المسجد ومخططه في أول صفحته ----------
+// المخطط: أجزاء المسجد نفسها التي في المجسم، ومع كل جزء تقييمه وطلباته المفتوحة. الجزء يُستنتج من عنوان الطلب
+let mp={v:'m',p:null,k:''};
+const mpAx=(i,k)=>xO(k).find(p=>xPt(p,k)[1].includes(i)),MPW=[[/دور[ةه] ?المياه|دورات|مواض|وضوء|مغاسل/,()=>'wc'],[/نساء/,k=>mpAx(1,k)],[/قبو/,k=>xO(k).includes('bsm')?'bsm':null],[/حارس/,()=>'guard'],[/سكن/,()=>'home'],[/سطح|سقف|قب[ةه]|ميذن|منار[ةه]|مكيف|تكييف|سماع|صوتي|عزل|واجه/,()=>'roof'],[/مغسل[ةه]|خزان|مضخ|مستودع/,()=>'svc'],[/موقف|مواقف|ساح[ةه]|سور|رصيف|ارصف|لوح|مظل|شجر/,()=>'site'],[/رجال|مصلي|سجاد|محراب|منبر|ثري|انار|كهرب/,()=>'hall']];
+const mpOf=(r,k)=>{const t=nz(r.title);for(const[w,f]of MPW)if(w.test(t))return f(k)||null;return null};
+const mpQ=k=>R.requests.filter(r=>r.m===k&&!['منجز','مرفوض'].includes(r.status));
+function mpPlan(k){const Q=mpQ(k),sm=innerWidth<620,c=p=>{const s=xpLow(p,k),n=Q.filter(r=>mpOf(r,k)===p).length;return `<button type="button" data-mpp="${p}" class="l${s||0} mp-${p} ${mp.p===p?'on':''}" aria-pressed="${mp.p===p}"><b>${sm?xN(p,k):xPt(p,k)[0]}</b><small>${s?SC[s][0]:'غير مقيَّم'}</small>${n?`<em title="طلبات مفتوحة">${n}</em>`:''}</button>`};
+ return `<div class="mpl"><div class="mpb">${c('roof')}${xFl(k).map(x=>`<div>${[x].flat().map(c).join('')}</div>`).join('')}</div><div class="mpy">${['wc','svc','home','guard'].map(c).join('')}</div>${c('site')}</div><div class="mpi" aria-live="polite">${mpInfo(k,Q)}</div>`}
+function mpInfo(k,Q){const row=r=>`<li><button type="button" data-red="requests|${esc(r.id)}"><span>${esc(r.title)}</span></button><span class="chip nq st-${esc(String(r.status||'').replace(/\s/g,''))}">${esc(r.status||'بلا حالة')}</span></li>`,p=mp.p;
+ if(!p){const U=Q.filter(r=>!mpOf(r,k));return `<p class="note">اضغط جزءًا لترى طلباته وأعماله. الرقم هو طلباته المفتوحة، والمخطط لترتيب الأجزاء وليس رسمًا هندسيًا.</p>${U.length?`<h4>طلبات لم يتضح جزؤها من العنوان</h4><ul>${U.map(row).join('')}</ul>`:''}`}
+ const L=Q.filter(r=>mpOf(r,k)===p),w=xPt(p,k)[2],W=BY[k].works.filter(x=>w.test(x)&&!(p!=='wc'&&/دورات المياه/.test(x))||XALL.test(x));
+ return `<div class="mph"><h3>${xPt(p,k)[0]}</h3><button type="button" class="btn gh" data-mpx="${p}">في المجسم</button></div>${L.length?`<ul>${L.map(row).join('')}</ul>`:'<p class="note">لا طلبات مفتوحة لهذا الجزء.</p>'}${W.length?`<h4>من خطة الإصلاحات</h4><p>${W.map(esc).join('، ')}</p>`:''}<button type="button" class="btn" data-mpa="${p}">+ طلب صيانة لهذا الجزء</button>`}
+function mpTop(m){if(payOnly(m)||m.out)return glHTML(m);const k=m.k;if(mp.k!==k)mp={v:mp.v,p:null,k};const g=glHTML(m);
+ return `<div class="mp9 ${g?'':'x'}"><section class="panel siteb mq ${mp.v==='p'?'pl':''}"><div class="mph"><h3>${mp.v==='p'?'مخطط الأجزاء':'مجسم المسجد'}</h3><div class="ib-v" role="group" aria-label="طريقة العرض">${[['m','المجسم'],['p','المخطط']].map(([v,l])=>`<button type="button" data-mpv="${v}" class="${mp.v===v?'on':''}" aria-pressed="${mp.v===v}"><span>${l}</span></button>`).join('')}</div></div>${siteHTML(k,1)}<div class="mpw">${mp.v==='p'?mpPlan(k):''}</div></section>${g}</div>`}
+function mpSet(o){Object.assign(mp,o);const b=$('.mp9 .siteb');if(!b)return;b.classList.toggle('pl',mp.v==='p');b.querySelector('h3').textContent=mp.v==='p'?'مخطط الأجزاء':'مجسم المسجد';b.querySelectorAll('[data-mpv]').forEach(x=>{x.classList.toggle('on',x.dataset.mpv===mp.v);x.setAttribute('aria-pressed',x.dataset.mpv===mp.v)});b.querySelector('.mpw').innerHTML=mp.v==='p'?mpPlan(mp.k):'';if(mp.v==='m')paintSite(b)}
+$('#app').addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-mpv]')){if(b.dataset.mpv===mp.v)return;const p=b.dataset.mpv==='p'?ds.xp||mp.p:mp.p;mpSet({v:b.dataset.mpv,p});const W=$('.mpw .mpl');if(W&&!RM)W.querySelectorAll('button').forEach((x,i)=>x.animate([{opacity:0,scale:.94},{opacity:1,scale:1}],{duration:300,delay:i*30,easing:EASE,fill:'backwards'}));return}
+ if(b=q('[data-mpp]')){const p=b.dataset.mpp;mpSet({p:mp.p===p?null:p});$(`[data-mpp="${p}"]`).focus({preventScroll:true});return}
+ if(b=q('[data-mpx]')){const p=b.dataset.mpx;mpSet({v:'m'});xpGo($('.mp9 .siteb'),{xo:true,xp:p});return}
+ if(b=q('[data-mpa]')){const p=b.dataset.mpa;if(!await needPin())return;openRec('mreq',null,mp.k);const t=$('#rf_title');t.value=xPt(p,mp.k)[0]+': ';t.focus();t.setSelectionRange(99,99)}});
 // ---------- boot ----------
 fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);applyEv();setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
 }
