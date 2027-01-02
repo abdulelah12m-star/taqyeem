@@ -225,7 +225,7 @@ table.t{font-size:13px}table.stack thead{display:none}table.stack tr{display:gri
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="motion.css?v=9">
-<link rel="stylesheet" href="dash.css?v=68">
+<link rel="stylesheet" href="dash.css?v=69">
 <link rel="preload" href="logo_white.png" as="image">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -373,7 +373,7 @@ async function amtTap(){const b=$('#amt');if(!staffLocked){if(!pend)await amBlur
 const AMI={lock:$('#amt svg').innerHTML,eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',off:'<path d="M10.7 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="m3 3 18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'};
 function amtBtn(){const b=$('#amt');b.hidden=mode!=='sheets';if(b.hidden)return;const s=!staffLocked?'off':HPIN?'eye':'lock';if(b.dataset.s===s)return;b.dataset.s=s;b.firstElementChild.innerHTML=AMI[s];const t=s==='off'?'إخفاء المبالغ':'إظهار المبالغ';b.querySelector('span').textContent=t;b.setAttribute('aria-label',s==='lock'?t+' بالرمز':t)}
 async function unlockStaff(){const v=await askPin('أدخل الرمز لعرض المبالغ المالية وبيانات الكادر والرواتب.');if(!v)return;try{await loadPriv();sync();render();amShow(1)}catch(x){fail(x)}}
-function busy(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||$('#dlg').open||$('#pinDlg').open||$('#rdlg').open||iaD.open||vzD.open||$('#aldlg').open||$('#alp').open||$('#tkd')?.open||$('#kbmn')?.matches(':popover-open')||!!kbDg}
+function busy(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||$('#dlg').open||$('#pinDlg').open||$('#rdlg').open||iaD.open||vzD.open||$('#aldlg').open||$('#alp').open||$('#tkd')?.open||fdP.open||$('#kbmn')?.matches(':popover-open')||!!kbDg}
 const LK=c=>c==='components'?'mosque-platform-components-v1':'mosque-platform-'+c+'-v1';
 const lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -984,7 +984,7 @@ function openRec(v,r,m){const c=cOf(v);
    :t==='axes'?`<div id="${id}">${evGrid(r?.m||m||listM(c)[0]?.k,v)}</div>`
    :`<input id="${id}" type="${t==='number'?'number':t==='tel'?'tel':t==='date'?'date':t==='month'?'month':t==='url'?'url':t==='email'?'email':'text'}" ${t==='url'?'placeholder="https://" dir="ltr"':t==='email'?'dir="ltr"':''} ${t==='number'?'min="0" inputmode="numeric"':''} value="${esc(v)}" ${req?'required':''}>`;
   return[k,t==='rate'||t==='axes'||t==='mls'||t==='mosques'?`<div class="w rlab">${esc(l)}${inp}</div>`:`<label class="${t==='area'||t==='mosques'?'w':''}">${esc(l)}${inp}</label>`]}));
- optPills();dwCb();$('#rdlg').showModal();$('#rdlg').scrollTop=0;if($('#rf_mls'))mlStart(r);lkInfo();mqSync();setTimeout(mqSync);shForm(r)}
+ optPills();dwCb();$('#rdlg').showModal();$('#rdlg').scrollTop=0;if($('#rf_mls'))mlStart(r);lkInfo();mqSync();setTimeout(mqSync);shForm(r);fdStart(r,m)}
 // القوائم القصيرة تظهر أزرارًا، والقائمة الأصلية تبقى مصدر القيمة
 const optSync=()=>document.querySelectorAll('#rfields .opl').forEach(g=>{const v=g.previousElementSibling.value,B=[...g.children];B.forEach(b=>{const on=b.dataset.o===v;b.setAttribute('aria-checked',on);b.tabIndex=on||(!v&&b===B[0])?0:-1})});
 function optPills(){for(const[k,l,t,req]of SV(rEdit.v).f){const e=$('#rf_'+k);if(!e)continue;
@@ -1007,7 +1007,7 @@ $('#rfrm').addEventListener('submit',async e=>{if(e.submitter?.value!=='save')re
  if(c==='visits'&&o.rep&&!o.next&&(o.result||o.findings))o.next=rpNx(o.date,o.rep);
  if(c==='requests'&&!o.no){const y=(o.date||'').slice(0,4)||new Date().getFullYear();const n=1+Math.max(0,...R.requests.filter(r=>String(r.no||'').startsWith('REQ-'+y)).map(r=>+String(r.no).split('-')[2]||0));o.no=`REQ-${y}-${String(n).padStart(3,'0')}`}
  if(c==='tours'){$('#rsave').disabled=true;await saveTour(o);$('#rsave').disabled=false;return}
- delete o._seed;if(id)o.id=id;$('#rsave').disabled=true;const ed=rEdit;if(mode==='sheets'){dwSave(c,o,ed);return}try{await saveRec(c,o,null,ed.base);await mvSaved(ed);saved(rowOf(id||newest(c)),'حُفظ السجل')}catch(x){fail(x);if(x?.code==='conflict'){ed.base=x.srv;if(!x.srv){$('#rsave').disabled=false;return}}if(ed===rEdit&&!document.querySelector('dialog[open]'))$('#rdlg').showModal()}if(ed===rEdit)$('#rsave').disabled=false});
+ delete o._seed;if(id)o.id=id;$('#rsave').disabled=true;const ed=rEdit;if(mode==='sheets'){dwSave(c,o,ed);return}try{await saveRec(c,o,null,ed.base);ed.sv=1;if(ed.fk)fdDrop(ed.fk);await mvSaved(ed);saved(rowOf(id||newest(c)),'حُفظ السجل')}catch(x){fail(x);if(x?.code==='conflict'){ed.base=x.srv;if(!x.srv){$('#rsave').disabled=false;return}}if(ed===rEdit&&!document.querySelector('dialog[open]'))$('#rdlg').showModal()}if(ed===rEdit)$('#rsave').disabled=false});
 async function saveFile(name,txt,type){let dl=null;try{dl=await window.claude?.use?.('downloads')}catch{}
  if(dl){try{await dl.save({filename:name,data:new Blob([txt],{type})});return}catch{}}
  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();return}
@@ -3570,8 +3570,8 @@ addEventListener('online',dwOut);addEventListener('offline',dwOut);addEventListe
 const dwWhy=x=>x?.code==='conflict'?(x.srv?`عُدّل ${x.f.map(y=>'«'+y+'»').join(' و')} من جهاز آخر`:'حُذف السجل من جهاز آخر'):x?.code==='pin'?'الرمز غير صحيح':x?.code==='script'?'قاعدة البيانات لا تقبل هذا النوع بعد':navigator.onLine?'تعذّر الوصول إلى قاعدة البيانات':'لا يوجد اتصال بالإنترنت';
 const dwT=(c,o)=>o.title||o.name||(o.m&&BY[o.m]?shortN(BY[o.m]):'')||o.no||'';
 // خطأ قبل ظهور السجل (رمز أو تجاوز مخصص) يعود إلى النموذج كما كان
-async function dwSave(c,o,ed,ok){o.id??=newId(c[0]);let sh=0;const B=$('#rsave');try{await saveRec(c,o,()=>{sh=1;dwP++;dwOut();if(ed&&ed===rEdit&&$('#rdlg').open){B.disabled=false;$('#rdlg').close()}render(true)},ed?ed.base:undefined);dwP--;dwOut();render(true);ok?.();if(!ok)hrSaved(o.id)}
- catch(x){if(!sh){fail(x);if(ed&&ed===rEdit)B.disabled=false;return}dwP--;if(x?.code==='conflict'&&ed)ed.base=x.srv;dwF.push({c,o,ed,ok,t:dwT(c,o),w:dwWhy(x),cf:x?.code==='conflict'});dwOut();render(true)}}
+async function dwSave(c,o,ed,ok){o.id??=newId(c[0]);if(ed)ed.sv=1;let sh=0;const B=$('#rsave');try{await saveRec(c,o,()=>{sh=1;dwP++;dwOut();if(ed&&ed===rEdit&&$('#rdlg').open){B.disabled=false;$('#rdlg').close()}render(true)},ed?ed.base:undefined);if(ed?.fk)fdDrop(ed.fk);dwP--;dwOut();render(true);ok?.();if(!ok)hrSaved(o.id)}
+ catch(x){if(ed)ed.sv=0;if(!sh){fail(x);if(ed&&ed===rEdit)B.disabled=false;return}dwP--;if(x?.code==='conflict'&&ed)ed.base=x.srv;dwF.push({c,o,ed,ok,t:dwT(c,o),w:dwWhy(x),cf:x?.code==='conflict'});dwOut();render(true)}}
 dwN.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=dwF.shift();if(b.dataset.dwr)dwSave(x.c,x.o,x.ed||(x.cf?{base:R[x.c].find(r=>r.id===x.o.id)}:null),x.ok);else if(b.dataset.dwo&&x.ed===rEdit)$('#rdlg').showModal();dwOut()});
 // 5 ما يخرج عن حافة الشاشة يتلاشى عند الجهة التي فيها بقية
 const DWS='#subnav .in,#app :is(.qf,.lvs,.pji,.mwc,.cpa>div,.xch,.gs8,.yms,.in2)';
@@ -3588,7 +3588,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-hro]')){hrO=hrO
 const HRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',hrP=p=>p.st==='done'?'':`<button type="button" class="hr-e" data-hrp="${esc(p.id)}" aria-label="تعديل نسبة الإنجاز">${HRE}</button>`;
 document.addEventListener('click',async e=>{const f=e.target.closest('.hr-pe');if(f){e.stopPropagation();const q=e.target.closest('[data-hrq]');if(q){f.hrv.value=q.dataset.hrq;f.requestSubmit()}else if(e.target.closest('[data-hrx]')){f.previousElementSibling.hidden=false;f.remove()}return}
  const b=e.target.closest('[data-hrp]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.hrp,sel=b.closest('.pjx')?'.pjx':'.gl9';if(!await needPin())return;const B=b.isConnected?b:document.querySelector(`${sel} [data-hrp="${CSS.escape(id)}"]`),p=pjList().find(x=>x.id===id);if(!B||!p||document.querySelector('.hr-pe'))return;
- const w=B.closest('.glp,.pjj>div'),F=document.createElement('form');F.className='hr-pe';F.dataset.id=id;F.innerHTML=`<div><label><input name="hrv" type="number" min="0" max="100" step="1" inputmode="numeric" required value="${p.prog??''}" aria-label="نسبة الإنجاز"><span>%</span></label><button class="btn" aria-label="حفظ النسبة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="icon" data-hrx="1">إلغاء</button></div><div>${[25,50,75].map(n=>`<button type="button" data-hrq="${n}">${n}%</button>`).join('')}</div>`;w.hidden=true;w.after(F);F.hrv.focus();F.hrv.select()},true);
+ const w=B.closest('.glp,.pjj>div'),F=document.createElement('form');F.className='hr-pe';F.dataset.id=id;F.innerHTML=`<div><label><input name="hrv" type="number" min="0" max="100" step="1" inputmode="numeric" required value="${p.prog??''}" aria-label="نسبة الإنجاز"><span>%</span></label><button class="btn" aria-label="حفظ النسبة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="icon" data-hrx="1">إلغاء</button></div><div>${[25,50,75].map(n=>`<button type="button" data-hrq="${n}">${n}%</button>`).join('')}</div>`;F.firstChild.insertAdjacentHTML('afterend',fdBar(p.prog));w.hidden=true;w.after(F);F.hrv.focus();F.hrv.select()},true);
 document.addEventListener('submit',e=>{const F=e.target;if(!F.matches('.hr-pe'))return;e.preventDefault();e.stopPropagation();const p=pjList().find(x=>x.id===F.dataset.id);if(!p)return;const k=p.ini?'progress':'prog',was=p.r[k]??'',v=String(Math.round(Math.max(0,Math.min(100,+F.hrv.value)))),c=pcOf(p),y=$('.pjx')?.scrollTop,back=()=>{const x=$('.pjx');if(x&&y!=null)x.scrollTop=y};F.previousElementSibling.hidden=false;F.remove();if(v===String(was))return;
  dwSave(c,{...p.r,id:p.id,[k]:v},null,()=>{back();alMsg(`نسبة الإنجاز الآن ${v}%`,async()=>{const r=R[c==='projects'?'projects':c].find(x=>x.id===p.id)||p.r;await saveRec(c,{...r,id:p.id,[k]:was});render(true)})});requestAnimationFrame(()=>requestAnimationFrame(back))},true);
 
@@ -3622,6 +3622,77 @@ async function hrDel(b){if(hrD)hrOff();if(!await needPin())return;if(!b.isConnec
  const d=hrD={w,h,r,t:setInterval(()=>{if(hrD!==d)return;if(!b.isConnected||document.hidden){hrOff('أُلغي الحذف، ولم يُحذف السجل');return}if(--n){const i=w.querySelector('i');i.textContent=n;if(!RM)i.animate([{transform:'translateY(-60%)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});return}
   hrOff();HOK=b;DELB=b;b.dataset.sure=1;b.click();HOK=null},1000)};w.onclick=e=>{e.preventDefault();e.stopPropagation();hrOff();b.focus({preventScroll:true})}}
 addEventListener('hashchange',()=>hrOff('أُلغي الحذف، ولم يُحذف السجل'));
+// ---------- تفاصيل النماذج: مسودة، تاريخ بالكلام، تعبئة من العقد، شريط النسبة، معاينة الصورة، فحص البريد، الرمز، الأرقام، العداد ----------
+const fdGr=t=>{if(t.offsetParent)kbGrow(t)},fdDg=t=>String(t??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+// 1 ما كُتب في النموذج يبقى مسودة. المبالغ والجوال والبريد والنماذج الخاصة لا تُكتب على الجهاز، بل تبقى حتى تُغلق الصفحة
+const FDK='mf-formdraft',FDP=new Set(['requests','visits','activities']),fdM=new Map;let fdT=0;
+const fdLs=()=>{try{const o=JSON.parse(localStorage.getItem(FDK)||'{}'),n=Date.now();for(const k in o)if(n-o[k].t>7*864e5)delete o[k];return o}catch{return{}}},fdWr=o=>{try{Object.keys(o).length?localStorage.setItem(FDK,JSON.stringify(o)):localStorage.removeItem(FDK)}catch{}};
+const fdEls=()=>[...$('#rfields').querySelectorAll('[id^="rf_"]:is(input,select,textarea)')],fdRead=()=>{const o={};for(const e of fdEls())o[e.id]=e.value;const m=$('#rf_ms');if(m)o.rf_ms=[...m.querySelectorAll('input:checked')].map(x=>x.value).join();return o};
+// يُحفظ ما غيّرته وحده، فلا تعود قيمة قديمة على تعديل من جهاز آخر
+const fdDf=ed=>{const v=fdRead(),o={};for(const k in v)if(v[k]!==ed.f0[k])o[k]=v[k];return Object.keys(o).length?o:null};
+const fdSafe=(c,v)=>{const o={};for(const k in v){const f=SV(rEdit.v).f.find(x=>'rf_'+x[0]===k);if(f&&!['tel','email'].includes(f[2])&&!/ريال/.test(f[1]))o[k]=v[k]}return o};
+function fdSet(v){const E=fdEls().filter(e=>v[e.id]!==undefined&&e.value!==v[e.id]);for(let i=0;i<2;i++)for(const e of E){e.value=v[e.id];if(!i&&e.tagName==='SELECT')e.dispatchEvent(new Event('change',{bubbles:true}))}
+ if(v.rf_ms!==undefined){const S=new Set(v.rf_ms.split(','));$('#rf_ms')?.querySelectorAll('input').forEach(x=>x.checked=S.has(x.value));mqSync()}
+ if(E.some(e=>e.closest('.sh-x')))$('#rfields .sh-b')?.click();optSync();$('#rfields').querySelectorAll('textarea').forEach(fdGr)}
+const fdDrop=k=>{clearTimeout(fdT);fdM.delete(k);const o=fdLs();if(o[k]){delete o[k];fdWr(o)}};
+function fdOpen(r,m){$('#rdlg .fd-d')?.remove();$('#fdok')?.remove();const ed=rEdit;if(ed.c==='tours')return;ed.fk=ed.v+'|'+(ed.id||'+');ed.f0=fdRead();
+ const h=document.createElement('span');h.id='fdok';h.hidden=true;h.setAttribute('role','status');h.textContent='المسودة محفوظة';$('#rdlgT').after(h);
+ const d=fdM.get(ed.fk)||fdLs()[ed.fk];if(!d)return;const auto=!r&&!m,B=document.createElement('div');B.className='fd-d';
+ const on=()=>{fdSet(d.v);B.innerHTML='<p><b>أعدنا ما كتبته</b></p><button type="button" class="icon" data-fd="0">ابدأ من جديد</button>'},tm=new Date(d.t),dy=dK(tm)===dK(new Date)?'':' يوم '+fD(tm,0);
+ B.innerHTML=`<p><b>لديك مسودة لم تُحفظ</b><span>كُتبت الساعة ${tm.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})}${dy}</span></p><div><button type="button" class="btn" data-fd="1">أكملها</button><button type="button" class="icon" data-fd="0">تجاهلها</button></div>`;
+ B.onclick=e=>{const b=e.target.closest('[data-fd]');if(!b)return;if(b.dataset.fd==='1')on();else{fdDrop(ed.fk);if(!B.querySelector('.btn'))fdSet(ed.f0);B.remove()}};if(auto)on();$('#rfields').before(B)}
+const fdPut=()=>{const ed=rEdit;if(!ed?.fk||!$('#rdlg').open||ed.sv)return;const v=fdDf(ed),o=fdLs();if(!v){fdDrop(ed.fk);$('#fdok').hidden=true;return}
+ const t=Date.now();fdM.set(ed.fk,{t,v});if(FDP.has(ed.c)){o[ed.fk]={t,v:fdSafe(ed.c,v)};fdWr(o)}$('#fdok').hidden=false};
+for(const t of['input','change'])$('#rfields').addEventListener(t,()=>{if($('#fdok'))$('#fdok').hidden=true;clearTimeout(fdT);fdT=setTimeout(fdPut,500)});
+$('#rdlg').addEventListener('close',()=>{clearTimeout(fdT);const ed=rEdit;if(!ed?.fk||ed.sv)return;const v=fdDf(ed);if(!v)return;const t=Date.now();fdM.set(ed.fk,{t,v});if(FDP.has(ed.c)){const o=fdLs();o[ed.fk]={t,v:fdSafe(ed.c,v)};fdWr(o)}toast('بقي ما كتبته مسودة. تجدها حين تفتح النموذج')});
+// 2 التاريخ بالكلام تحت كل حقل تاريخ
+const FDB=k=>['done','as','ae','paid'].includes(k)||k==='date'&&rEdit.c==='requests';
+function fdDate(t,past){const s=' '+nz(fdDg(t)).replace(/[،,.؟!]/g,' ').replace(/\s+/g,' ').trim()+' ',T=pNow();let m;
+ if(/ (?:اول|قبل) (?:امس|البارح)/.test(s))return addD(T,-2);if(/ (?:امس|البارحه?|مبارح) /.test(s))return addD(T,-1);
+ if(m=/ قبل (?:(\d+) )?(يومين|يوم|ايام|يوما|اسبوعين|اسبوع|اسابيع|شهرين|شهر|اشهر|شهور|سنه) /.exec(s)){const n=+m[1]||1,u=m[2];return /^سنه/.test(u)?addM(T,-12*n):u==='شهرين'?addM(T,-2):/^(شهر|اشهر)/.test(u)?addM(T,-n):u==='اسبوعين'?addD(T,-14):/سب|سابيع/.test(u)?addD(T,-7*n):addD(T,u==='يومين'?-2:-n)}
+ if(/ بعد سنه /.test(s))return addM(T,12);
+ if(m=/ (نهايه|اخر|اول|بدايه) (?:ال)?(شهر|سنه)( (?:ال)?(?:قادم|جاي|مقبل)ه?)? /.exec(s)){const e=/نها|اخر/.test(m[1]),n=m[3]?1:0,y=T.getFullYear();return m[2]==='سنه'?new Date(y+n,e?11:0,e?31:1):new Date(y,T.getMonth()+n+(e?1:0),e?0:1)}
+ if(m=new RegExp(` (?:ال)?(${QWD.join('|')}) (?:ال)?(?:ماضي|فايت|فات) `).exec(s)){const n=(T.getDay()-QWD.indexOf(m[1])+7)%7;return addD(T,-(n||7))}
+ if(m=/^ (?:يوم )?(\d{1,2}) $/.exec(s)){const n=+m[1];if(n<1||n>31)return null;const k=past?-1:1;for(let i=0;i<12;i++){const x=new Date(T.getFullYear(),T.getMonth()+i*k,n);if(x.getDate()===n&&(past?x<=T:x>=T))return x}return null}
+ let d=qaRead(s).d;if(d&&past&&d>T&&!/\d{4}/.test(s)&&!/ (بعد|غد|بكر)/.test(s)&&/[a-z\u0621-\u064a]|\//.test(s)&&/\d/.test(s))d=new Date(d.getFullYear()-1,d.getMonth(),d.getDate());return d}
+function fdDates(){for(const e of $('#rfields').querySelectorAll('input[type=date][id^="rf_"]')){let g=e.nextElementSibling;if(!g?.matches('.dqk')){g=document.createElement('div');g.className='dqk';e.after(g)}g.insertAdjacentHTML('beforeend','<button type="button" class="fd-w" data-fdw="1">اكتب التاريخ</button>')}}
+$('#rfields').addEventListener('click',e=>{const b=e.target.closest('[data-fdw]');if(!b)return;e.preventDefault();const g=b.parentNode,x=g.previousElementSibling,p=FDB(x.id.slice(3)),w=document.createElement('span');w.className='fd-t';w.innerHTML=`<input type="text" autocomplete="off" enterkeyhint="done" placeholder="${p?'أمس، أو 15 ديسمبر':'الأحد القادم، أو بعد شهرين'}" aria-label="التاريخ بالكلام"><b role="status"></b>`;b.replaceWith(w);
+ const i=w.firstChild,o=w.lastChild;let t=0;i.focus();i.oninput=ev=>{ev.stopPropagation();const d=fdDate(i.value,p);o.className=d?'ok':'';o.textContent=d?`${WD[d.getDay()]} ${fD(d)}`:i.value.trim().length>3?'لم أفهم التاريخ بعد':'';if(d){x.value=dK(d);x.dispatchEvent(new Event('change',{bubbles:true}))}};i.onchange=ev=>ev.stopPropagation();i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();i.blur()}}});
+// 3 المنفذ من العقد الساري للمسجد حين تُختار
+let fdA='';
+function fdCon(){if(rEdit.c!=='requests'||rEdit.id)return;const k=$('#rf_m')?.value,a=$('#rf_assignee'),ty=$('#rf_type')?.value||'';if(!a||a.value&&a.value!==fdA)return;const re=/نظاف|تشغيل/.test(ty)?/تشغيل|نظاف/:/^صيانة/,t=dK(pNow());
+ const x=k&&R.contracts.filter(c=>c.status==='ساري'&&(c.ms||[]).includes(k)&&re.test(c.type||'')&&(!c.end||c.end>=t)&&c.contractor).sort((p,q)=>(p.type==='صيانة شاملة'?-1:0)-(q.type==='صيانة شاملة'?-1:0))[0];
+ a.value=fdA=x?.contractor||'';let n=$('#fdcon');if(!n){n=document.createElement('p');n.id='fdcon';n.setAttribute('role','status');($('#rf_m').closest('label')).append(n)}n.hidden=!x;n.innerHTML=x?`<span>المنفذ: <b>${esc(x.contractor)}</b><small>من عقد ${esc(x.type)} الساري</small></span><button type="button" class="icon" data-fdx="1">إزالة</button>`:''}
+$('#rfields').addEventListener('change',e=>{if(e.target.id==='rf_m'||e.target.id==='rf_type')fdCon()});
+$('#rfields').addEventListener('click',e=>{if(!e.target.closest('[data-fdx]'))return;e.preventDefault();$('#rf_assignee').value='';fdA='';$('#fdcon').hidden=true;$('#rfields').dispatchEvent(new Event('input'))});
+// 4 شريط النسبة والرقم فوقه
+const fdBar=v=>`<div class="fd-s" style="--v:${+v||0}"><output>${+v||0}%</output><input type="range" min="0" max="100" step="5" value="${+v||0}" aria-label="اسحب لتغيير النسبة"></div>`;
+document.addEventListener('input',e=>{const F=e.target.closest?.('.hr-pe');if(!F)return;const S=F.querySelector('.fd-s'),r=S.querySelector('input'),n=F.hrv,v=Math.max(0,Math.min(100,+e.target.value||0));if(e.target===r)n.value=v;else r.value=v;S.style.setProperty('--v',v);S.firstChild.textContent=v+'%'});
+// 5 الصورة تُعرض قبل حفظها، وفي الكمبيوتر تُفلت في أي مكان من صفحة المسجد
+const fdP=document.createElement('dialog');fdP.id='fdp';fdP.setAttribute('aria-labelledby','fdpt');document.body.append(fdP);let fdQ=null;
+async function fdShow(k,f){let src;try{src=await phShrink(f)}catch{toast('تعذّر فتح هذه الصورة. اختر صورة بصيغة JPG أو PNG');return}fdQ={k,src};fdP.innerHTML=`<h3 id="fdpt">${phOf(k)?'الصورة الجديدة':'صورة المسجد'}</h3><p class="note">${esc(BY[k]?.name||'')}</p><img src="${src}" alt="معاينة الصورة"><div class="acts"><button type="button" class="btn" data-fp="1">حفظ الصورة</button><button type="button" class="btn gh" data-fp="2">صورة أخرى</button><button type="button" class="btn gh" data-fp="0">إلغاء</button></div>`;if(!fdP.open)fdP.showModal()}
+document.addEventListener('change',e=>{const n=e.target,k=n.dataset?.ph,f=n.files?.[0];if(!k||!f)return;e.stopImmediatePropagation();n.blur();fdShow(k,f).finally(()=>n.value='')},true);
+fdP.addEventListener('click',async e=>{const b=e.target.closest('[data-fp]');if(!b)return;const a=b.dataset.fp;if(a==='0'){fdP.close();return}if(a==='2'){fdP.close();$(`[data-ph="${fdQ.k}"]`)?.click();return}b.disabled=true;b.innerHTML='<i class="spn" aria-hidden="true"></i>جارٍ الحفظ';const{k,src}=fdQ;try{await saveRec('photos',{id:'ph-'+k,m:k,src});fdP.close();saved($('.phs'),'حُفظت صورة المسجد')}catch(x){b.disabled=false;b.textContent='حفظ الصورة';fail(x);if(!fdP.open)fdP.showModal()}});
+{const O=document.createElement('div');O.id='fdo';O.hidden=true;document.body.append(O);const ok=e=>[...(e.dataTransfer?.types||[])].includes('Files')&&route().startsWith('mosque-')&&!document.querySelector('dialog[open]');
+ addEventListener('dragover',e=>{if(!ok(e))return;e.preventDefault();if(O.hidden){O.innerHTML=`<div><b>أفلت الصورة هنا</b><span>${esc(BY[route().slice(7)]?.name||'')}</span></div>`;O.hidden=false}});
+ addEventListener('dragleave',e=>{if(!e.relatedTarget)O.hidden=true});addEventListener('drop',async e=>{O.hidden=true;if(!ok(e))return;e.preventDefault();const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/'));if(!f){toast('اختر ملف صورة بصيغة JPG أو PNG');return}const k=route().slice(7);if(await needPin())fdShow(k,f)})}
+// 6 خطأ شائع في البريد أو رقم ناقص في الجوال: اقتراح لا يمنع الحفظ
+const FDE=['gmail.com','hotmail.com','outlook.com','outlook.sa','yahoo.com','icloud.com','live.com'];
+const fdLv=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=a[i-1]===b[j-1]?p[j-1]:1+Math.min(p[j-1],p[j],q[j-1]);p=q}return p[b.length]};
+const fdMl=v=>{const m=/^(\S+)@([^@\s]+)$/.exec(v.trim());if(!m)return '';const h=m[2].toLowerCase();if(FDE.includes(h))return '';const x=FDE.map(d=>[fdLv(h,d),d]).sort((a,b)=>a[0]-b[0])[0];return x[0]<=2?m[1]+'@'+x[1]:''};
+const fdTl=v=>{const d=fdDg(v).replace(/[\s()-]/g,'').replace(/^(\+|00)?966(?=5)/,'0');return /^05\d+$/.test(d)&&d.length!==10?d.length<10?`ينقص الجوال ${nW(10-d.length,'رقم واحد','رقمان','أرقام','رقمًا')}`:`في الجوال ${nW(d.length-10,'رقم زائد','رقمان زائدان','أرقام زائدة','رقمًا زائدًا')}`:''};
+$('#rfields').addEventListener('focusout',e=>{const x=e.target,t=x.type;if(t!=='email'&&t!=='tel')return;const L=x.closest('label'),s=t==='email'?fdMl(x.value):'',w=t==='tel'?fdTl(x.value):'';L.querySelector('.fd-m')?.remove();if(!s&&!w)return;const p=document.createElement('p');p.className='fd-m';p.innerHTML=s?`هل تقصد <button type="button" data-fdm="1" dir="ltr">${esc(s)}</button>`:w;L.append(p);p.onclick=ev=>{if(!ev.target.closest('button'))return;ev.preventDefault();x.value=s;p.remove();x.dispatchEvent(new Event('input',{bubbles:true}))}});
+// 7 الرمز: إظهاره، وتنبيه إن كانت اللوحة عربية أو الأحرف الكبيرة مفعلة
+{const d=$('#pinDlg'),i=$('#pinIn'),w=document.createElement('span');w.className='fd-p';i.before(w);w.append(i);w.insertAdjacentHTML('beforeend','<button type="button" aria-label="إظهار الرمز" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="x" pathLength="1" d="M4 4l16 16"/></svg></button>');w.insertAdjacentHTML('afterend','<p class="fd-m" id="fdcap" role="status" hidden></p>');
+ const b=w.lastChild,h=$('#fdcap');let cp=false;const eye=v=>{i.type=v?'text':'password';b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'إخفاء الرمز':'إظهار الرمز')},ck=()=>{const t=/[\u0600-\u06FF]/.test(i.value)?'لوحة المفاتيح على العربية':cp?'الأحرف الكبيرة مفعلة (Caps Lock)':'';h.textContent=t;h.hidden=!t};
+ b.onclick=()=>{eye(i.type==='password');i.focus()};i.addEventListener('input',ck);for(const t of['keydown','keyup'])i.addEventListener(t,e=>{cp=!!e.getModifierState?.('CapsLock');ck()});d.addEventListener('close',()=>{eye(false);i.value='';cp=false;ck()})}
+// 8 الأرقام العربية والمنسوخة تُقبل في حقول الأرقام
+{const cl=(e,t)=>{const s=fdDg(t);if(e.type==='tel')return s.replace(/[^\d+]/g,'').replace(/^(\+|00)966(?=5)/,'0');return(s.replace(/[٬,\s]/g,'').replace(/٫/g,'.').match(/\d+(\.\d+)?/)||[''])[0]},put=(e,t)=>document.execCommand('insertText',false,t);
+ document.addEventListener('paste',e=>{const x=e.target;if(!x.matches?.('input[type=number],input[type=tel]'))return;const t=e.clipboardData?.getData('text')||'',v=cl(x,t);if(!v||v===t)return;e.preventDefault();x.select();put(x,v)},true);
+ document.addEventListener('beforeinput',e=>{const x=e.target;if(e.inputType!=='insertText'||!/[٠-٩۰-۹]/.test(e.data||'')||!x.matches?.('input[type=number],input[type=tel]'))return;e.preventDefault();put(x,fdDg(e.data))},true)}
+// 9 الحقل يطول مع النص، والباقي من الحروف يظهر قرب الحد
+document.addEventListener('input',e=>{const x=e.target;if(x.matches?.('dialog textarea'))kbGrow(x);const m=x.maxLength;if(!(m>=100)||!x.matches('input,textarea'))return;const n=m-x.value.length;let p=x.nextElementSibling?.matches('.fd-n')?x.nextElementSibling:null;if(n>m*.2){p?.remove();return}if(!p){p=document.createElement('em');p.className='fd-n';x.after(p)}p.textContent=n?`بقي ${nW(n,'حرف واحد','حرفان','أحرف','حرفًا')}`:'وصل النص إلى الحد';p.classList.toggle('z',n<=10)});
+function fdStart(r,m){fdA='';fdDates();if(m)fdCon();$('#rfields').querySelectorAll('textarea').forEach(fdGr);fdOpen(r,m)}
 // ---------- boot ----------
 fetch('data.json').then(r=>r.text()).then(t=>{const d=JSON.parse(t);BASE=t;D=d;d.mosques=d.mosques.map(normM);d.mosques.forEach(m=>BY[m.k]=m);applyEv();setPlan(null);d.cat.forEach((e,i)=>CATM[e.k]={...e,i});render();initDb()}).catch(()=>{$('#app').innerHTML='<p>تعذّر تحميل بيانات المساجد.</p>'});
 }
